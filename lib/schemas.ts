@@ -1,0 +1,74 @@
+import { z } from "zod"
+
+import {
+  EMBEDDING_MODEL_IDS,
+  IMAGE_MODEL_IDS,
+  PALETTES,
+  TEXT_MODEL_IDS,
+} from "./options"
+import { LIGHTINGS, ROOM_TYPES, STYLES } from "./types"
+
+export const answersSchema = z.object({
+  room: z.enum(ROOM_TYPES),
+  style: z.enum(STYLES),
+  palette: z.string().refine((p) => p in PALETTES),
+  lighting: z.enum(LIGHTINGS),
+  budget: z.enum(["lean", "balanced", "splurge"]),
+  focus: z.string().min(1).max(120),
+  notes: z.string().max(400).optional(),
+})
+
+export const designRequestSchema = z.discriminatedUnion("mode", [
+  z.object({
+    mode: z.literal("embedding"),
+    model: z.string().refine((m) => EMBEDDING_MODEL_IDS.includes(m)),
+    answers: answersSchema,
+  }),
+  z.object({
+    mode: z.literal("llm"),
+    model: z.string().refine((m) => TEXT_MODEL_IDS.includes(m)),
+    answers: answersSchema,
+  }),
+])
+
+const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/)
+
+export const designSchema = z.object({
+  title: z.string(),
+  summary: z.string(),
+  palette: z.object({
+    wall: hex,
+    floor: hex,
+    wood: hex,
+    fabric: hex,
+    accent: hex,
+    linen: hex,
+    trim: hex,
+  }),
+  lighting: z.enum(LIGHTINGS),
+  items: z
+    .array(
+      z.object({
+        productId: z.string(),
+        reason: z.string(),
+        score: z.number().optional(),
+      })
+    )
+    .max(8),
+  engine: z.object({
+    mode: z.enum(["embedding", "llm"]),
+    model: z.string(),
+    ms: z.number(),
+  }),
+})
+
+export const renderRequestSchema = z.object({
+  answers: answersSchema,
+  design: designSchema,
+  model: z.string().refine((m) => IMAGE_MODEL_IDS.includes(m)),
+  reference: z
+    .string()
+    .regex(/^data:image\/(png|jpeg|webp);base64,/)
+    .max(8_000_000)
+    .optional(),
+})
