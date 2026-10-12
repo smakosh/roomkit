@@ -1,0 +1,58 @@
+[
+  {
+    "contestant": "glm-flash",
+    "brief": "living-no-screens",
+    "rep": 0,
+    "status": 0,
+    "error": "The operation was aborted due to timeout"
+  },
+  {
+    "contestant": "deepseek-flash",
+    "brief": "bedroom-night-reader",
+    "rep": 1,
+    "status": 502,
+    "error": "Thinking mode does not support this tool_choice (request_id: a1edb6f0-beac-4731-b7ed-427675d96ec0)"
+  },
+  {
+    "contestant": "deepseek-flash",
+    "brief": "kitchen-gas-cook",
+    "rep": 1,
+    "status": 502,
+    "error": "Thinking mode does not support this tool_choice (request_id: 54588359-8006-42ff-bbed-b29888afbfe8)"
+  },
+  {
+    "contestant": "deepseek-flash",
+    "brief": "bathroom-rush-hour",
+    "rep": 1,
+    "status": 502,
+    "error": "Thinking mode does not support this tool_choice (request_id: c7f8678e-8164-42b8-9b9a-af70bd3239cc)"
+  },
+  {
+    "contestant": "deepseek-flash",
+    "brief": "living-cinema-cat",
+    "rep": 2,
+    "status": 502,
+    "error": "Thinking mode does not support this tool_choice (request_id: 3dfc2f57-aa11-4b68-848e-af077f03f6fd)"
+  },
+  {
+    "contestant": "deepseek-flash",
+    "brief": "bedroom-night-reader",
+    "rep": 2,
+    "status": 502,
+    "error": "Thinking mode does not support this tool_choice (request_id: 882c9dda-d0ac-4bcf-820e-f7f3ade7ff9e)"
+  },
+  {
+    "contestant": "deepseek-flash",
+    "brief": "kitchen-gas-cook",
+    "rep": 2,
+    "status": 502,
+    "error": "Thinking mode does not support this tool_choice (request_id: 70633088-ed56-469b-887a-32076470a959)"
+  },
+  {
+    "contestant": "deepseek-flash",
+    "brief": "bathroom-rush-hour",
+    "rep": 2,
+    "status": 502,
+    "error": "Thinking mode does not support this tool_choice (request_id: 0c4a7235-bd28-45ba-9fbe-816790f918e9)"
+  }
+]
