@@ -1,12 +1,13 @@
 import { z } from "zod"
 
 import {
+  DECISION_MODEL_IDS,
   EMBEDDING_MODEL_IDS,
   IMAGE_MODEL_IDS,
   PALETTES,
   TEXT_MODEL_IDS,
 } from "./options"
-import { LIGHTINGS, ROOM_TYPES, STYLES } from "./types"
+import { ENGINE_MODES, LIGHTINGS, ROOM_TYPES, STYLES } from "./types"
 
 export const answersSchema = z.object({
   room: z.enum(ROOM_TYPES),
@@ -27,6 +28,11 @@ export const designRequestSchema = z.discriminatedUnion("mode", [
   z.object({
     mode: z.literal("llm"),
     model: z.string().refine((m) => TEXT_MODEL_IDS.includes(m)),
+    answers: answersSchema,
+  }),
+  z.object({
+    mode: z.literal("decision"),
+    model: z.string().refine((m) => DECISION_MODEL_IDS.includes(m)),
     answers: answersSchema,
   }),
 ])
@@ -56,9 +62,11 @@ export const designSchema = z.object({
     )
     .max(8),
   engine: z.object({
-    mode: z.enum(["embedding", "llm"]),
+    mode: z.enum(ENGINE_MODES),
     model: z.string(),
     ms: z.number(),
+    guides: z.array(z.string()).optional(),
+    usage: z.object({ input: z.number(), output: z.number() }).optional(),
   }),
 })
 

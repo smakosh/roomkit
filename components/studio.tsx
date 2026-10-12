@@ -10,7 +10,12 @@ import {
 } from "lucide-react"
 import { toast } from "sonner"
 
-import { EnginePicker, type EngineState } from "@/components/engine-picker"
+import {
+  EnginePicker,
+  engineModel,
+  engineName,
+  type EngineState,
+} from "@/components/engine-picker"
 import { PhotoPanel, type PhotoResult } from "@/components/photo-panel"
 import { ProductCard } from "@/components/product-card"
 import { RoomScene } from "@/components/room-scene"
@@ -25,6 +30,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { CATALOG, PRODUCTS } from "@/lib/catalog"
 import { composeRoom, type Composition } from "@/lib/layout"
 import {
+  DECISION_MODELS,
   EMBEDDING_MODELS,
   LIGHTING_OPTIONS,
   PALETTES,
@@ -85,7 +91,9 @@ const LIGHT_SHORT: Record<Lighting, string> = {
 }
 
 const modelLabel = (id: string) =>
-  [...TEXT_MODELS, ...EMBEDDING_MODELS].find((m) => m.id === id)?.label ?? id
+  [...TEXT_MODELS, ...EMBEDDING_MODELS, ...DECISION_MODELS].find(
+    (m) => m.id === id
+  )?.label ?? id
 
 export function Studio() {
   const spriteReady = useSpriteReady()
@@ -93,6 +101,7 @@ export function Studio() {
     mode: "embedding",
     textModel: TEXT_MODELS[0].id,
     embeddingModel: EMBEDDING_MODELS[0].id,
+    decisionModel: DECISION_MODELS[0].id,
   })
   const [step, setStep] = React.useState(0)
   const [draft, setDraft] = React.useState<Draft>({})
@@ -110,8 +119,7 @@ export function Studio() {
 
   async function compose(answers: Answers) {
     setBusy(true)
-    const model =
-      engine.mode === "llm" ? engine.textModel : engine.embeddingModel
+    const model = engineModel(engine)
     const pending = toast.loading(`Composing with ${modelLabel(model)}…`)
     try {
       const res = await fetch("/api/design", {
@@ -217,9 +225,7 @@ export function Studio() {
             run={activeRun}
             runs={runs}
             busy={busy}
-            engineLabel={modelLabel(
-              engine.mode === "llm" ? engine.textModel : engine.embeddingModel
-            )}
+            engineLabel={modelLabel(engineModel(engine))}
             onSelectRun={setActiveRunId}
             onRegenerate={() => compose(activeRun.answers)}
             onEdit={() => {
@@ -438,9 +444,12 @@ function Result({
             </p>
           </div>
           <div className="flex flex-wrap gap-2 lg:justify-end">
-            <Badge variant="secondary">
-              {design.engine.mode === "llm" ? "Flagship LLM" : "Embeddings"}
-            </Badge>
+            <Badge variant="secondary">{engineName(design.engine.mode)}</Badge>
+            {design.engine.guides && (
+              <Badge variant="outline" title={design.engine.guides.join(", ")}>
+                {design.engine.guides.length} guides read
+              </Badge>
+            )}
             <Badge variant="outline">{modelLabel(design.engine.model)}</Badge>
             <Badge variant="outline">
               {(design.engine.ms / 1000).toFixed(1)}s

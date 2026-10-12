@@ -10,7 +10,11 @@
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit",
-    "sprite": "node scripts/build-sprite.mjs"
+    "sprite": "node scripts/build-sprite.mjs",
+    "guides": "tsx scripts/build-guides.ts",
+    "bench:run": "tsx bench/run.ts",
+    "bench:judge": "tsx bench/judge.ts",
+    "bench:report": "tsx bench/report.ts"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.67",
@@ -40,7 +44,9 @@
     "eslint-config-next": "16.3.8",
     "prettier": "^3.9.9",
     "prettier-plugin-tailwindcss": "^0.8.1",
+    "raw-loader": "^4.0.2",
     "tailwindcss": "^4",
+    "tsx": "^4.23.15",
     "typescript": "^5",
     "wrangler": "^4.149.0"
   }

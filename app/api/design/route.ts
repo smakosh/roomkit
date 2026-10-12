@@ -2,6 +2,7 @@ import { designRequestSchema } from "@/lib/schemas"
 import { hasAccess, unauthorized } from "@/lib/server/access"
 import { assertKey } from "@/lib/server/gateway"
 import {
+  recommendWithDecisions,
   recommendWithEmbeddings,
   recommendWithLLM,
 } from "@/lib/server/recommend"
@@ -21,10 +22,12 @@ export async function POST(req: Request) {
   try {
     assertKey()
     const { mode, model, answers } = parsed.data
-    const design =
-      mode === "embedding"
-        ? await recommendWithEmbeddings(answers, model)
-        : await recommendWithLLM(answers, model)
+    const recommend = {
+      embedding: recommendWithEmbeddings,
+      llm: recommendWithLLM,
+      decision: recommendWithDecisions,
+    }[mode]
+    const design = await recommend(answers, model)
     return Response.json(design)
   } catch (error) {
     console.error("[design]", error)

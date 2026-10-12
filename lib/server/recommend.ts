@@ -2,10 +2,23 @@ import "server-only"
 
 import { mkdir, readFile, writeFile } from "node:fs/promises"
 import { join } from "node:path"
-import { cosineSimilarity, embedMany, generateText, Output } from "ai"
+import {
+  cosineSimilarity,
+  embedMany,
+  generateText,
+  Output,
+  isStepCount,
+  tool,
+  APICallError,
+} from "ai"
 import { z } from "zod"
 
-import { CATALOG, productText, productsForRoom } from "@/lib/catalog"
+import {
+  CATALOG,
+  productText,
+  productsForRoom,
+  dimensionsCm,
+} from "@/lib/catalog"
 import {
   briefOf,
   LIGHTING_OPTIONS,
@@ -21,8 +34,21 @@ import {
   REQUIRES,
   selectItems,
 } from "@/lib/rules"
-import type { Answers, Design, Palette, PickedItem, Product } from "@/lib/types"
-import { embeddingModel, llmgateway } from "./gateway"
+import type {
+  Answers,
+  Design,
+  Palette,
+  PickedItem,
+  Product,
+  Category,
+} from "@/lib/types"
+import {
+  chatModel,
+  decide,
+  embeddingModel,
+  type DecisionQuestion,
+} from "./gateway"
+import { GUIDES, guideSection, guideTitle } from "@/lib/furniture"
 
 const CACHE_DIR = join(process.cwd(), ".cache", "embeddings")
 const memory = new Map<string, Promise<Map<string, number[]>>>()
@@ -147,7 +173,12 @@ export async function recommendWithEmbeddings(
     palette: palette.colors,
     lighting: answers.lighting,
     items,
-    engine: { mode: "embedding", model, ms: Date.now() - started },
+    engine: {
+      mode: "embedding",
+      model,
+      ms: Date.now() - started,
+      usage: { input: query.usage.tokens, output: 0 },
+    },
   }
 }
 
@@ -189,29 +220,63 @@ export async function recommendWithLLM(
             .describe("One sentence on why this piece fits the brief"),
         })
       )
-      .describe(
-        `Between ${MIN_ITEMS} and ${MAX_ITEMS} products, each a different category`
-      ),
+      .describe(`Exactly ${MAX_ITEMS} products, each a different category`),
   })
-  const catalog = pool
+  const groups = byCategory(pool)
+  const categories = [...groups.keys()] as [Category, ...Category[]]
+  const read = new Set<Category>()
+  const menu = categories
     .map(
-      (p) =>
-        `${p.id} | ${p.name} | ${p.category} | ${p.styles.join("/")} | $${p.price} | ${p.description}${
-          REQUIRES[p.category]
-            ? ` | needs one of: ${REQUIRES[p.category]!.join(", ")}`
-            : ""
+      (c) =>
+        `- ${c} (${groups.get(c)!.length} in stock)${
+          REQUIRES[c] ? `, needs one of: ${REQUIRES[c]!.join(", ")}` : ""
         }`
     )
     .join("\n")
   const essentials = ESSENTIALS[answers.room]
     .map((g) => g.join(" or "))
     .join("; ")
-  const { output } = await generateText({
-    model: llmgateway(model),
+  const guideFor = (category: Category) => {
+    const ids = groups
+      .get(category)!
+      .map((p) => `\`${p.id}\``)
+      .join(", ")
+    return `${GUIDES[category]}\n## In stock for the ${roomLabel(answers.room).toLowerCase()}\n\nOnly these ids can be picked in this room: ${ids}.`
+  }
+  const tools = {
+    readCategoryGuide: tool({
+      description:
+        "Fetch the markdown design guide for one furniture category: its role, when it belongs, how to choose between pieces, placement, plus every product in stock for this room in that category (id | name | styles | price | description). Product ids are only listed here.",
+      inputSchema: z.object({ category: z.enum(categories) }),
+      execute: async ({ category }) => {
+        read.add(category)
+        return guideFor(category)
+      },
+    }),
+  }
+  const system =
+    "You are an interior designer composing a room from a fixed catalog of 3D furniture sprites. Every item must be a different category. Respect 'needs' dependencies by also choosing a host item. Never pick both a bathtub and a shower. Prefer pieces whose styles match the brief, balance the budget, and pick a harmonious palette."
+  const prompt = `Brief: ${briefOf(answers)}\n\nMust include: ${essentials}.\nPick ${MAX_ITEMS} items total.\nStarting palette (adjust freely to suit the brief): ${JSON.stringify(preset.colors)}\n\nCategories available in this room:\n${menu}`
+  const researchWith = (firstStep: "required" | "auto") =>
+    generateText({
+      model: chatModel(model),
+      tools,
+      system: `${system} First call readCategoryGuide for every category you are considering, in parallel in one step, and follow each guide. When you have read enough, reply only with the word "ready". You will be asked for the final room next.`,
+      prompt,
+      stopWhen: isStepCount(4),
+      prepareStep: ({ stepNumber }) =>
+        stepNumber === 0 ? { toolChoice: firstStep } : {},
+    })
+  const research = await researchWith("required").catch((error) => {
+    if (APICallError.isInstance(error) && error.statusCode === 400)
+      return researchWith("auto")
+    throw error
+  })
+  const { output, totalUsage } = await generateText({
+    model: chatModel(model),
     output: Output.object({ schema }),
-    system:
-      "You are an interior designer composing a room from a fixed catalog of 3D furniture sprites. Choose only from the catalog ids. Every item must be a different category. Respect 'needs' dependencies by also choosing a host item. Never pick both a bathtub and a shower. Prefer pieces whose styles match the brief, balance the budget, and pick a harmonious palette.",
-    prompt: `Brief: ${briefOf(answers)}\n\nMust include: ${essentials}.\nPick ${MAX_ITEMS} items total.\nStarting palette (adjust freely to suit the brief): ${JSON.stringify(preset.colors)}\n\nCatalog (id | name | category | styles | price | description):\n${catalog}`,
+    system: `${system} Choose only product ids listed in the guides below and follow each guide.`,
+    prompt: `${prompt}\n\nCategory guides you fetched:\n\n${[...read].map(guideFor).join("\n\n---\n\n")}`,
   })
   if (!output) throw new Error("The model returned no structured output")
   const byId = new Map(pool.map((p) => [p.id, p]))
@@ -251,6 +316,148 @@ export async function recommendWithLLM(
     palette,
     lighting: answers.lighting,
     items,
-    engine: { mode: "llm", model, ms: Date.now() - started },
+    engine: {
+      mode: "llm",
+      model,
+      ms: Date.now() - started,
+      guides: [...read],
+      usage: {
+        input:
+          (research.totalUsage.inputTokens ?? 0) +
+          (totalUsage.inputTokens ?? 0),
+        output:
+          (research.totalUsage.outputTokens ?? 0) +
+          (totalUsage.outputTokens ?? 0),
+      },
+    },
   }
+}
+function byCategory(pool: Product[]) {
+  const groups = new Map<Category, Product[]>()
+  for (const p of pool)
+    groups.set(p.category, [...(groups.get(p.category) ?? []), p])
+  return groups
+}
+export async function recommendWithDecisions(
+  answers: Answers,
+  model: string
+): Promise<Design> {
+  const started = Date.now()
+  const pool = productsForRoom(answers.room)
+  const groups = byCategory(pool)
+  const categories = [...groups.keys()]
+  const label = (c: Category) => guideTitle(c).toLowerCase()
+  const brief = briefOf(answers)
+  const essentialGroups = ESSENTIALS[answers.room]
+  const essential = new Set(essentialGroups.flat())
+  const questions: DecisionQuestion[] = []
+  for (const group of essentialGroups.filter((g) => g.length > 1))
+    questions.push({
+      type: "choice",
+      name: `either:${group.join("|")}`,
+      instructions: `The room needs exactly one of these. Which suits the brief best?`,
+      choices: group.map((c) => ({
+        value: c,
+        description: `${guideSection(c, "Role")} ${guideSection(c, "When it belongs")}`,
+      })),
+    })
+  for (const c of categories) {
+    if (!essential.has(c))
+      questions.push({
+        type: "predicate",
+        name: `want:${c}`,
+        instructions: `Category guide for ${label(c)}:\n${guideSection(c, "Role")}\n${guideSection(c, "When it belongs")}\n\nThe room holds only ${MAX_ITEMS} pieces. Does a ${label(c)} deserve one of them for this brief?`,
+      })
+    const products = groups.get(c)!
+    if (products.length > 1)
+      questions.push({
+        type: "choice",
+        name: `pick:${c}`,
+        instructions: `Category guide for ${label(c)}:\n${guideSection(c, "How to choose")}\n\nWhich ${label(c)} best fits the brief, its style and its budget?`,
+        choices: products.map((p) => ({
+          value: p.id,
+          description: `${p.name}. ${p.styles.join(", ")}. $${p.price}. ${sizeText(p)}. ${p.description}`,
+        })),
+      })
+  }
+  const { answers: decided, usage } = await decide(
+    model,
+    `Brief: ${brief}`,
+    questions
+  )
+  const answer = new Map(decided.map((a) => [a.name, a]))
+  const probabilityOf = (name: string, value?: string) => {
+    const a = answer.get(name)
+    if (!a || a.type === "refusal") return 0.5
+    if (a.type === "predicate") return a.probability ?? 0.5
+    const p = a.probabilities?.find((x) => x.value === value)?.probability
+    return p ?? (a.choice === value ? 1 : 0)
+  }
+  const want = (c: Category): number => {
+    if (!essential.has(c)) {
+      const own = probabilityOf(`want:${c}`)
+      const hosts = REQUIRES[c]?.filter((h) => groups.has(h))
+      return hosts?.length ? Math.min(own, Math.max(...hosts.map(want))) : own
+    }
+    const group = essentialGroups.find((g) => g.includes(c))!
+    return group.length > 1 ? probabilityOf(`either:${group.join("|")}`, c) : 1
+  }
+  const scored = pool.map((p) => {
+    const n = groups.get(p.category)!.length
+    const pick = n > 1 ? probabilityOf(`pick:${p.category}`, p.id) : 1
+    return {
+      p,
+      want: want(p.category),
+      pick,
+      n,
+      score: want(p.category) * pick,
+    }
+  })
+  const ranked = [...scored].sort((x, y) => y.want - x.want || y.pick - x.pick)
+  const chosen = selectItems(
+    answers.room,
+    ranked.filter((e) => e.want >= 0.5),
+    ranked.filter((e) => e.want < 0.5),
+    MIN_ITEMS
+  )
+  const pct = (x: number) => `${Math.round(x * 100)}%`
+  const palette = PALETTES[answers.palette] ?? PALETTES.oat
+  const items: PickedItem[] = chosen.map(({ p, want, pick, n, score }) => {
+    const first = p.description.split(". ")[0].replace(/\.$/, "")
+    const name = label(p.category)
+    const odds = [
+      n > 1
+        ? `Top ${name} at ${pct(pick)} across ${n} options`
+        : `Only ${name} in stock`,
+      essential.has(p.category) && want === 1
+        ? ""
+        : `${pct(want)} likely the room wants one`,
+    ].filter(Boolean)
+    return {
+      productId: p.id,
+      score: Math.round(score * 1000) / 1000,
+      reason: `${first}. ${odds.join("; ")}.`,
+    }
+  })
+  return {
+    title: `${palette.label} ${styleLabel(answers.style)}`,
+    summary: `${questions.length} typed questions, written from ${categories.length} category guides, answered with calibrated probabilities. Each category is kept or dropped by how likely the room wants it, and each slot takes its most likely piece.`,
+    palette: palette.colors,
+    lighting: answers.lighting,
+    items,
+    engine: {
+      mode: "decision",
+      model,
+      ms: Date.now() - started,
+      guides: categories,
+      usage: {
+        input: usage?.input_tokens ?? 0,
+        output: usage?.output_tokens ?? 0,
+      },
+    },
+  }
+}
+function sizeText(p: Product) {
+  const d = dimensionsCm(p)
+  return `${d.w} x ${d.d} x ${d.h} cm`
 }

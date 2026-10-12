@@ -103,11 +103,20 @@ export interface PickedItem {
   score?: number
 }
 
+export const ENGINE_MODES = ["embedding", "llm", "decision"] as const
+export type EngineMode = (typeof ENGINE_MODES)[number]
+
 export interface Design {
   title: string
   summary: string
   palette: Palette
   lighting: Lighting
   items: PickedItem[]
-  engine: { mode: "embedding" | "llm"; model: string; ms: number }
+  engine: {
+    mode: EngineMode
+    model: string
+    ms: number
+    guides?: string[]
+    usage?: { input: number; output: number }
+  }
 }

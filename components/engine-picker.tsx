@@ -1,6 +1,6 @@
 "use client"
 
-import { BrainCircuitIcon, SparklesIcon } from "lucide-react"
+import { BrainCircuitIcon, SparklesIcon, SplitIcon } from "lucide-react"
 
 import {
   Select,
@@ -12,13 +12,57 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
-import { EMBEDDING_MODELS, TEXT_MODELS, type EngineMode } from "@/lib/options"
+import {
+  EMBEDDING_MODELS,
+  TEXT_MODELS,
+  type EngineMode,
+  DECISION_MODELS,
+} from "@/lib/options"
 
 export interface EngineState {
   mode: EngineMode
   textModel: string
   embeddingModel: string
+  decisionModel: string
 }
+
+const ENGINES = {
+  embedding: {
+    label: "Embeddings",
+    icon: BrainCircuitIcon,
+    models: EMBEDDING_MODELS,
+    key: "embeddingModel",
+    group: "Embedding models via LLM Gateway",
+  },
+  llm: {
+    label: "Flagship LLM",
+    icon: SparklesIcon,
+    models: TEXT_MODELS,
+    key: "textModel",
+    group: "Text models via LLM Gateway",
+  },
+  decision: {
+    label: "Decisions",
+    icon: SplitIcon,
+    models: DECISION_MODELS,
+    key: "decisionModel",
+    group: "Decision models via LLM Gateway",
+  },
+} as const satisfies Record<
+  EngineMode,
+  {
+    label: string
+    icon: React.ComponentType
+    models: readonly { id: string; label: string; note: string }[]
+    key: keyof Omit<EngineState, "mode">
+    group: string
+  }
+>
+
+export const engineName = (mode: EngineMode) => ENGINES[mode].label
+
+export const engineModel = (state: EngineState) =>
+  state[ENGINES[state.mode].key]
 
 export function EnginePicker({
   value,
@@ -27,8 +71,7 @@ export function EnginePicker({
   value: EngineState
   onChange: (next: EngineState) => void
 }) {
-  const models = value.mode === "llm" ? TEXT_MODELS : EMBEDDING_MODELS
-  const current = value.mode === "llm" ? value.textModel : value.embeddingModel
+  const engine = ENGINES[value.mode]
   return (
     <div className="flex flex-wrap items-center gap-2">
       <ToggleGroup
@@ -42,36 +85,27 @@ export function EnginePicker({
         }
         aria-label="Recommendation engine"
       >
-        <ToggleGroupItem value="embedding" aria-label="Embedding search">
-          <BrainCircuitIcon data-icon="inline-start" />
-          Embeddings
-        </ToggleGroupItem>
-        <ToggleGroupItem value="llm" aria-label="Flagship model">
-          <SparklesIcon data-icon="inline-start" />
-          Flagship LLM
-        </ToggleGroupItem>
+        {(Object.keys(ENGINES) as EngineMode[]).map((mode) => {
+          const { label, icon: Icon } = ENGINES[mode]
+          return (
+            <ToggleGroupItem key={mode} value={mode} aria-label={label}>
+              <Icon data-icon="inline-start" />
+              {label}
+            </ToggleGroupItem>
+          )
+        })}
       </ToggleGroup>
       <Select
-        value={current}
-        onValueChange={(model) =>
-          onChange(
-            value.mode === "llm"
-              ? { ...value, textModel: model }
-              : { ...value, embeddingModel: model }
-          )
-        }
+        value={engineModel(value)}
+        onValueChange={(model) => onChange({ ...value, [engine.key]: model })}
       >
         <SelectTrigger size="sm" className="w-52" aria-label="Model">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
           <SelectGroup>
-            <SelectLabel>
-              {value.mode === "llm"
-                ? "Text models via LLM Gateway"
-                : "Embedding models via LLM Gateway"}
-            </SelectLabel>
-            {models.map((m) => (
+            <SelectLabel>{engine.group}</SelectLabel>
+            {engine.models.map((m) => (
               <SelectItem key={m.id} value={m.id}>
                 {m.label}
                 <span className="ml-auto pl-2 font-mono text-[10px] text-muted-foreground">

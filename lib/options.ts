@@ -196,15 +196,19 @@ export const BUDGET_OPTIONS: {
   { value: "splurge", label: "Splurge", blurb: "Statement pieces" },
 ]
 
-export type EngineMode = "embedding" | "llm"
+export type { EngineMode } from "./types"
 
 export const TEXT_MODELS = [
   { id: "claude-opus-5-5", label: "Claude Opus 5.5", note: "Flagship" },
   { id: "claude-fable-5-1", label: "Claude Fable 5.1", note: "Flagship" },
   { id: "gpt-5.5", label: "GPT-5.5", note: "Flagship" },
   { id: "gemini-3.1-pro-preview", label: "Gemini 3.1 Pro", note: "Flagship" },
+  { id: "gpt-6.1-sol", label: "GPT-6.1 Sol", note: "Flagship" },
   { id: "claude-sonnet-5-5", label: "Claude Sonnet 5.5", note: "Fast" },
   { id: "gpt-5.4-mini", label: "GPT-5.4 mini", note: "Fast" },
+  { id: "gemini-3.8-flash", label: "Gemini 3.8 Flash", note: "Cheap" },
+  { id: "glm-5.3-flash", label: "GLM-5.3 Flash", note: "Cheap" },
+  { id: "deepseek-v4.1-flash", label: "DeepSeek V4.1 Flash", note: "Cheap" },
 ] as const
 
 export const EMBEDDING_MODELS = [
@@ -212,6 +216,12 @@ export const EMBEDDING_MODELS = [
   { id: "text-embedding-3-large", label: "OpenAI 3 Large", note: "3072d" },
   { id: "gemini-embedding-2", label: "Gemini Embedding 2", note: "Google" },
   { id: "qwen3-embedding-8b", label: "Qwen3 Embedding 8B", note: "Open" },
+] as const
+
+export const DECISION_MODELS = [
+  { id: "gpt-6-luna-decisions", label: "GPT-6 Luna", note: "OpenAI" },
+  { id: "microsoft-decision-1", label: "Decision-1", note: "Microsoft" },
+  { id: "jev-1.13.0", label: "Jev 1.13", note: "TypeSafe" },
 ] as const
 
 export const IMAGE_MODELS = [
@@ -232,6 +242,7 @@ export const IMAGE_MODELS = [
 
 export const TEXT_MODEL_IDS = TEXT_MODELS.map((m) => m.id) as string[]
 export const EMBEDDING_MODEL_IDS = EMBEDDING_MODELS.map((m) => m.id) as string[]
+export const DECISION_MODEL_IDS = DECISION_MODELS.map((m) => m.id) as string[]
 export const IMAGE_MODEL_IDS = IMAGE_MODELS.map((m) => m.id) as string[]
 
 export const roomLabel = (room: RoomType) =>
