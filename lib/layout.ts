@@ -97,7 +97,7 @@ const overlaps = (a: Box, b: Box) =>
   a.y0 < b.y1 - EPS &&
   b.y0 < a.y1 - EPS
 
-type WallRole =
+export type WallRole =
   | { kind: "anchor"; wall: Wall }
   | { kind: "end"; wall: Wall }
   | { kind: "flank"; partners: Category[] }
@@ -105,7 +105,7 @@ type WallRole =
   | { kind: "corner"; partners?: Category[] }
   | { kind: "free" }
 
-const ROLE: Partial<Record<Category, WallRole>> = {
+export const ROLE: Partial<Record<Category, WallRole>> = {
   sofa: { kind: "anchor", wall: "R" },
   bed: { kind: "anchor", wall: "R" },
   media: { kind: "anchor", wall: "L" },
@@ -139,7 +139,7 @@ const ROLE: Partial<Record<Category, WallRole>> = {
   bench: { kind: "free" },
 }
 
-const ORDER: Category[] = [
+export const ORDER: Category[] = [
   "bed",
   "sofa",
   "sink",
@@ -540,6 +540,17 @@ function defaultProduct(room: RoomType, category: Category) {
   return CATALOG.find((p) => p.category === category && p.rooms.includes(room))
 }
 
+type Facing = "+z" | "+x" | "-z" | "-x"
+
+function facingOf(p: Placed): Facing {
+  const v = p.symbol.match(/-(z|x|nz|nx)$/)?.[1]
+  return v === "x" ? "+x" : v === "nz" ? "-z" : v === "nx" ? "-x" : "+z"
+}
+
+const floating = (p: Placed) => p.x > 0.05 && p.z > 0.05
+
+const VIEWING_GAP = 1.1
+
 function frontVariant(wall: Wall, facingWall: boolean): Variant {
   if (wall === "R") return facingWall ? "nz" : "z"
   return facingWall ? "nx" : "x"
@@ -560,12 +571,20 @@ export interface Composition {
 export function composeRoom(room: RoomType, picks: PickedItem[]): Composition {
   const spec = ROOMS[room]
   const c = new Composer(room, spec)
-  const products = picks
+  const picked = picks
     .map((p) => PRODUCTS.get(p.productId))
     .filter((p): p is Product => Boolean(p))
-    .sort((a, b) => ORDER.indexOf(a.category) - ORDER.indexOf(b.category))
   const missing: string[] = []
-  const cats = new Set(products.map((p) => p.category))
+  const cats = new Set(picked.map((p) => p.category))
+  const screenHost =
+    cats.has("tv") && cats.has("sofa")
+      ? (["media", "side-table"] as Category[]).find((h) => cats.has(h))
+      : undefined
+  const rank = (cat: Category) =>
+    cat === screenHost ? ORDER.indexOf("sofa") - 0.5 : ORDER.indexOf(cat)
+  const products = picked.sort((a, b) => rank(a.category) - rank(b.category))
+  const roleOf = (cat: Category): WallRole =>
+    cat === screenHost ? ROLE.media! : (ROLE[cat] ?? { kind: "free" })
   if (cats.has("hood")) c.avoidWindow.add("stove")
   if (cats.has("mirror")) c.avoidWindow.add("vanity")
   if (cats.has("bath-storage")) c.avoidWindow.add("toilet")
@@ -593,18 +612,20 @@ export function composeRoom(room: RoomType, picks: PickedItem[]): Composition {
     if (p.category === "coffee-table" || p.category === "ottoman") {
       const anchor = c.items("sofa")[0] ?? c.items("armchair")[0]
       if (anchor) {
-        const wall = c.wallOf(anchor)
-        const sym = variantSymbol(p.sprite, wall === "R" ? "z" : "x")
+        const facing = facingOf(anchor)
+        const sym = variantSymbol(p.sprite, facing.endsWith("z") ? "z" : "x")
         const [w, , d] = sizeOf(sym)
         const gap = p.category === "ottoman" ? 0.7 : 0.16
-        const x =
-          wall === "R"
-            ? anchor.x + anchor.w / 2 - w / 2
-            : anchor.x + anchor.w + gap
-        const z =
-          wall === "R"
-            ? anchor.z + anchor.d + gap
-            : anchor.z + anchor.d / 2 - d / 2
+        const cx = anchor.x + anchor.w / 2 - w / 2
+        const cz = anchor.z + anchor.d / 2 - d / 2
+        const [x, z] =
+          facing === "+z"
+            ? [cx, anchor.z + anchor.d + gap]
+            : facing === "-z"
+              ? [cx, anchor.z - gap - d]
+              : facing === "+x"
+                ? [anchor.x + anchor.w + gap, cz]
+                : [anchor.x - gap - w, cz]
         const placed = c.placeAt(p, sym, x, FLOOR_Y, z, opts)
         if (placed) return placed
         return c.searchFloor(p, sym, x + w / 2, z + d / 2)
@@ -725,14 +746,18 @@ export function composeRoom(room: RoomType, picks: PickedItem[]): Composition {
       const x0 = host.x + host.w / 2 - w / 2
       const z0 = host.z + host.d / 2 - d / 2
       for (const o of [0, -0.12, 0.12, -0.2, 0.2]) {
-        const x = wall === "R" ? x0 + o : x0
-        const z = wall === "R" ? z0 : z0 + o
+        const x = wall === "R" ? x0 + o : Math.max(x0, host.x)
+        const z = wall === "R" ? Math.max(z0, host.z) : z0 + o
         const top = { x0: x, x1: x + w, y0: y, y1: y + h, z0: z, z1: z + d }
+        const overhang = (item: number, surface: number) =>
+          Math.min(0.12, Math.max(0.02, item - surface + 0.02))
+        const tx = wall === "L" ? overhang(w, host.w) : 0.02
+        const tz = wall === "R" ? overhang(d, host.d) : 0.02
         if (
-          x < host.x - 0.02 ||
-          x + w > host.x + host.w + 0.02 ||
-          z < host.z - 0.02 ||
-          z + d > host.z + host.d + 0.02
+          x < host.x - tx ||
+          x + w > host.x + host.w + tx ||
+          z < host.z - tz ||
+          z + d > host.z + host.d + tz
         )
           continue
         if (
@@ -794,7 +819,7 @@ export function composeRoom(room: RoomType, picks: PickedItem[]): Composition {
       const target =
         c.items("bed")[0] ??
         c.items("mirror")[0] ??
-        c.items("sofa")[0] ??
+        c.items("sofa").filter((s) => !floating(s))[0] ??
         c.items("vanity")[0]
       if (target) {
         const wall = c.wallOf(target)
@@ -879,12 +904,61 @@ export function composeRoom(room: RoomType, picks: PickedItem[]): Composition {
     return c.placeAt(p, sym, x, FLOOR_Y, z, { check: false, layer: "rug" })
   }
 
+  const placeFacingScreen = (p: Product) => {
+    const screen = screenHost ? c.items(screenHost)[0] : undefined
+    if (!screen) return null
+    const facing = facingOf(screen)
+    const sym = variantSymbol(p.sprite, facing === "+x" ? "nx" : "nz")
+    const [w, , d] = sizeOf(sym)
+    const clamp = (v: number, max: number) => Math.min(Math.max(v, 0.02), max)
+    const x = clamp(
+      facing === "+x"
+        ? screen.x + screen.w + VIEWING_GAP
+        : screen.x + screen.w / 2 - w / 2,
+      spec.w - w - 0.02
+    )
+    const z = clamp(
+      facing === "+x"
+        ? screen.z + screen.d / 2 - d / 2
+        : screen.z + screen.d + VIEWING_GAP,
+      spec.d - d - 0.02
+    )
+    return (
+      c.placeAt(p, sym, x, FLOOR_Y, z) ??
+      c.searchFloor(p, sym, x + w / 2, z + d / 2)
+    )
+  }
+
+  const placeBeside = (p: Product, anchor: Placed) => {
+    const facing = facingOf(anchor)
+    const sym = variantSymbol(p.sprite, facing.endsWith("z") ? "z" : "x")
+    const [w, , d] = sizeOf(sym)
+    const spots = facing.endsWith("x")
+      ? [
+          [anchor.x + anchor.w - w, anchor.z - d - 0.04],
+          [anchor.x + anchor.w - w, anchor.z + anchor.d + 0.04],
+        ]
+      : [
+          [anchor.x - w - 0.04, anchor.z + anchor.d - d],
+          [anchor.x + anchor.w + 0.04, anchor.z + anchor.d - d],
+        ]
+    for (const [x, z] of spots) {
+      const placed = c.placeAt(p, sym, x, FLOOR_Y, z)
+      if (placed) return placed
+    }
+    return null
+  }
+
   for (const p of products) {
     let placed: Placed | null = null
+    const sofa = c.items("sofa")[0]
     switch (p.placement) {
       case "wall":
       case "corner":
-        placed = c.placeOnWall(p, ROLE[p.category] ?? { kind: "free" })
+        if (p.category === "sofa" && screenHost) placed = placeFacingScreen(p)
+        else if (p.category === "lamp-floor" && sofa && floating(sofa))
+          placed = placeBeside(p, sofa)
+        placed ??= c.placeOnWall(p, roleOf(p.category))
         break
       case "center":
         placed = p.category === "rug" ? placeRug(p) : placeCenter(p)

@@ -141,6 +141,11 @@ const FOUR_WAY = new Set([
   "loungeChair",
   "loungeChairRelax",
   "loungeDesignChair",
+  "loungeSofa",
+  "loungeSofaLong",
+  "loungeSofaCorner",
+  "loungeDesignSofa",
+  "loungeDesignSofaCorner",
 ])
 
 const VARS = {

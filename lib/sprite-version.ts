@@ -1,1 +1,1 @@
-export const SPRITE_VERSION = "6712d23f1a"
+export const SPRITE_VERSION = "c6a00f552d"
