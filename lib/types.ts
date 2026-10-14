@@ -1,4 +1,17 @@
-export const ROOM_TYPES = ["living", "bedroom", "kitchen", "bathroom"] as const
+export const ROOM_TYPES = [
+  "living",
+  "bedroom",
+  "kitchen",
+  "bathroom",
+  "dining",
+  "office",
+  "kids",
+  "nursery",
+  "entryway",
+  "laundry",
+  "studio",
+  "closet",
+] as const
 export type RoomType = (typeof ROOM_TYPES)[number]
 
 export const STYLES = [
@@ -61,6 +74,10 @@ export type Category =
   | "bath-storage"
   | "laundry"
   | "bin"
+  | "sideboard"
+  | "dresser"
+  | "crib"
+  | "shoe-storage"
 
 export interface Product {
   id: string
@@ -75,6 +92,19 @@ export interface Product {
   materials: string[]
   description: string
   hosts?: Category[]
+  type?: string
+  url?: string
+  image?: string
+  colors?: string[]
+  rating?: { value: number; count: number }
+  dims?: { w: number; d: number; h: number }
+  model?: string
+  sprites?: Record<string, SpriteEntry>
+}
+
+export interface SpriteEntry {
+  viewBox: number[]
+  size: number[]
 }
 
 export interface Palette {
@@ -103,7 +133,7 @@ export interface PickedItem {
   score?: number
 }
 
-export const ENGINE_MODES = ["embedding", "llm", "decision"] as const
+export const ENGINE_MODES = ["instant", "embedding", "llm", "decision"] as const
 export type EngineMode = (typeof ENGINE_MODES)[number]
 
 export interface Design {
@@ -112,6 +142,7 @@ export interface Design {
   palette: Palette
   lighting: Lighting
   items: PickedItem[]
+  products?: Product[]
   engine: {
     mode: EngineMode
     model: string

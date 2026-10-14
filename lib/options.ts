@@ -30,6 +30,54 @@ export const ROOM_OPTIONS: {
     blurb: "Soak, refresh, reset",
     icon: "bathtub-z",
   },
+  {
+    value: "dining",
+    label: "Dining room",
+    blurb: "Feast, linger, gather",
+    icon: "tableCross-z",
+  },
+  {
+    value: "office",
+    label: "Home office",
+    blurb: "Focus, call, create",
+    icon: "desk-z",
+  },
+  {
+    value: "kids",
+    label: "Kids room",
+    blurb: "Play, learn, sleep",
+    icon: "bedBunk-z",
+  },
+  {
+    value: "nursery",
+    label: "Nursery",
+    blurb: "Soothe, feed, nap",
+    icon: "bedSingle-z",
+  },
+  {
+    value: "entryway",
+    label: "Entryway",
+    blurb: "Arrive, drop, go",
+    icon: "coatRackStanding-z",
+  },
+  {
+    value: "laundry",
+    label: "Laundry room",
+    blurb: "Wash, fold, store",
+    icon: "washerDryerStacked-z",
+  },
+  {
+    value: "studio",
+    label: "Studio apartment",
+    blurb: "Live, sleep, work in one",
+    icon: "loungeSofaLong-z",
+  },
+  {
+    value: "closet",
+    label: "Walk-in closet",
+    blurb: "Dress, store, display",
+    icon: "bookcaseClosedWide-z",
+  },
 ]
 
 export const STYLE_OPTIONS: { value: Style; label: string; blurb: string }[] = [
@@ -184,6 +232,54 @@ export const FOCUS_OPTIONS: Record<
     { value: "lots of hidden storage", label: "Storage" },
     { value: "doing laundry at home", label: "Laundry too" },
   ],
+  dining: [
+    { value: "long dinner parties", label: "Dinner parties" },
+    { value: "everyday family meals", label: "Family meals" },
+    { value: "a small space that seats six", label: "Seats six" },
+    { value: "displaying dishes and glassware", label: "Display" },
+  ],
+  office: [
+    { value: "long focused work days", label: "Deep focus" },
+    { value: "video calls with a nice backdrop", label: "Video calls" },
+    { value: "creative work and sketching", label: "Creative" },
+    { value: "lots of books and files", label: "Paperwork" },
+  ],
+  kids: [
+    { value: "lots of toy storage", label: "Toy storage" },
+    { value: "homework and crafts", label: "Homework" },
+    { value: "sleepovers with friends", label: "Sleepovers" },
+    { value: "growing with a teenager", label: "Grows up" },
+  ],
+  nursery: [
+    { value: "calm night feeds", label: "Night feeds" },
+    { value: "easy diaper changes", label: "Changing" },
+    { value: "storing clothes and toys", label: "Storage" },
+    { value: "a room that grows with the baby", label: "Grows up" },
+  ],
+  entryway: [
+    { value: "shoes and coats for a family", label: "Family drop" },
+    { value: "a warm first impression", label: "Welcome" },
+    { value: "a tiny narrow hallway", label: "Narrow hall" },
+    { value: "keys, bags and mail", label: "Grab & go" },
+  ],
+  laundry: [
+    { value: "sorting and folding", label: "Fold station" },
+    { value: "storing detergents and supplies", label: "Supplies" },
+    { value: "drying clothes indoors", label: "Air dry" },
+    { value: "a laundry nook that hides away", label: "Hidden" },
+  ],
+  studio: [
+    { value: "sleeping and hosting in one room", label: "Live & host" },
+    { value: "working from home", label: "Work from home" },
+    { value: "small space storage", label: "Storage" },
+    { value: "cooking and eating at home", label: "Eat in" },
+  ],
+  closet: [
+    { value: "a big wardrobe of clothes", label: "Big wardrobe" },
+    { value: "shoes and accessories", label: "Shoes" },
+    { value: "getting ready in the morning", label: "Get ready" },
+    { value: "a boutique feel", label: "Boutique" },
+  ],
 }
 
 export const BUDGET_OPTIONS: {
@@ -197,6 +293,10 @@ export const BUDGET_OPTIONS: {
 ]
 
 export type { EngineMode } from "./types"
+
+export const INSTANT_MODELS = [
+  { id: "roomkit-match", label: "Catalog match", note: "Local" },
+] as const
 
 export const TEXT_MODELS = [
   { id: "claude-opus-5-5", label: "Claude Opus 5.5", note: "Flagship" },
@@ -240,6 +340,7 @@ export const IMAGE_MODELS = [
   { id: "muse-image-1.0", label: "Muse Image 1.0", reference: false },
 ] as const
 
+export const INSTANT_MODEL_IDS = INSTANT_MODELS.map((m) => m.id) as string[]
 export const TEXT_MODEL_IDS = TEXT_MODELS.map((m) => m.id) as string[]
 export const EMBEDDING_MODEL_IDS = EMBEDDING_MODELS.map((m) => m.id) as string[]
 export const DECISION_MODEL_IDS = DECISION_MODELS.map((m) => m.id) as string[]

@@ -1,6 +1,11 @@
 "use client"
 
-import { BrainCircuitIcon, SparklesIcon, SplitIcon } from "lucide-react"
+import {
+  BrainCircuitIcon,
+  SparklesIcon,
+  SplitIcon,
+  ZapIcon,
+} from "lucide-react"
 
 import {
   Select,
@@ -14,6 +19,7 @@ import {
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import {
   EMBEDDING_MODELS,
+  INSTANT_MODELS,
   TEXT_MODELS,
   type EngineMode,
   DECISION_MODELS,
@@ -21,12 +27,20 @@ import {
 
 export interface EngineState {
   mode: EngineMode
+  instantModel: string
   textModel: string
   embeddingModel: string
   decisionModel: string
 }
 
 const ENGINES = {
+  instant: {
+    label: "Instant",
+    icon: ZapIcon,
+    models: INSTANT_MODELS,
+    key: "instantModel",
+    group: "Local scoring, no model call",
+  },
   embedding: {
     label: "Embeddings",
     icon: BrainCircuitIcon,

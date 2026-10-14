@@ -1,6 +1,10 @@
 "use client"
 
+import Image from "next/image"
+import { ArrowUpRightIcon, StarIcon } from "lucide-react"
+
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import {
   Card,
   CardContent,
@@ -57,12 +61,22 @@ export function ProductCard({
       style={style}
     >
       <CardHeader className="flex items-start gap-3">
-        <div className="flex size-20 shrink-0 items-center justify-center rounded-lg bg-muted p-2">
+        <div className="relative flex size-20 shrink-0 items-center justify-center rounded-lg bg-muted p-2">
           <SpriteIcon
             symbol={`${product.sprite}-z`}
             className="size-full"
             style={palette ? paletteStyle(palette) : undefined}
           />
+          {product.image && (
+            <Image
+              src={product.image}
+              alt={`${product.name} ${product.type ?? ""}`.trim()}
+              width={40}
+              height={40}
+              unoptimized
+              className="absolute -right-2 -bottom-2 size-10 rounded-md bg-white object-contain ring-2 ring-card"
+            />
+          )}
         </div>
         <div className="flex min-w-0 flex-col gap-1">
           <div className="flex items-center gap-2">
@@ -75,16 +89,29 @@ export function ProductCard({
           </div>
           <CardTitle className="font-heading text-xl leading-tight font-normal">
             {product.name}
+            {product.type && (
+              <span className="block font-sans text-sm text-muted-foreground">
+                {product.type}
+              </span>
+            )}
           </CardTitle>
-          <CardDescription className="font-mono text-xs">
-            {money.format(product.price)} · {dims.w}×{dims.d}×{dims.h} cm
+          <CardDescription className="flex flex-wrap items-center gap-x-1.5 font-mono text-xs">
+            <span>
+              {money.format(product.price)} · {dims.w}×{dims.d}×{dims.h} cm
+            </span>
+            {product.rating && (
+              <span className="inline-flex items-center gap-0.5">
+                <StarIcon className="size-3 fill-current" />
+                {product.rating.value.toFixed(1)}
+              </span>
+            )}
           </CardDescription>
         </div>
       </CardHeader>
       <CardContent className="flex flex-col gap-2 text-sm">
         <p className="text-pretty text-muted-foreground">{pick.reason}</p>
       </CardContent>
-      <CardFooter className="flex flex-wrap gap-1.5">
+      <CardFooter className="flex flex-wrap items-center gap-1.5">
         {!inScene && <Badge variant="destructive">No room left in scene</Badge>}
         <Badge variant="secondary">{product.category.replace("-", " ")}</Badge>
         {product.materials.slice(0, 2).map((m) => (
@@ -92,6 +119,14 @@ export function ProductCard({
             {m}
           </Badge>
         ))}
+        {product.url && (
+          <Button asChild size="sm" variant="link" className="ml-auto h-6 px-0">
+            <a href={product.url} target="_blank" rel="noopener noreferrer">
+              View on IKEA
+              <ArrowUpRightIcon data-icon="inline-end" />
+            </a>
+          </Button>
+        )}
       </CardFooter>
     </Card>
   )

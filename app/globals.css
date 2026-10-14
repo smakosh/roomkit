@@ -175,6 +175,36 @@
     cursor: pointer;
   }
 
+  .room-scene--editable {
+    touch-action: none;
+  }
+
+  .room-piece--draggable {
+    cursor: grab;
+  }
+
+  .room-scene--dragging,
+  .room-scene--dragging .room-piece {
+    cursor: grabbing;
+  }
+
+  .room-piece--lifted {
+    filter: drop-shadow(0 10px 8px rgb(0 0 0 / 0.28));
+  }
+
+  .room-footprint {
+    fill: var(--color-primary);
+    fill-opacity: 0.16;
+    stroke: var(--color-primary);
+    stroke-width: 1.2;
+    stroke-dasharray: 4 3;
+  }
+
+  .room-footprint--clash {
+    fill: var(--color-destructive);
+    stroke: var(--color-destructive);
+  }
+
   .room-marker circle {
     fill: var(--color-card);
     stroke: var(--color-foreground);

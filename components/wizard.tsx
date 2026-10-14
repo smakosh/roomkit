@@ -129,7 +129,7 @@ export function Wizard({
             type="single"
             value={draft.room ?? ""}
             onValueChange={(v) => v && pick("room", v as RoomType)}
-            className="grid w-full grid-cols-2 gap-3 lg:grid-cols-4"
+            className="grid w-full grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
             spacing={3}
           >
             {ROOM_OPTIONS.map((r) => (
@@ -139,10 +139,12 @@ export function Wizard({
                 variant="outline"
                 className={cn(choice, "w-full")}
               >
-                <div className="mb-2 h-24 w-full">
+                <div className="mb-1 h-16 w-full">
                   <SpriteIcon symbol={r.icon} className="size-full" />
                 </div>
-                <span className="font-heading text-2xl">{r.label}</span>
+                <span className="font-heading text-xl leading-tight">
+                  {r.label}
+                </span>
                 <span className="text-xs text-muted-foreground">{r.blurb}</span>
               </ToggleGroupItem>
             ))}

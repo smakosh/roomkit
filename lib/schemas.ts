@@ -4,6 +4,7 @@ import {
   DECISION_MODEL_IDS,
   EMBEDDING_MODEL_IDS,
   IMAGE_MODEL_IDS,
+  INSTANT_MODEL_IDS,
   PALETTES,
   TEXT_MODEL_IDS,
 } from "./options"
@@ -20,6 +21,11 @@ export const answersSchema = z.object({
 })
 
 export const designRequestSchema = z.discriminatedUnion("mode", [
+  z.object({
+    mode: z.literal("instant"),
+    model: z.string().refine((m) => INSTANT_MODEL_IDS.includes(m)),
+    answers: answersSchema,
+  }),
   z.object({
     mode: z.literal("embedding"),
     model: z.string().refine((m) => EMBEDDING_MODEL_IDS.includes(m)),

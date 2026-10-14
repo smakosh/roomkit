@@ -1,6 +1,7 @@
 import { designRequestSchema } from "@/lib/schemas"
 import { hasAccess, unauthorized } from "@/lib/server/access"
 import { assertKey } from "@/lib/server/gateway"
+import { productsFor, recommendInstant } from "@/lib/server/ikea"
 import {
   recommendWithDecisions,
   recommendWithEmbeddings,
@@ -20,15 +21,16 @@ export async function POST(req: Request) {
       { status: 400 }
     )
   try {
-    assertKey()
     const { mode, model, answers } = parsed.data
+    if (mode !== "instant") assertKey()
     const recommend = {
+      instant: recommendInstant,
       embedding: recommendWithEmbeddings,
       llm: recommendWithLLM,
       decision: recommendWithDecisions,
     }[mode]
     const design = await recommend(answers, model)
-    return Response.json(design)
+    return Response.json({ ...design, products: productsFor(design.items) })
   } catch (error) {
     console.error("[design]", error)
     return Response.json(

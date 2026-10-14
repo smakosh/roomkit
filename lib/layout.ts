@@ -42,6 +42,60 @@ export const ROOMS: Record<RoomType, RoomSpec> = {
     windows: [{ wall: "R", index: 0, sprite: "wallWindowSlide" }],
     door: { wall: "L", index: 1 },
   },
+  dining: {
+    w: 3,
+    d: 3,
+    windows: [
+      { wall: "R", index: 1, sprite: "wallWindow" },
+      { wall: "L", index: 0, sprite: "wallWindow" },
+    ],
+    door: { wall: "L", index: 2 },
+  },
+  office: {
+    w: 3,
+    d: 3,
+    windows: [{ wall: "R", index: 2, sprite: "wallWindowSlide" }],
+    door: { wall: "L", index: 2 },
+  },
+  kids: {
+    w: 3,
+    d: 3,
+    windows: [{ wall: "L", index: 0, sprite: "wallWindow" }],
+    door: { wall: "L", index: 2 },
+  },
+  nursery: {
+    w: 3,
+    d: 2,
+    windows: [{ wall: "L", index: 0, sprite: "wallWindow" }],
+    door: { wall: "L", index: 1 },
+  },
+  entryway: {
+    w: 3,
+    d: 2,
+    windows: [],
+    door: { wall: "L", index: 1 },
+  },
+  laundry: {
+    w: 3,
+    d: 2,
+    windows: [{ wall: "L", index: 0, sprite: "wallWindowSlide" }],
+    door: { wall: "L", index: 1 },
+  },
+  studio: {
+    w: 4,
+    d: 3,
+    windows: [
+      { wall: "R", index: 1, sprite: "wallWindow" },
+      { wall: "R", index: 3, sprite: "wallWindowSlide" },
+    ],
+    door: { wall: "L", index: 2 },
+  },
+  closet: {
+    w: 3,
+    d: 2,
+    windows: [],
+    door: { wall: "L", index: 1 },
+  },
 }
 
 export type Layer = "floor" | "wall" | "rug" | "item"
@@ -109,6 +163,10 @@ export const ROLE: Partial<Record<Category, WallRole>> = {
   sofa: { kind: "anchor", wall: "R" },
   bed: { kind: "anchor", wall: "R" },
   media: { kind: "anchor", wall: "L" },
+  sideboard: { kind: "anchor", wall: "L" },
+  crib: { kind: "anchor", wall: "R" },
+  dresser: { kind: "free" },
+  "shoe-storage": { kind: "anchor", wall: "R" },
   desk: { kind: "anchor", wall: "L" },
   sink: { kind: "anchor", wall: "R" },
   vanity: { kind: "anchor", wall: "L" },
@@ -141,18 +199,22 @@ export const ROLE: Partial<Record<Category, WallRole>> = {
 
 export const ORDER: Category[] = [
   "bed",
+  "crib",
   "sofa",
   "sink",
   "vanity",
   "bathtub",
   "shower",
   "media",
+  "sideboard",
   "desk",
   "stove",
   "fridge",
   "counter",
   "toilet",
   "wardrobe",
+  "dresser",
+  "shoe-storage",
   "nightstand",
   "side-table",
   "shelving",
@@ -537,7 +599,10 @@ const FIXTURE_CATEGORY: Record<string, Category> = {
 function defaultProduct(room: RoomType, category: Category) {
   const id = FIXTURE_FOR[category]
   if (id && PRODUCTS.get(id)) return PRODUCTS.get(id)!
-  return CATALOG.find((p) => p.category === category && p.rooms.includes(room))
+  return (
+    CATALOG.find((p) => p.category === category && p.rooms.includes(room)) ??
+    CATALOG.find((p) => p.category === category)
+  )
 }
 
 type Facing = "+z" | "+x" | "-z" | "-x"
@@ -789,7 +854,8 @@ export function composeRoom(room: RoomType, picks: PickedItem[]): Composition {
       return c.placeAt(p, sym, x, y, z)
     }
     if (p.category === "mirror") {
-      const vanity = ensureHost(["vanity"])
+      const vanity =
+        room === "bathroom" ? ensureHost(["vanity"]) : c.items("vanity")[0]
       if (vanity) return mountOn(vanity, vanity.y + vanity.h + 0.06)
     }
     if (p.category === "hood") {
@@ -843,11 +909,19 @@ export function composeRoom(room: RoomType, picks: PickedItem[]): Composition {
         }
       }
     }
-    const sym = variantSymbol(p.sprite, "z")
-    const [w] = sizeOf(sym)
-    for (let x = 0.2; x < spec.w - w; x += 0.1) {
-      const placed = c.placeAt(p, sym, x, FLOOR_Y + 0.62, 0)
-      if (placed) return placed
+    for (const wall of ["R", "L"] as Wall[]) {
+      const sym = variantSymbol(p.sprite, wall === "R" ? "z" : "x")
+      const [w, h, d] = sizeOf(sym)
+      const y = Math.max(
+        FLOOR_Y,
+        Math.min(FLOOR_Y + 0.62, FLOOR_Y + WALL_H - h - 0.08)
+      )
+      const len = wall === "R" ? spec.w - w : spec.d - d
+      for (let t = 0.2; t < len; t += 0.1) {
+        const placed =
+          wall === "R" ? c.placeAt(p, sym, t, y, 0) : c.placeAt(p, sym, 0, y, t)
+        if (placed) return placed
+      }
     }
     return null
   }

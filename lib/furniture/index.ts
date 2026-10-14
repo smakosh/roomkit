@@ -14,11 +14,13 @@ import coatRack from "./coat-rack.md"
 import coffeeTable from "./coffee-table.md"
 import computer from "./computer.md"
 import counter from "./counter.md"
+import crib from "./crib.md"
 import decor from "./decor.md"
 import desk from "./desk.md"
 import deskChair from "./desk-chair.md"
 import diningChair from "./dining-chair.md"
 import diningTable from "./dining-table.md"
+import dresser from "./dresser.md"
 import fridge from "./fridge.md"
 import hood from "./hood.md"
 import lampCeiling from "./lamp-ceiling.md"
@@ -32,9 +34,11 @@ import nightstand from "./nightstand.md"
 import ottoman from "./ottoman.md"
 import plant from "./plant.md"
 import rug from "./rug.md"
+import shoeStorage from "./shoe-storage.md"
 import shelving from "./shelving.md"
 import shower from "./shower.md"
 import sideTable from "./side-table.md"
+import sideboard from "./sideboard.md"
 import sink from "./sink.md"
 import sofa from "./sofa.md"
 import stove from "./stove.md"
@@ -59,11 +63,13 @@ export const GUIDES: Record<Category, string> = {
   "coffee-table": coffeeTable,
   computer,
   counter,
+  crib,
   decor,
   desk,
   "desk-chair": deskChair,
   "dining-chair": diningChair,
   "dining-table": diningTable,
+  dresser,
   fridge,
   hood,
   "lamp-ceiling": lampCeiling,
@@ -77,9 +83,11 @@ export const GUIDES: Record<Category, string> = {
   ottoman,
   plant,
   rug,
+  "shoe-storage": shoeStorage,
   shelving,
   shower,
   "side-table": sideTable,
+  sideboard,
   sink,
   sofa,
   stove,
@@ -99,4 +107,8 @@ export function guideSection(category: Category, section: GuideSection) {
 }
 export function guideTitle(category: Category) {
   return GUIDES[category].split("\n")[0].replace(/^# /, "")
+}
+
+export function guideBody(category: Category) {
+  return GUIDES[category].split("<!-- Everything below is generated")[0].trim()
 }

@@ -1,5 +1,12 @@
 import manifest from "./sprite-manifest.json"
-import type { Category, Placement, Product, RoomType, Style } from "./types"
+import type {
+  Category,
+  Placement,
+  Product,
+  RoomType,
+  SpriteEntry,
+  Style,
+} from "./types"
 
 type Row = [
   sprite: string,
@@ -1261,10 +1268,22 @@ export const CATALOG: Product[] = ROWS.map(
 
 export const PRODUCTS = new Map(CATALOG.map((p) => [p.id, p]))
 
-type ManifestEntry = { model: string; viewBox: number[]; size: number[] }
+type ManifestEntry = SpriteEntry & { model: string }
 export const SPRITES = manifest as Record<string, ManifestEntry>
 
+export function registerProducts(products: Product[]) {
+  for (const p of products) {
+    PRODUCTS.set(p.id, p)
+    for (const [variant, entry] of Object.entries(p.sprites ?? {}))
+      SPRITES[`${p.sprite}-${variant}`] = {
+        model: p.model ?? p.sprite,
+        ...entry,
+      }
+  }
+}
+
 export function dimensionsCm(product: Product) {
+  if (product.dims) return product.dims
   const [w, h, d] = SPRITES[`${product.sprite}-z`].size
   return {
     w: Math.round(w * SIZE_CM),
@@ -1278,5 +1297,5 @@ export function productsForRoom(room: string) {
 }
 
 export function productText(p: Product) {
-  return `${p.name} — ${p.category.replace("-", " ")} for the ${p.rooms.join(", ")}. Styles: ${p.styles.join(", ")}. ${p.description} Materials: ${p.materials.join(", ")}. Price $${p.price}.`
+  return `${p.name}${p.type ? ` ${p.type.toLowerCase()}` : ""} — ${p.category.replace("-", " ")} for the ${p.rooms.join(", ")}. Styles: ${p.styles.join(", ")}. ${p.description} Materials: ${p.materials.join(", ")}. Price $${p.price}.`
 }

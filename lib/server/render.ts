@@ -11,6 +11,7 @@ import {
 } from "@/lib/options"
 import type { Answers, Design } from "@/lib/types"
 import { llmgateway } from "./gateway"
+import "./ikea"
 
 const LIGHT_PROMPT: Record<Design["lighting"], string> = {
   daylight:

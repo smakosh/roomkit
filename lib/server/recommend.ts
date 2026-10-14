@@ -13,12 +13,7 @@ import {
 } from "ai"
 import { z } from "zod"
 
-import {
-  CATALOG,
-  productText,
-  productsForRoom,
-  dimensionsCm,
-} from "@/lib/catalog"
+import { productText, dimensionsCm } from "@/lib/catalog"
 import {
   briefOf,
   LIGHTING_OPTIONS,
@@ -48,46 +43,61 @@ import {
   embeddingModel,
   type DecisionQuestion,
 } from "./gateway"
-import { GUIDES, guideSection, guideTitle } from "@/lib/furniture"
+import { guideBody, guideSection, guideTitle } from "@/lib/furniture"
+import { shortlist } from "./ikea"
 
 const CACHE_DIR = join(process.cwd(), ".cache", "embeddings")
 const memory = new Map<string, Promise<Map<string, number[]>>>()
 
-async function catalogEmbeddings(model: string) {
+async function savedEmbeddings(model: string) {
   const cached = memory.get(model)
   if (cached) return cached
-  const job = (async () => {
-    const file = join(CACHE_DIR, `${model}.json`)
-    const texts = CATALOG.map(productText)
-    try {
-      const saved = JSON.parse(await readFile(file, "utf8")) as Record<
+  const job = readFile(join(CACHE_DIR, `${model}.json`), "utf8")
+    .then((raw) => {
+      const saved = JSON.parse(raw) as Record<
         string,
         { text: string; v: number[] }
       >
-      if (CATALOG.every((p, i) => saved[p.id]?.text === texts[i]))
-        return new Map(CATALOG.map((p) => [p.id, saved[p.id].v]))
-    } catch {}
+      return new Map(
+        Object.entries(saved).map(([id, e]) => [`${id}|${e.text}`, e.v])
+      )
+    })
+    .catch(() => new Map<string, number[]>())
+  memory.set(model, job)
+  return job
+}
+
+async function catalogEmbeddings(model: string, products: Product[]) {
+  const saved = await savedEmbeddings(model)
+  const texts = products.map(productText)
+  const missing = products.filter((p, i) => !saved.has(`${p.id}|${texts[i]}`))
+  if (missing.length) {
     const { embeddings } = await embedMany({
       model: embeddingModel(model),
-      values: texts,
+      values: missing.map(productText),
       maxParallelCalls: 4,
     })
+    missing.forEach((p, i) =>
+      saved.set(`${p.id}|${productText(p)}`, embeddings[i])
+    )
     try {
       await mkdir(CACHE_DIR, { recursive: true })
       await writeFile(
-        file,
+        join(CACHE_DIR, `${model}.json`),
         JSON.stringify(
           Object.fromEntries(
-            CATALOG.map((p, i) => [p.id, { text: texts[i], v: embeddings[i] }])
+            [...saved].map(([key, v]) => {
+              const [id, ...rest] = key.split("|")
+              return [id, { text: rest.join("|"), v }]
+            })
           )
         )
       )
     } catch {}
-    return new Map(CATALOG.map((p, i) => [p.id, embeddings[i]]))
-  })()
-  memory.set(model, job)
-  job.catch(() => memory.delete(model))
-  return job
+  }
+  return new Map(
+    products.map((p, i) => [p.id, saved.get(`${p.id}|${texts[i]}`)!])
+  )
 }
 
 const BUDGET_BIAS = { lean: -1, balanced: 0, splurge: 1 } as const
@@ -126,11 +136,11 @@ export async function recommendWithEmbeddings(
   model: string
 ): Promise<Design> {
   const started = Date.now()
-  const pool = productsForRoom(answers.room)
+  const pool = shortlist(answers, 25, 0)
   const facets = facetsOf(answers)
   const keys = Object.keys(facets) as (keyof typeof facets)[]
   const [vectors, query] = await Promise.all([
-    catalogEmbeddings(model),
+    catalogEmbeddings(model, pool),
     embedMany({
       model: embeddingModel(model),
       values: keys.map((k) => facets[k]),
@@ -189,7 +199,7 @@ export async function recommendWithLLM(
   model: string
 ): Promise<Design> {
   const started = Date.now()
-  const pool = productsForRoom(answers.room)
+  const pool = shortlist(answers, 6)
   const ids = pool.map((p) => p.id) as [string, ...string[]]
   const preset = PALETTES[answers.palette] ?? PALETTES.oat
   const hex = z.string().describe("6-digit hex color like #a1b2c3")
@@ -237,11 +247,14 @@ export async function recommendWithLLM(
     .map((g) => g.join(" or "))
     .join("; ")
   const guideFor = (category: Category) => {
-    const ids = groups
+    const lines = groups
       .get(category)!
-      .map((p) => `\`${p.id}\``)
-      .join(", ")
-    return `${GUIDES[category]}\n## In stock for the ${roomLabel(answers.room).toLowerCase()}\n\nOnly these ids can be picked in this room: ${ids}.`
+      .map(
+        (p) =>
+          `- \`${p.id}\` | ${p.name}${p.type ? ` ${p.type}` : ""} | ${p.styles.join(", ")} | ${p.price} | ${sizeText(p)} | ${p.description}`
+      )
+      .join("\n")
+    return `${guideBody(category)}\n\n## In stock for the ${roomLabel(answers.room).toLowerCase()}\n\nOnly these ids can be picked in this room (id | name | styles | price | size | description):\n${lines}`
   }
   const tools = {
     readCategoryGuide: tool({
@@ -343,7 +356,7 @@ export async function recommendWithDecisions(
   model: string
 ): Promise<Design> {
   const started = Date.now()
-  const pool = productsForRoom(answers.room)
+  const pool = shortlist(answers, 5)
   const groups = byCategory(pool)
   const categories = [...groups.keys()]
   const label = (c: Category) => guideTitle(c).toLowerCase()

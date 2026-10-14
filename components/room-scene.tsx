@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { SPRITES } from "@/lib/catalog"
-import { iso, paletteStyle, pts } from "@/lib/iso"
+import { iso, paletteStyle, pts, SCALE } from "@/lib/iso"
 import {
   depthSort,
   FLOOR_Y,
@@ -37,6 +37,71 @@ const SUN: Record<
   night: null,
 }
 
+export interface Move {
+  key: string
+  x: number
+  y: number
+  z: number
+}
+
+interface Drag {
+  key: string
+  keys: Set<string>
+  start: [number, number]
+  dx: number
+  dz: number
+  moved: boolean
+}
+
+const R2 = Math.SQRT1_2
+const SNAP = 0.025
+const snap = (v: number) => Math.round(v / SNAP) * SNAP
+
+function carriedBy(host: Placed, all: Placed[]) {
+  return all.filter((q) => {
+    if (q === host || q.layer !== "item") return false
+    const cx = q.x + q.w / 2
+    const cz = q.z + q.d / 2
+    return (
+      q.y >= host.y + 0.01 &&
+      q.y <= host.y + host.h + 0.02 &&
+      cx >= host.x &&
+      cx <= host.x + host.w &&
+      cz >= host.z &&
+      cz <= host.z + host.d
+    )
+  })
+}
+
+function hostOf(item: Placed, all: Placed[]) {
+  return all.find(
+    (h) => h !== item && h.layer === "item" && carriedBy(h, all).includes(item)
+  )
+}
+
+function constrain(
+  item: Placed,
+  all: Placed[],
+  W: number,
+  D: number,
+  dx: number,
+  dz: number
+): [number, number] {
+  const host = item.y > FLOOR_Y + 0.01 ? hostOf(item, all) : undefined
+  const raised = item.layer === "item" && item.y > FLOOR_Y + 0.01 && !host
+  const mountedR = raised && item.light !== "ceiling" && item.z < 0.02
+  const mountedL =
+    raised && item.light !== "ceiling" && !mountedR && item.x < 0.02
+  if (mountedR) dz = 0
+  if (mountedL) dx = 0
+  const [x0, x1, z0, z1] = host
+    ? [host.x, host.x + host.w - item.w, host.z, host.z + host.d - item.d]
+    : [0, W - item.w, 0, D - item.d]
+  const x = Math.min(Math.max(snap(item.x + dx), x0), Math.max(x0, x1))
+  const z = Math.min(Math.max(snap(item.z + dz), z0), Math.max(z0, z1))
+  return [x - item.x, z - item.z]
+}
+
 function SpriteUse({ item }: { item: Placed }) {
   const vb = SPRITES[item.symbol]?.viewBox
   if (!vb) return null
@@ -63,6 +128,7 @@ interface RoomSceneProps {
   animate?: boolean
   className?: string
   showMarkers?: boolean
+  onMove?: (moves: Move[]) => void
 }
 
 export const RoomScene = React.forwardRef<SVGSVGElement, RoomSceneProps>(
@@ -78,10 +144,94 @@ export const RoomScene = React.forwardRef<SVGSVGElement, RoomSceneProps>(
       animate = true,
       className,
       showMarkers = true,
+      onMove,
     },
     ref
   ) {
-    const { spec, placed } = composition
+    const svgRef = React.useRef<SVGSVGElement>(null)
+    React.useImperativeHandle(ref, () => svgRef.current!, [])
+    const [drag, setDrag] = React.useState<Drag | null>(null)
+    const [touched, setTouched] = React.useState(false)
+    const { spec } = composition
+    const base = composition.placed
+    const placed = React.useMemo(
+      () =>
+        drag
+          ? base.map((p) =>
+              drag.keys.has(p.key)
+                ? { ...p, x: p.x + drag.dx, z: p.z + drag.dz }
+                : p
+            )
+          : base,
+      [base, drag]
+    )
+
+    const toSvg = (e: React.PointerEvent | PointerEvent): [number, number] => {
+      const svg = svgRef.current!
+      const pt = svg.createSVGPoint()
+      pt.x = e.clientX
+      pt.y = e.clientY
+      const m = svg.getScreenCTM()!.inverse()
+      const r = pt.matrixTransform(m)
+      return [r.x, r.y]
+    }
+
+    const startDrag = (item: Placed) => (e: React.PointerEvent) => {
+      if (!onMove || e.button !== 0) return
+      e.preventDefault()
+      e.stopPropagation()
+      ;(e.currentTarget as Element).setPointerCapture(e.pointerId)
+      const keys = new Set([
+        item.key,
+        ...carriedBy(item, base).map((q) => q.key),
+      ])
+      setDrag({
+        key: item.key,
+        keys,
+        start: toSvg(e),
+        dx: 0,
+        dz: 0,
+        moved: false,
+      })
+    }
+
+    const moveDrag = (e: React.PointerEvent) => {
+      if (!drag) return
+      const [sx, sy] = toSvg(e)
+      const a = (sx - drag.start[0]) / (R2 * SCALE)
+      const b = (sy - drag.start[1]) / (0.5 * R2 * SCALE)
+      const item = base.find((p) => p.key === drag.key)!
+      const [dx, dz] = constrain(
+        item,
+        base,
+        spec.w,
+        spec.d,
+        (a + b) / 2,
+        (b - a) / 2
+      )
+      const moved =
+        drag.moved || Math.hypot(sx - drag.start[0], sy - drag.start[1]) > 3
+      if (moved && !touched) setTouched(true)
+      setDrag({ ...drag, dx, dz, moved })
+    }
+
+    const endDrag = () => {
+      if (!drag) return
+      const item = base.find((p) => p.key === drag.key)
+      if (drag.moved && (drag.dx || drag.dz))
+        onMove?.(
+          base
+            .filter((p) => drag.keys.has(p.key))
+            .map((p) => ({
+              key: p.key,
+              x: p.x + drag.dx,
+              y: p.y,
+              z: p.z + drag.dz,
+            }))
+        )
+      else if (!drag.moved && item?.productId) onSelect?.(item.productId)
+      setDrag(null)
+    }
     const W = spec.w
     const D = spec.d
     const H = FLOOR_Y + WALL_H
@@ -90,6 +240,34 @@ export const RoomScene = React.forwardRef<SVGSVGElement, RoomSceneProps>(
     const walls = placed.filter((p) => p.layer === "wall")
     const rugs = placed.filter((p) => p.layer === "rug")
     const items = depthSort(placed.filter((p) => p.layer === "item"))
+    const dragged = drag ? placed.find((p) => p.key === drag.key) : undefined
+    const footprint =
+      dragged && drag?.moved
+        ? {
+            points: pts([
+              iso(dragged.x, FLOOR_Y + 0.002, dragged.z),
+              iso(dragged.x + dragged.w, FLOOR_Y + 0.002, dragged.z),
+              iso(
+                dragged.x + dragged.w,
+                FLOOR_Y + 0.002,
+                dragged.z + dragged.d
+              ),
+              iso(dragged.x, FLOOR_Y + 0.002, dragged.z + dragged.d),
+            ]),
+            clash:
+              dragged.layer === "item" &&
+              dragged.y <= FLOOR_Y + 0.01 &&
+              items.some(
+                (q) =>
+                  !drag!.keys.has(q.key) &&
+                  q.y <= FLOOR_Y + 0.01 &&
+                  q.x < dragged.x + dragged.w - 0.01 &&
+                  dragged.x < q.x + q.w - 0.01 &&
+                  q.z < dragged.z + dragged.d - 0.01 &&
+                  dragged.z < q.z + q.d - 0.01
+              ),
+          }
+        : null
 
     const thickness = walls.find((w) => w.key.startsWith("wallR"))?.d ?? 0.05
 
@@ -192,14 +370,19 @@ export const RoomScene = React.forwardRef<SVGSVGElement, RoomSceneProps>(
 
     return (
       <svg
-        ref={ref}
+        ref={svgRef}
         viewBox={viewBox.join(" ")}
         className={cn(
           "room-scene select-none",
-          animate && "room-scene--animate",
-          activeId && "room-scene--focus",
+          animate && !touched && "room-scene--animate",
+          activeId && !drag && "room-scene--focus",
+          onMove && "room-scene--editable",
+          drag?.moved && "room-scene--dragging",
           className
         )}
+        onPointerMove={moveDrag}
+        onPointerUp={endDrag}
+        onPointerCancel={() => setDrag(null)}
         style={paletteStyle(palette, lighting)}
         role="img"
         aria-label="Isometric room composed from the furniture sprite"
@@ -242,27 +425,64 @@ export const RoomScene = React.forwardRef<SVGSVGElement, RoomSceneProps>(
           {rugs.map((r) => (
             <g
               key={r.key}
-              className="room-piece"
+              className={cn(
+                "room-piece",
+                r.productId && "room-piece--product",
+                onMove && "room-piece--draggable",
+                drag?.key === r.key && drag.moved && "room-piece--lifted"
+              )}
+              data-active={
+                r.productId && r.productId === activeId ? "" : undefined
+              }
               style={{ animationDelay: delay() }}
+              onPointerDown={startDrag(r)}
+              onPointerEnter={
+                r.productId && !drag ? () => onHover?.(r.productId!) : undefined
+              }
+              onPointerLeave={
+                r.productId && !drag ? () => onHover?.(null) : undefined
+              }
             >
               <SpriteUse item={r} />
             </g>
           ))}
         </g>
+        {footprint && (
+          <polygon
+            points={footprint.points}
+            className={cn(
+              "room-footprint",
+              footprint.clash && "room-footprint--clash"
+            )}
+            pointerEvents="none"
+          />
+        )}
         <g>
           {items.map((i) => (
             <g
               key={i.key}
-              className={cn("room-piece", i.productId && "room-piece--product")}
+              className={cn(
+                "room-piece",
+                i.productId && "room-piece--product",
+                onMove && "room-piece--draggable",
+                drag?.keys.has(i.key) && drag.moved && "room-piece--lifted"
+              )}
               data-active={
                 i.productId && i.productId === activeId ? "" : undefined
               }
               style={{ animationDelay: delay() }}
+              onPointerDown={startDrag(i)}
               onPointerEnter={
-                i.productId ? () => onHover?.(i.productId!) : undefined
+                i.productId && !drag ? () => onHover?.(i.productId!) : undefined
               }
-              onPointerLeave={i.productId ? () => onHover?.(null) : undefined}
-              onClick={i.productId ? () => onSelect?.(i.productId!) : undefined}
+              onPointerLeave={
+                i.productId && !drag ? () => onHover?.(null) : undefined
+              }
+              onClick={
+                i.productId && !onMove
+                  ? () => onSelect?.(i.productId!)
+                  : undefined
+              }
             >
               {i.light === "ceiling" && (
                 <line
@@ -311,7 +531,7 @@ export const RoomScene = React.forwardRef<SVGSVGElement, RoomSceneProps>(
             </React.Fragment>
           ))}
         </g>
-        {showMarkers && (
+        {showMarkers && !drag?.moved && (
           <g className="room-markers">
             {markers.map((m) => {
               const n = numbering!.get(m.productId!)!

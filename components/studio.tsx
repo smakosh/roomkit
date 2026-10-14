@@ -5,8 +5,10 @@ import {
   ArrowLeftIcon,
   BoxesIcon,
   Loader2Icon,
+  MoveIcon,
   PencilIcon,
   RefreshCwIcon,
+  RotateCcwIcon,
 } from "lucide-react"
 import { toast } from "sonner"
 
@@ -18,7 +20,7 @@ import {
 } from "@/components/engine-picker"
 import { PhotoPanel, type PhotoResult } from "@/components/photo-panel"
 import { ProductCard } from "@/components/product-card"
-import { RoomScene } from "@/components/room-scene"
+import { RoomScene, type Move } from "@/components/room-scene"
 import { useSpriteReady } from "@/components/sprite-sheet"
 import { Wizard, type Draft } from "@/components/wizard"
 import { Badge } from "@/components/ui/badge"
@@ -27,17 +29,20 @@ import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
-import { CATALOG, PRODUCTS } from "@/lib/catalog"
+import { PRODUCTS, registerProducts } from "@/lib/catalog"
+import stats from "@/lib/ikea-stats.json"
 import { composeRoom, type Composition } from "@/lib/layout"
 import {
   DECISION_MODELS,
   EMBEDDING_MODELS,
+  INSTANT_MODELS,
   LIGHTING_OPTIONS,
   PALETTES,
   TEXT_MODELS,
   lightingLabel,
   roomLabel,
 } from "@/lib/options"
+import { loadProductSprites } from "@/lib/product-sprites"
 import type { Answers, Design, Lighting, RoomType } from "@/lib/types"
 
 interface Run {
@@ -45,6 +50,7 @@ interface Run {
   answers: Answers
   design: Design
   composition: Composition
+  original: Composition
   photos: PhotoResult[]
 }
 
@@ -81,6 +87,70 @@ const PREVIEW_PICKS: Record<RoomType, string[]> = {
     "rugDoormat",
     "pottedPlant",
   ],
+  dining: [
+    "tableCrossCloth",
+    "chairCushion",
+    "lampSquareCeiling",
+    "rugRectangle",
+    "bookcaseClosedDoors",
+    "pottedPlant",
+  ],
+  office: [
+    "desk",
+    "chairDesk",
+    "computerScreen",
+    "bookcaseOpen",
+    "lampRoundFloor",
+    "pottedPlant",
+  ],
+  kids: [
+    "bedBunk",
+    "bookcaseOpenLow",
+    "rugRound",
+    "bear",
+    "lampRoundTable",
+    "cabinetBedDrawer",
+  ],
+  nursery: [
+    "bedSingle",
+    "loungeChair",
+    "rugRounded",
+    "bookcaseOpenLow",
+    "lampRoundFloor",
+    "bear",
+  ],
+  entryway: [
+    "benchCushion",
+    "coatRackStanding",
+    "rugDoormat",
+    "bathroomMirror",
+    "pottedPlant",
+    "lampWall",
+  ],
+  laundry: [
+    "washerDryerStacked",
+    "washer",
+    "bathroomCabinet",
+    "trashcan",
+    "bookcaseOpenLow",
+    "rugDoormat",
+  ],
+  studio: [
+    "bedDouble",
+    "loungeSofa",
+    "tableCoffee",
+    "desk",
+    "chairDesk",
+    "rugRectangle",
+  ],
+  closet: [
+    "bookcaseClosedWide",
+    "bookcaseClosedDoors",
+    "benchCushionLow",
+    "bathroomMirror",
+    "rugRound",
+    "lampSquareCeiling",
+  ],
 }
 
 const LIGHT_SHORT: Record<Lighting, string> = {
@@ -91,14 +161,18 @@ const LIGHT_SHORT: Record<Lighting, string> = {
 }
 
 const modelLabel = (id: string) =>
-  [...TEXT_MODELS, ...EMBEDDING_MODELS, ...DECISION_MODELS].find(
-    (m) => m.id === id
-  )?.label ?? id
+  [
+    ...INSTANT_MODELS,
+    ...TEXT_MODELS,
+    ...EMBEDDING_MODELS,
+    ...DECISION_MODELS,
+  ].find((m) => m.id === id)?.label ?? id
 
 export function Studio() {
   const spriteReady = useSpriteReady()
   const [engine, setEngine] = React.useState<EngineState>({
-    mode: "embedding",
+    mode: "instant",
+    instantModel: INSTANT_MODELS[0].id,
     textModel: TEXT_MODELS[0].id,
     embeddingModel: EMBEDDING_MODELS[0].id,
     decisionModel: DECISION_MODELS[0].id,
@@ -130,11 +204,16 @@ export function Studio() {
       const data = await res.json()
       if (!res.ok) throw new Error(data.error ?? "Could not compose the room")
       const design = data as Design
+      const products = design.products ?? []
+      registerProducts(products)
+      await loadProductSprites(products)
+      const composition = composeRoom(answers.room, design.items)
       const run: Run = {
         id: crypto.randomUUID(),
         answers,
         design,
-        composition: composeRoom(answers.room, design.items),
+        composition,
+        original: composition,
         photos: [],
       }
       setRuns((prev) => [run, ...prev])
@@ -233,6 +312,13 @@ export function Studio() {
               setStep(4)
               setView("brief")
             }}
+            onLayout={(composition) =>
+              setRuns((prev) =>
+                prev.map((r) =>
+                  r.id === activeRun.id ? { ...r, composition } : r
+                )
+              )
+            }
             onPhoto={(photo) =>
               setRuns((prev) =>
                 prev.map((r) =>
@@ -247,8 +333,10 @@ export function Studio() {
       </main>
 
       <footer className="mx-auto max-w-[92rem] px-4 pb-10 font-mono text-[10px] tracking-wider text-muted-foreground uppercase sm:px-8">
-        {CATALOG.length} products · 3D models by Kenney (CC0) rendered to an
-        isometric SVG sprite · models via LLM Gateway
+        {stats.products.toLocaleString("en-US")} IKEA products in{" "}
+        {stats.categories} categories · each rendered to its own isometric SVG
+        from Kenney (CC0) models at real size and colour · models via LLM
+        Gateway
       </footer>
     </div>
   )
@@ -339,6 +427,7 @@ function Result({
   onSelectRun,
   onRegenerate,
   onEdit,
+  onLayout,
   onPhoto,
 }: {
   run: Run
@@ -348,6 +437,7 @@ function Result({
   onSelectRun: (id: string) => void
   onRegenerate: () => void
   onEdit: () => void
+  onLayout: (composition: Composition) => void
   onPhoto: (photo: PhotoResult) => void
 }) {
   const { design, answers, composition } = run
@@ -363,6 +453,18 @@ function Result({
   )
   const half = Math.ceil(picks.length / 2)
   const total = picks.reduce((s, p) => s + PRODUCTS.get(p.productId)!.price, 0)
+
+  const edited = composition !== run.original
+  const move = (moves: Move[]) => {
+    const byKey = new Map(moves.map((m) => [m.key, m]))
+    onLayout({
+      ...composition,
+      placed: composition.placed.map((p) => {
+        const m = byKey.get(p.key)
+        return m ? { ...p, x: m.x, y: m.y, z: m.z } : p
+      }),
+    })
+  }
 
   const select = (id: string) =>
     document
@@ -488,6 +590,7 @@ function Result({
                     activeId={hovered}
                     onHover={setHovered}
                     onSelect={select}
+                    onMove={move}
                     className="aspect-[5/4] w-full"
                   />
                 ) : (
@@ -495,6 +598,20 @@ function Result({
                 )}
               </Card>
               <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <MoveIcon className="size-3.5" />
+                  <span>Drag any piece to rearrange</span>
+                  {edited && (
+                    <Button
+                      size="xs"
+                      variant="ghost"
+                      onClick={() => onLayout(run.original)}
+                    >
+                      <RotateCcwIcon data-icon="inline-start" />
+                      Reset layout
+                    </Button>
+                  )}
+                </div>
                 <div className="flex items-center gap-1.5" title="Palette">
                   {Object.entries(design.palette).map(([k, c]) => (
                     <span
