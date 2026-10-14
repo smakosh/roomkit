@@ -14,7 +14,10 @@
     "guides": "tsx scripts/build-guides.ts",
     "bench:run": "tsx bench/run.ts",
     "bench:judge": "tsx bench/judge.ts",
-    "bench:report": "tsx bench/report.ts"
+    "bench:report": "tsx bench/report.ts",
+    "ikea:fetch": "node scripts/ikea/fetch.mjs",
+    "ikea:enrich": "node scripts/ikea/enrich.mjs",
+    "ikea:build": "node scripts/ikea/build.mjs"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.67",
