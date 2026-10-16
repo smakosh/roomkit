@@ -1,7 +1,10 @@
 import "server-only"
 
 import { createLLMGateway } from "@llmgateway/ai-sdk-provider"
-import { createOpenAICompatible } from "@ai-sdk/openai-compatible"
+import {
+  createOpenAICompatible,
+  OpenAICompatibleEmbeddingModel,
+} from "@ai-sdk/openai-compatible"
 import { z } from "zod"
 
 const apiKey = process.env.LLM_GATEWAY_API_KEY
@@ -19,7 +22,13 @@ const compatible = createOpenAICompatible({
 
 export const chatModel = (id: string) => compatible.chatModel(id)
 
-export const embeddingModel = (id: string) => compatible.embeddingModel(id)
+export const embeddingModel = (id: string) =>
+  new OpenAICompatibleEmbeddingModel(id, {
+    provider: "llmgateway.embedding",
+    url: ({ path }) => `${baseURL}${path}`,
+    headers: () => ({ Authorization: `Bearer ${apiKey}` }),
+    maxEmbeddingsPerCall: 100,
+  })
 
 export function assertKey() {
   if (!apiKey)

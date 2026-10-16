@@ -52,17 +52,16 @@ const memory = new Map<string, Promise<Map<string, number[]>>>()
 async function savedEmbeddings(model: string) {
   const cached = memory.get(model)
   if (cached) return cached
-  const job = readFile(join(CACHE_DIR, `${model}.json`), "utf8")
-    .then((raw) => {
-      const saved = JSON.parse(raw) as Record<
-        string,
-        { text: string; v: number[] }
-      >
-      return new Map(
-        Object.entries(saved).map(([id, e]) => [`${id}|${e.text}`, e.v])
-      )
-    })
-    .catch(() => new Map<string, number[]>())
+  const job = (async () => {
+    const raw = await readFile(join(CACHE_DIR, `${model}.json`), "utf8")
+    const saved = JSON.parse(raw) as Record<
+      string,
+      { text: string; v: number[] }
+    >
+    return new Map(
+      Object.entries(saved).map(([id, e]) => [`${id}|${e.text}`, e.v])
+    )
+  })().catch(() => new Map<string, number[]>())
   memory.set(model, job)
   return job
 }
