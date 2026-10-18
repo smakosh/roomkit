@@ -56,8 +56,11 @@ export function composeDesign(room: RoomDesign): {
 }
 
 export function roomTotal(room: RoomDesign) {
+  const own = new Map(room.design.products?.map((p) => [p.id, p]) ?? [])
   return room.design.items.reduce(
-    (s, i) => s + (PRODUCTS.get(i.productId)?.price ?? 0),
+    (s, i) =>
+      s +
+      (own.get(i.productId)?.price ?? PRODUCTS.get(i.productId)?.price ?? 0),
     0
   )
 }
