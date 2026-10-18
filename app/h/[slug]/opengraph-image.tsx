@@ -6,6 +6,7 @@ import { composeDesign, roomName } from "@/lib/home"
 import { getHomeBySlug } from "@/lib/server/homes"
 import { withProducts } from "@/lib/server/hydrate"
 import { sceneSvg } from "@/lib/server/scene-svg"
+import { getSession } from "@/lib/server/session"
 
 export const alt = "Roomkit home"
 export const size = { width: 1200, height: 630 }
@@ -28,7 +29,8 @@ export default async function OpenGraphImage({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
-  const found = await getHomeBySlug(slug)
+  const session = await getSession()
+  const found = await getHomeBySlug(slug, session?.user.id)
   const home = found ? withProducts(found.home) : null
   const rooms = home?.data.rooms.slice(0, 3) ?? []
   const base = await origin()

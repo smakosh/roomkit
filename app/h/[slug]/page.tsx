@@ -14,7 +14,8 @@ type Props = { params: Promise<{ slug: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  const found = await getHomeBySlug(slug)
+  const session = await getSession()
+  const found = await getHomeBySlug(slug, session?.user.id)
   if (!found) return { title: "Home not found — Roomkit" }
   const { home } = found
   const rooms = home.data.rooms.map((r) =>

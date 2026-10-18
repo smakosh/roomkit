@@ -317,9 +317,11 @@ export function Studio({
   )
 
   const dirty = React.useRef(false)
+  const persisted = React.useRef(Boolean(initialHome))
   const saveTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
   React.useEffect(() => {
-    if (!user || !rooms.length) return
+    if (!user) return
+    if (!rooms.length && !persisted.current) return
     if (!dirty.current) {
       dirty.current = true
       if (initialHome) return
@@ -329,6 +331,7 @@ export function Studio({
     saveTimer.current = setTimeout(async () => {
       const res = await saveHome(serialize(home, rooms))
       if (res.ok) {
+        persisted.current = true
         setSaveState("saved")
         setHome((h) =>
           h.slug === res.home.slug && h.public === res.home.public

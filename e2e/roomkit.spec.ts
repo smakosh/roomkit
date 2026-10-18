@@ -97,6 +97,23 @@ test("studio composes a room, rotates a piece, adds a floor and saves", async ({
   await expect(
     page.getByRole("button", { name: /Living room/ }).first()
   ).toBeVisible()
+
+  await page
+    .getByRole("button", { name: /Living room/ })
+    .first()
+    .click()
+  await page.getByRole("button", { name: "Remove room" }).click()
+  await expect(
+    page.getByRole("button", { name: "Whole home 0 rooms" })
+  ).toBeVisible()
+  await expect(page.getByText("Saved", { exact: true })).toBeVisible({
+    timeout: 20_000,
+  })
+  await page.reload()
+  await expect(
+    page.getByRole("button", { name: "Whole home 0 rooms" })
+  ).toBeVisible()
+  await expect(page.getByRole("button", { name: /Living room/ })).toHaveCount(0)
 })
 
 test("country switch localizes prices and links", async ({ page }) => {
