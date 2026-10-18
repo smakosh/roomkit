@@ -36,13 +36,13 @@ A stand for jackets, bags and hats.
 - Price range: $120.
 - Sizes: 55 cm wide, 55 cm deep, 154 cm high.
 - Styles covered: scandinavian, industrial, bohemian.
-- Optional: chosen only when the brief calls for it.
+- Essential in: entryway (or a mirror instead).
 
 ## Placement in the room
 
 - Stands on the floor, tucked into a corner.
 - Goes into a free corner.
-- Placement order: 23 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 28 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 

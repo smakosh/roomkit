@@ -51,7 +51,7 @@ The centre of the seating group: books, drinks, board games and a plant.
 - Stands in the open floor, away from the walls.
 - Centred in front of the sofa, about 30 cm from it; in front of the armchair when there is no sofa.
 - Kept away from windows when something is placed on it.
-- Placement order: 27 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 32 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 

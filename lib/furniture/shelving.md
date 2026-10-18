@@ -40,7 +40,7 @@ Books, records, plants and collections. The piece that shows the room's personal
 - Price range: $190 to $880.
 - Sizes: 80-160 cm wide, 50 cm deep, 80-176 cm high.
 - Styles covered: scandinavian, industrial, bohemian, japandi, classic.
-- Optional: chosen only when the brief calls for it.
+- Essential in: kids room (or a dresser instead); laundry room (or a upper cabinet instead).
 - Can hold on top: Succulent Trio.
 
 ## Placement in the room
@@ -48,7 +48,7 @@ Books, records, plants and collections. The piece that shows the room's personal
 - Stands on the floor with its back against a wall.
 - Goes on any free stretch of wall, close to the other furniture.
 - Kept away from windows when something is placed on it.
-- Placement order: 16 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 20 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 

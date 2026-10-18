@@ -44,7 +44,7 @@ A freestanding counter for quick meals and casual hosting.
 
 - Stands in the open floor, away from the walls.
 - In the open floor of the kitchen, with stools along one side.
-- Placement order: 26 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 31 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 

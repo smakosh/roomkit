@@ -45,7 +45,7 @@ A small pool of warm light on a surface.
 
 - Sits on top of another piece.
 - Sits on: nightstand, side table, desk or media (first one with free space).
-- Placement order: 39 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 44 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 

@@ -45,7 +45,7 @@ Extraction above the stove.
 - Is mounted on the wall above or beside another piece.
 - Mounted above the stove at about 145 cm from the floor.
 - Sits on: stove (first one with free space).
-- Placement order: 34 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 39 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 

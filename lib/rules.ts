@@ -19,6 +19,8 @@ export const ESSENTIALS: Record<RoomType, Category[][]> = {
   laundry: [["laundry"], ["shelving", "upper-cabinet"]],
   studio: [["bed"], ["sofa"], ["dining-table", "desk"]],
   closet: [["wardrobe"], ["dresser", "mirror"]],
+  balcony: [["dining-chair", "armchair", "lounger"], ["plant"]],
+  garden: [["sofa", "lounger", "dining-table"], ["plant"]],
 }
 
 export const ROOM_CATEGORIES: Record<RoomType, Category[]> = {
@@ -201,6 +203,34 @@ export const ROOM_CATEGORIES: Record<RoomType, Category[]> = {
     "lamp-ceiling",
     "coat-rack",
     "lamp-floor",
+  ],
+  balcony: [
+    "dining-table",
+    "dining-chair",
+    "armchair",
+    "lounger",
+    "side-table",
+    "plant",
+    "rug",
+    "lamp-floor",
+    "bench",
+    "shelving",
+  ],
+  garden: [
+    "sofa",
+    "lounger",
+    "dining-table",
+    "dining-chair",
+    "armchair",
+    "coffee-table",
+    "side-table",
+    "bench",
+    "plant",
+    "rug",
+    "lamp-floor",
+    "shelving",
+    "bar",
+    "bar-stool",
   ],
 }
 

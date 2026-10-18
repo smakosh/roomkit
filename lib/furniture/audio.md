@@ -47,7 +47,7 @@ Sound for music and films.
 - Wave Radio: sits on top of another piece.
 - Placed right beside the media when the room has one.
 - Sits on: side table, counter, media or nightstand (first one with free space).
-- Placement order: 20 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 25 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 

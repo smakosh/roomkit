@@ -11,17 +11,20 @@ import { parseMeasure, toCm } from "./taxonomy.mjs"
 
 const DIR = "assets/kenney"
 const UNIT_CM = 200
-const VARIANTS = { z: 180, x: 270 }
 const ALL_VARIANTS = { z: 180, x: 270, nz: 0, nx: 90 }
-const FOUR_WAY = new Set([
-  "sofa",
-  "armchair",
-  "dining-chair",
-  "desk-chair",
-  "bar-stool",
-])
 
 const SPEC = {
+  lounger: {
+    place: "center",
+    d: [70, 200, 90],
+    r: [
+      [50, 110],
+      [120, 230],
+      [30, 120],
+    ],
+    two: "wd",
+    one: "w",
+  },
   sofa: {
     place: "wall",
     d: [200, 90, 82],
@@ -552,6 +555,8 @@ function modelFor(p, [w, d, h]) {
         return "loungeSofaCorner"
       if (/chaise/.test(t) || d > 130) return "loungeSofaLong"
       return pick(["loungeSofa", "loungeDesignSofa"])
+    case "lounger":
+      return "loungeChairRelax"
     case "armchair":
       if (/recliner|rocking|high.?back/.test(t)) return "loungeChairRelax"
       return pick(["loungeChair", "loungeDesignChair"])
@@ -996,9 +1001,7 @@ function build(p) {
   const resolve = resolver(colorPlan(p, m))
   const sprites = {}
   const symbols = []
-  for (const [variant, rot] of Object.entries(
-    FOUR_WAY.has(p.category) ? ALL_VARIANTS : VARIANTS
-  )) {
+  for (const [variant, rot] of Object.entries(ALL_VARIANTS)) {
     const t = transformModel(m, rot - 180)
     const r = renderModel(t, resolve, 0.55)
     sprites[variant] = {
@@ -1026,6 +1029,7 @@ if (isMainThread) {
     return {
       id: `ikea-${p.id}`,
       sprite: `ikea-${p.id}`,
+      outdoor: p.outdoor || undefined,
       name: p.name,
       type: p.typeName,
       maker: "IKEA",

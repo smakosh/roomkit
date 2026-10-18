@@ -39,7 +39,7 @@ A station for work, study, writing or gaming.
 - Price range: $450 to $690.
 - Sizes: 147-195 cm wide, 78-195 cm deep, 77 cm high.
 - Styles covered: modern, scandinavian, industrial.
-- Optional: chosen only when the brief calls for it.
+- Essential in: home office; studio apartment (or a dining table instead).
 - Can hold on top: Orb Table Lamp, Lantern Table Lamp, Succulent Trio, Coffee Table Book Stack, 27" Studio Display, Air Laptop.
 - Other pieces placed relative to it: desk chair.
 
@@ -49,7 +49,7 @@ A station for work, study, writing or gaming.
 - Studio Corner Desk: stands on the floor, tucked into a corner.
 - Anchor piece: placed early and centred on the left back wall.
 - Kept away from windows when something is placed on it.
-- Placement order: 8 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 10 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 

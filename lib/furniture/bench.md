@@ -37,7 +37,7 @@ An extra seat at the foot of the bed or under a window.
 - Price range: $240 to $280.
 - Sizes: 80-84 cm wide, 40-44 cm deep, 40-92 cm high.
 - Styles covered: scandinavian, bohemian, japandi, classic.
-- Optional: chosen only when the brief calls for it.
+- Essential in: entryway (or a shoe storage instead).
 - Can hold on top: Plush Bear.
 
 ## Placement in the room
@@ -48,7 +48,7 @@ An extra seat at the foot of the bed or under a window.
 - Goes on any free stretch of wall, close to the other furniture.
 - Sits on: bed (first one with free space).
 - Kept away from windows when something is placed on it.
-- Placement order: 21 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 26 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 

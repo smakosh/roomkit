@@ -44,7 +44,7 @@ A deep tub for soaking and unwinding.
 
 - Stands on the floor with its back against a wall.
 - Pushed to the far end of the right back wall.
-- Placement order: 5 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 6 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 

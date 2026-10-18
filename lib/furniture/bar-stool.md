@@ -44,7 +44,7 @@ Seats at the breakfast bar.
 - Stands in front of the piece it is used with.
 - Up to three stools in a row along the bar.
 - Sits on: bar (first one with free space).
-- Placement order: 31 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 36 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 

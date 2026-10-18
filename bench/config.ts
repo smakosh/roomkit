@@ -1,4 +1,3 @@
-import crypto from "node:crypto"
 import fs from "node:fs"
 import path from "node:path"
 
@@ -161,12 +160,23 @@ export function requireEnv(name: string) {
   return value
 }
 
-export function accessCookie(password: string) {
-  const token = crypto
-    .createHmac("sha256", password)
-    .update("roomkit-access-v1")
-    .digest("hex")
-  return `roomkit_access=${token}`
+export async function accessCookie(
+  base: string,
+  email: string,
+  password: string
+) {
+  const res = await fetch(`${base}/api/auth/sign-in/email`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  })
+  if (!res.ok) throw new Error(`Bench sign-in failed (${res.status})`)
+  const cookie = res.headers.get("set-cookie")
+  if (!cookie) throw new Error("Bench sign-in returned no session cookie")
+  return cookie
+    .split(/,(?=[^;]+=)/)
+    .map((c) => c.split(";")[0].trim())
+    .join("; ")
 }
 
 export async function pool<T>(

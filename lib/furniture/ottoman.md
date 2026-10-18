@@ -44,7 +44,7 @@ A soft, movable piece that works as a footrest, a spare seat or a tray table.
 
 - Stands in the open floor, away from the walls.
 - In front of the sofa or armchair, about 140 cm out, where it doubles as a footrest or spare seat.
-- Placement order: 28 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 33 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 

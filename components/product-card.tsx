@@ -15,15 +15,20 @@ import {
 } from "@/components/ui/card"
 import { SpriteIcon } from "@/components/sprite-icon"
 import { dimensionsCm } from "@/lib/catalog"
+import { countryOf, DEFAULT_COUNTRY, formatMoney } from "@/lib/countries"
 import { paletteStyle } from "@/lib/iso"
-import type { Palette, PickedItem, Product } from "@/lib/types"
+import type {
+  LocalizedProduct,
+  Palette,
+  PickedItem,
+  Product,
+} from "@/lib/types"
 import { cn } from "@/lib/utils"
 
-const money = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  maximumFractionDigits: 0,
-})
+export function ikeaSearchUrl(country: string, p: Product) {
+  const c = countryOf(country)
+  return `https://www.ikea.com/${c.code}/${c.lang}/search/?q=${encodeURIComponent(p.name)}`
+}
 
 export function ProductCard({
   product,
@@ -35,6 +40,8 @@ export function ProductCard({
   onHover,
   className,
   style,
+  country = DEFAULT_COUNTRY,
+  local,
 }: {
   product: Product
   pick: PickedItem
@@ -45,8 +52,22 @@ export function ProductCard({
   onHover: (id: string | null) => void
   className?: string
   style?: React.CSSProperties
+  country?: string
+  local?: LocalizedProduct
 }) {
   const dims = dimensionsCm(product)
+  const market = countryOf(country)
+  const abroad = country !== DEFAULT_COUNTRY && product.maker === "IKEA"
+  const price =
+    local?.available && local.price != null && local.currency
+      ? formatMoney(local.price, local.currency)
+      : formatMoney(product.price, "USD")
+  const url =
+    abroad && local?.available && local.url
+      ? local.url
+      : abroad && local && !local.available
+        ? ikeaSearchUrl(country, product)
+        : product.url
   return (
     <Card
       size="sm"
@@ -97,7 +118,7 @@ export function ProductCard({
           </CardTitle>
           <CardDescription className="flex flex-wrap items-center gap-x-1.5 font-mono text-xs">
             <span>
-              {money.format(product.price)} · {dims.w}×{dims.d}×{dims.h} cm
+              {price} · {dims.w}×{dims.d}×{dims.h} cm
             </span>
             {product.rating && (
               <span className="inline-flex items-center gap-0.5">
@@ -113,16 +134,28 @@ export function ProductCard({
       </CardContent>
       <CardFooter className="flex flex-wrap items-center gap-1.5">
         {!inScene && <Badge variant="destructive">No room left in scene</Badge>}
+        {abroad && local && !local.available && (
+          <Badge variant="outline" className="text-muted-foreground">
+            Not listed in {market.label}
+          </Badge>
+        )}
+        {abroad && !local && (
+          <Badge variant="outline" className="text-muted-foreground">
+            Checking IKEA {market.label}…
+          </Badge>
+        )}
         <Badge variant="secondary">{product.category.replace("-", " ")}</Badge>
         {product.materials.slice(0, 2).map((m) => (
           <Badge key={m} variant="outline">
             {m}
           </Badge>
         ))}
-        {product.url && (
+        {url && (
           <Button asChild size="sm" variant="link" className="ml-auto h-6 px-0">
-            <a href={product.url} target="_blank" rel="noopener noreferrer">
-              View on IKEA
+            <a href={url} target="_blank" rel="noopener noreferrer">
+              {abroad && local && !local.available
+                ? `Search IKEA ${market.flag}`
+                : `View on IKEA${abroad ? ` ${market.flag}` : ""}`}
               <ArrowUpRightIcon data-icon="inline-end" />
             </a>
           </Button>

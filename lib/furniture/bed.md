@@ -40,7 +40,7 @@ The bedroom's anchor.
 - Price range: $690 to $1,190.
 - Sizes: 114-191 cm wide, 219-225 cm deep, 75-170 cm high.
 - Styles covered: modern, scandinavian, industrial, bohemian, classic.
-- Essential in: bedroom.
+- Essential in: bedroom; kids room; studio apartment.
 - Can hold on top: Lumbar Cushion, Plush Bear, Accent Bolster.
 - Other pieces placed relative to it: lamp wall, bench, rug or lamp ceiling.
 
@@ -49,7 +49,7 @@ The bedroom's anchor.
 - Stands on the floor with its back against a wall.
 - Anchor piece: placed early and centred on the right back wall.
 - Kept away from windows when something is placed on it.
-- Placement order: 1 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 1 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 

@@ -1,7 +1,11 @@
 const EXCLUDE =
-  /cover|\bleg|armrest|handle|knob|shade|^doors?$|^door,|^door for|^sliding door|^glass door|pair of|\blid\b|\bsection\b|outdoor|set of|chair pad|cushion|pillow|sheet|duvet|throw|bedspread|towel|curtain|bulb|tabletop|countertop|insert|organizer|interior|\brail|hook|panel|fitting|plinth|cord|^shelf$|bracket|caster|accessor|slatted|mattress|guard|tent|canopy|wall shelf|pegboard|combination\/|and \d|\d chairs|\d armchairs|and chair|chair and|table and|\+|bundle|mitt|cabinet for|cab f|box for|top cab|base cab f|hoodie|dish|front for|bed tray|mirror door|oven mitt|underlay|holder for|storage for|herb/
+  /cover|\bleg|armrest|handle|knob|shade|^doors?$|^door,|^door for|^sliding door|^glass door|pair of|\blid\b|\bsection\b|set of|chair pad|cushion|pillow|sheet|duvet|throw|bedspread|towel|curtain|bulb|tabletop|countertop|insert|organizer|interior|\brail|hook|panel|fitting|plinth|cord|^shelf$|bracket|caster|accessor|slatted|mattress|guard|tent|canopy|wall shelf|pegboard|combination\/|and \d|\d chairs|\d armchairs|and chair|chair and|table and|\+|bundle|mitt|cabinet for|cab f|box for|top cab|base cab f|hoodie|dish|front for|bed tray|mirror door|oven mitt|underlay|holder for|storage for|herb/
 
 export const RULES = [
+  [
+    "lounger",
+    /sun lounger|sunlounger|deck chair|^lounger|day bed, outdoor|reclining chair, outdoor/,
+  ],
   ["crib", /^crib\b|^crib,|^crib with|^extendable crib/],
   ["shoe-storage", /shoe cabinet|shoe rack|shoe storage|bench with shoe/],
   [
@@ -88,9 +92,20 @@ export const RULES = [
   ],
 ]
 
+export const isOutdoor = (p) =>
+  /outdoor|garden|balcony|patio/i.test(
+    `${p.typeName ?? ""} ${(p.path ?? []).join(" ")} ${p.business ?? ""}`
+  )
+
 export function classify(p) {
   const t = (p.typeName ?? "").toLowerCase()
   if (!t || (EXCLUDE.test(t) && !/bed frame/.test(t))) return null
+  if (
+    /parasol|umbrella|gazebo|pergola|hammock|grill|barbecue|trampoline|pool|swing|canopy|awning|screen/.test(
+      t
+    )
+  )
+    return null
   for (const [cat, re] of RULES)
     if (re.test(t)) {
       if (cat === "upper-cabinet" && /bath/i.test(p.business ?? ""))

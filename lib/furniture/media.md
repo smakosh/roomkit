@@ -50,7 +50,7 @@ The low unit under the TV that holds consoles, speakers and cables.
 - With a TV and a sofa in the room, it is placed before the sofa, centred on the left back wall, so the sofa can face it.
 - Anchor piece: placed early and centred on the left back wall.
 - Kept away from windows when something is placed on it.
-- Placement order: 7 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 8 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 

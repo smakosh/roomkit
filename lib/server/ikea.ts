@@ -12,6 +12,7 @@ import {
 } from "@/lib/rules"
 import {
   ROOM_TYPES,
+  isOutdoorRoom,
   type Answers,
   type Category,
   type Design,
@@ -35,6 +36,7 @@ export const IKEA: Product[] = (data as unknown as Entry[]).map((p) => ({
   rooms: ROOM_TYPES.filter(
     (r) =>
       ROOM_CATEGORIES[r].includes(p.category) &&
+      isOutdoorRoom(r) === Boolean(p.outdoor) &&
       (!forKids(p) || YOUNG.includes(r))
   ),
 }))

@@ -47,7 +47,7 @@ The bedside surface for a lamp, books, glasses and chargers.
 - Stands on the floor with its back against a wall.
 - Placed right beside the bed when the room has one.
 - Kept away from windows when something is placed on it.
-- Placement order: 14 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 18 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 

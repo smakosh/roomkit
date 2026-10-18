@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync } from "node:fs"
 import { loadModel, renderModel, transformModel } from "./sprite-lib.mjs"
 
 const DIR = "assets/kenney"
+const NATURE_DIR = "assets/kenney-nature"
 
 const MODELS = [
   "bathroomCabinet",
@@ -116,6 +117,55 @@ const MODELS = [
   "trashcan",
   "washer",
   "washerDryerStacked",
+  "bench",
+  "cardboardBoxClosed",
+  "cardboardBoxOpen",
+  "coatRack",
+  "kitchenCabinetCornerInner",
+  "kitchenCabinetCornerRound",
+  "kitchenCabinetUpperCorner",
+  "paneling",
+  "stairs",
+  "stairsCorner",
+  "stairsOpen",
+  "stairsOpenSingle",
+  "televisionAntenna",
+  "doorway",
+  "doorwayFront",
+  "doorwayOpen",
+]
+
+const NATURE = [
+  "tree_oak",
+  "tree_default",
+  "tree_small",
+  "tree_palm",
+  "tree_pineRoundA",
+  "tree_detailed",
+  "plant_bush",
+  "plant_bushLarge",
+  "plant_bushSmall",
+  "plant_bushDetailed",
+  "flower_redA",
+  "flower_yellowA",
+  "flower_purpleA",
+  "pot_large",
+  "pot_small",
+  "rock_largeA",
+  "rock_smallA",
+  "stump_round",
+  "log",
+  "path_stone",
+  "statue_column",
+  "mushroom_red",
+  "lily_large",
+]
+
+const FENCES = [
+  "fence_simple",
+  "fence_simpleHigh",
+  "fence_planks",
+  "fence_gate",
 ]
 
 const SHELL = [
@@ -125,28 +175,11 @@ const SHELL = [
   "wallDoorway",
   "wallDoorwayWide",
   "wallCorner",
+  "wallHalf",
 ]
 
 const VARIANTS = { z: 180, x: 270 }
 const ALL_VARIANTS = { z: 180, x: 270, nz: 0, nx: 90 }
-const FOUR_WAY = new Set([
-  "chair",
-  "chairCushion",
-  "chairModernCushion",
-  "chairModernFrameCushion",
-  "chairRounded",
-  "chairDesk",
-  "stoolBar",
-  "stoolBarSquare",
-  "loungeChair",
-  "loungeChairRelax",
-  "loungeDesignChair",
-  "loungeSofa",
-  "loungeSofaLong",
-  "loungeSofaCorner",
-  "loungeDesignSofa",
-  "loungeDesignSofaCorner",
-])
 
 const VARS = {
   wood: ["w", "--wood", "#d9935b", 1],
@@ -161,6 +194,21 @@ const SHELL_VARS = {
   wood: ["t", "--trim", "#f4efe6", 1],
 }
 const FLOOR_VARS = { wood: ["g", "--floor", "#c8a27a", 1] }
+const NATURE_VARS = {
+  grass: ["e", "--leaf", "#6fae62", 0.9],
+  leafsGreen: ["e", "--leaf", "#6fae62", 1],
+  leafsDark: ["e", "--leaf", "#6fae62", 0.7],
+  wood: ["w", "--wood", "#d9935b", 1],
+  woodDark: ["w", "--wood", "#d9935b", 0.76],
+  woodBark: ["w", "--wood", "#d9935b", 0.82],
+  woodBarkDark: ["w", "--wood", "#d9935b", 0.64],
+  woodInner: ["l", "--linen", "#f6f4ee", 0.9],
+}
+const FENCE_VARS = {
+  wood: ["w", "--wood", "#d9935b", 1],
+  woodDark: ["w", "--wood", "#d9935b", 0.78],
+}
+const GRASS_VARS = { grass: ["e", "--leaf", "#6fae62", 0.9] }
 
 const classes = new Map()
 const hex = (c, s) =>
@@ -200,8 +248,8 @@ function materialResolver(overrides) {
 const manifest = {}
 const symbols = []
 
-function addSymbol(id, model, rot, overrides, ambient = 0.55) {
-  const m = transformModel(loadModel(DIR, model), rot)
+function addSymbol(id, model, rot, overrides, ambient = 0.55, dir = DIR) {
+  const m = transformModel(loadModel(dir, model), rot)
   const r = renderModel(m, materialResolver(overrides), ambient)
   manifest[id] = {
     model,
@@ -216,10 +264,15 @@ function addSymbol(id, model, rot, overrides, ambient = 0.55) {
 }
 
 for (const model of MODELS)
-  for (const [variant, rot] of Object.entries(
-    FOUR_WAY.has(model) ? ALL_VARIANTS : VARIANTS
-  ))
+  for (const [variant, rot] of Object.entries(ALL_VARIANTS))
     addSymbol(`${model}-${variant}`, model, rot, {})
+for (const model of NATURE)
+  for (const [variant, rot] of Object.entries(ALL_VARIANTS))
+    addSymbol(`${model}-${variant}`, model, rot, NATURE_VARS, 0.6, NATURE_DIR)
+for (const model of FENCES)
+  for (const [variant, rot] of Object.entries(VARIANTS))
+    addSymbol(`${model}-${variant}`, model, rot, FENCE_VARS, 0.8, NATURE_DIR)
+addSymbol("ground_grass", "ground_grass", 0, GRASS_VARS, 0.8, NATURE_DIR)
 for (const model of SHELL)
   for (const [variant, rot] of Object.entries(VARIANTS))
     addSymbol(`${model}-${variant}`, model, rot, SHELL_VARS, 0.8)

@@ -42,7 +42,7 @@ A mirrored wall cabinet that hides toiletries.
 - Mounted at about 125 cm above the toilet, the bathtub or the washing machine (first one with space).
 - Goes on any free stretch of wall, close to the other furniture.
 - Sits on: toilet or vanity (first one with free space).
-- Placement order: 33 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 38 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 

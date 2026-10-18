@@ -38,13 +38,13 @@ Hidden storage for clothes and linen.
 - Price range: $640 to $990.
 - Sizes: 80 cm wide, 50 cm deep, 170 cm high.
 - Styles covered: modern, scandinavian, japandi, classic.
-- Optional: chosen only when the brief calls for it.
+- Essential in: walk-in closet.
 
 ## Placement in the room
 
 - Stands on the floor with its back against a wall.
 - Goes on any free stretch of wall, close to the other furniture.
-- Placement order: 13 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 15 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 

@@ -1,0 +1,26 @@
+import type { Metadata } from "next"
+import { redirect } from "next/navigation"
+
+import { AuthForm } from "@/components/auth-form"
+import { AuthShell } from "@/components/auth-shell"
+import { getSession } from "@/lib/server/session"
+
+export const metadata: Metadata = { title: "Create an account — Roomkit" }
+
+export default async function SignupPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string }>
+}) {
+  const { next } = await searchParams
+  const safeNext = next?.startsWith("/") ? next : "/"
+  if (await getSession()) redirect(safeNext)
+  return (
+    <AuthShell
+      title="Furnish your whole home"
+      description="Free account. Save every room, share a link, come back anytime."
+    >
+      <AuthForm mode="signup" next={safeNext} />
+    </AuthShell>
+  )
+}

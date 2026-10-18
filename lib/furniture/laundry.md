@@ -37,14 +37,14 @@ Washing at home.
 - Price range: $790 to $1,890.
 - Sizes: 78 cm wide, 78 cm deep, 94-188 cm high.
 - Styles covered: modern, scandinavian.
-- Optional: chosen only when the brief calls for it.
+- Essential in: laundry room.
 - Other pieces placed relative to it: bath storage.
 
 ## Placement in the room
 
 - Stands on the floor with its back against a wall.
 - Goes on any free stretch of wall, close to the other furniture.
-- Placement order: 17 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 21 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 

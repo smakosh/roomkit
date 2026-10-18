@@ -129,6 +129,7 @@ interface RoomSceneProps {
   className?: string
   showMarkers?: boolean
   onMove?: (moves: Move[]) => void
+  onRotate?: (key: string) => void
 }
 
 export const RoomScene = React.forwardRef<SVGSVGElement, RoomSceneProps>(
@@ -145,6 +146,7 @@ export const RoomScene = React.forwardRef<SVGSVGElement, RoomSceneProps>(
       className,
       showMarkers = true,
       onMove,
+      onRotate,
     },
     ref
   ) {
@@ -152,6 +154,7 @@ export const RoomScene = React.forwardRef<SVGSVGElement, RoomSceneProps>(
     React.useImperativeHandle(ref, () => svgRef.current!, [])
     const [drag, setDrag] = React.useState<Drag | null>(null)
     const [touched, setTouched] = React.useState(false)
+    const [hoverKey, setHoverKey] = React.useState<string | null>(null)
     const { spec } = composition
     const base = composition.placed
     const placed = React.useMemo(
@@ -234,7 +237,49 @@ export const RoomScene = React.forwardRef<SVGSVGElement, RoomSceneProps>(
     }
     const W = spec.w
     const D = spec.d
-    const H = FLOOR_Y + WALL_H
+    const outdoor = Boolean(spec.outdoor)
+    const wallHeight = outdoor
+      ? (base.find((p) => p.layer === "wall")?.h ?? WALL_H)
+      : WALL_H
+    const H = FLOOR_Y + wallHeight
+
+    const rotatable = (p: Placed) =>
+      Boolean(onRotate) &&
+      (p.layer === "item" || p.layer === "rug") &&
+      !p.fixture &&
+      p.light !== "ceiling"
+    const enter = (p: Placed) => () => {
+      if (drag) return
+      setHoverKey(p.key)
+      if (p.productId) onHover?.(p.productId)
+    }
+    const leave = (p: Placed) => () => {
+      if (drag) return
+      setHoverKey((k) => (k === p.key ? null : k))
+      if (p.productId) onHover?.(null)
+    }
+    React.useEffect(() => {
+      if (!onRotate) return
+      const onKey = (e: KeyboardEvent) => {
+        if (e.key.toLowerCase() !== "r" || e.metaKey || e.ctrlKey) return
+        const tag = (e.target as HTMLElement | null)?.tagName
+        if (tag === "INPUT" || tag === "TEXTAREA") return
+        const p = hoverKey ? base.find((q) => q.key === hoverKey) : undefined
+        if (p && rotatable(p)) onRotate(p.key)
+      }
+      window.addEventListener("keydown", onKey)
+      return () => window.removeEventListener("keydown", onKey)
+    })
+    const hovered =
+      hoverKey && !drag ? placed.find((p) => p.key === hoverKey) : undefined
+    const rotateHandle =
+      hovered && rotatable(hovered)
+        ? iso(
+            hovered.x + hovered.w / 2,
+            hovered.y + hovered.h,
+            hovered.z + hovered.d / 2
+          )
+        : null
 
     const floors = placed.filter((p) => p.layer === "floor")
     const walls = placed.filter((p) => p.layer === "wall")
@@ -405,10 +450,12 @@ export const RoomScene = React.forwardRef<SVGSVGElement, RoomSceneProps>(
           {walls.map((w) => (
             <SpriteUse key={w.key} item={w} />
           ))}
-          <polygon
-            points={cornerCap}
-            style={{ fill: "color-mix(in srgb, var(--trim) 87%, #000)" }}
-          />
+          {!outdoor && (
+            <polygon
+              points={cornerCap}
+              style={{ fill: "color-mix(in srgb, var(--trim) 87%, #000)" }}
+            />
+          )}
         </g>
         <g>
           {windowBeams.map((b) => (
@@ -436,12 +483,8 @@ export const RoomScene = React.forwardRef<SVGSVGElement, RoomSceneProps>(
               }
               style={{ animationDelay: delay() }}
               onPointerDown={startDrag(r)}
-              onPointerEnter={
-                r.productId && !drag ? () => onHover?.(r.productId!) : undefined
-              }
-              onPointerLeave={
-                r.productId && !drag ? () => onHover?.(null) : undefined
-              }
+              onPointerEnter={enter(r)}
+              onPointerLeave={leave(r)}
             >
               <SpriteUse item={r} />
             </g>
@@ -472,12 +515,8 @@ export const RoomScene = React.forwardRef<SVGSVGElement, RoomSceneProps>(
               }
               style={{ animationDelay: delay() }}
               onPointerDown={startDrag(i)}
-              onPointerEnter={
-                i.productId && !drag ? () => onHover?.(i.productId!) : undefined
-              }
-              onPointerLeave={
-                i.productId && !drag ? () => onHover?.(null) : undefined
-              }
+              onPointerEnter={enter(i)}
+              onPointerLeave={leave(i)}
               onClick={
                 i.productId && !onMove
                   ? () => onSelect?.(i.productId!)
@@ -531,6 +570,28 @@ export const RoomScene = React.forwardRef<SVGSVGElement, RoomSceneProps>(
             </React.Fragment>
           ))}
         </g>
+        {rotateHandle && hovered && (
+          <g
+            className="room-rotate"
+            transform={`translate(${(rotateHandle[0] + 22).toFixed(1)} ${(rotateHandle[1] - 14).toFixed(1)})`}
+            onPointerDown={(e) => {
+              e.stopPropagation()
+              e.preventDefault()
+            }}
+            onPointerEnter={() => setHoverKey(hovered.key)}
+            onClick={(e) => {
+              e.stopPropagation()
+              onRotate?.(hovered.key)
+            }}
+          >
+            <title>Rotate (R)</title>
+            <circle r={11} />
+            <path
+              transform="translate(-6 -6) scale(0.5)"
+              d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8M21 3v5h-5"
+            />
+          </g>
+        )}
         {showMarkers && !drag?.moved && (
           <g className="room-markers">
             {markers.map((m) => {

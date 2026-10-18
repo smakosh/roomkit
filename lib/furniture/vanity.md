@@ -47,7 +47,7 @@ The basin where every routine starts.
 - Stands on the floor with its back against a wall.
 - Anchor piece: placed early and centred on the left back wall.
 - Kept away from windows when a mirror goes above it.
-- Placement order: 4 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 5 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 

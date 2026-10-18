@@ -44,7 +44,7 @@ The bathroom's basic fixture.
 - Stands on the floor with its back against a wall.
 - Placed right beside the vanity or bathtub when the room has one.
 - Kept away from windows when a wall cabinet goes above it.
-- Placement order: 12 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 14 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 

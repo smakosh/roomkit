@@ -46,7 +46,7 @@ Prep space and base storage.
 - Stands on the floor with its back against a wall.
 - Lined up with the stove, fridge and counter in one continuous kitchen run.
 - Kept away from windows when something is placed on it.
-- Placement order: 11 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 13 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 

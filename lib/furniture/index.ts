@@ -28,6 +28,7 @@ import lampFloor from "./lamp-floor.md"
 import lampTable from "./lamp-table.md"
 import lampWall from "./lamp-wall.md"
 import laundry from "./laundry.md"
+import lounger from "./lounger.md"
 import media from "./media.md"
 import mirror from "./mirror.md"
 import nightstand from "./nightstand.md"
@@ -77,6 +78,7 @@ export const GUIDES: Record<Category, string> = {
   "lamp-table": lampTable,
   "lamp-wall": lampWall,
   laundry,
+  lounger,
   media,
   mirror,
   nightstand,

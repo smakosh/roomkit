@@ -40,14 +40,14 @@ Where meals and gatherings happen.
 - Price range: $640 to $890.
 - Sizes: 139-170 cm wide, 89-160 cm deep, 65-73 cm high.
 - Styles covered: modern, scandinavian, industrial, bohemian, japandi, classic.
-- Optional: chosen only when the brief calls for it.
+- Essential in: dining room; studio apartment (or a desk instead); garden (or a sofa or lounger instead).
 - Other pieces placed relative to it: dining chair, rug or lamp ceiling.
 
 ## Placement in the room
 
 - Stands in the open floor, away from the walls.
 - In the open middle of the kitchen.
-- Placement order: 25 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 30 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 

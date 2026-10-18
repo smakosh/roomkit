@@ -45,7 +45,7 @@ Overhead light for the whole room.
 
 - Hangs from the ceiling.
 - Centred over the dining table, bar, coffee table or bed (first one found), otherwise the middle of the room. Pendants hang at about 180 cm; the fan sits flush with the ceiling.
-- Placement order: 42 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 47 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 
