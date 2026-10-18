@@ -276,6 +276,7 @@ export function Studio({
   const [saveState, setSaveState] = React.useState<
     "idle" | "saving" | "saved" | "error"
   >("idle")
+  const [saveAttempt, retrySave] = React.useReducer((n: number) => n + 1, 0)
   const [spritesReady, setSpritesReady] = React.useState(!initialHome)
 
   React.useEffect(() => {
@@ -328,28 +329,43 @@ export function Studio({
     }
     setSaveState("saving")
     if (saveTimer.current) clearTimeout(saveTimer.current)
-    saveTimer.current = setTimeout(async () => {
-      const res = await saveHome(serialize(home, rooms))
-      if (res.ok) {
-        persisted.current = true
-        setSaveState("saved")
-        setHome((h) =>
-          h.slug === res.home.slug && h.public === res.home.public
-            ? h
-            : { ...h, slug: res.home.slug, public: res.home.public }
+    saveTimer.current = setTimeout(
+      async () => {
+        const res = await saveHome(serialize(home, rooms)).catch(
+          (e: unknown) =>
+            ({
+              ok: false,
+              error:
+                e instanceof Error && e.message
+                  ? `Could not save: ${e.message}`
+                  : "Could not save your home. Check your connection and retry.",
+            }) as const
         )
-        if (!window.location.search.includes(res.home.id))
-          window.history.replaceState(null, "", `/studio?home=${res.home.id}`)
-      } else {
-        setSaveState("error")
-        toast.error(res.error)
-      }
-    }, 1200)
+        if (res.ok) {
+          persisted.current = true
+          setSaveState("saved")
+          setHome((h) =>
+            h.slug === res.home.slug && h.public === res.home.public
+              ? h
+              : { ...h, slug: res.home.slug, public: res.home.public }
+          )
+          if (!window.location.search.includes(res.home.id))
+            window.history.replaceState(null, "", `/studio?home=${res.home.id}`)
+        } else {
+          setSaveState("error")
+          toast.error(res.error, {
+            id: "autosave",
+            action: { label: "Retry", onClick: retrySave },
+          })
+        }
+      },
+      saveAttempt ? 0 : 1200
+    )
     return () => {
       if (saveTimer.current) clearTimeout(saveTimer.current)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [home.title, home.country, home.data.floors, rooms])
+  }, [home.title, home.country, home.data.floors, rooms, saveAttempt])
 
   const onDraft = (next: Draft) => {
     if (next.room !== draft.room) next = { ...next, focus: undefined }
@@ -467,6 +483,7 @@ export function Studio({
           floorId={floorId}
           view={view}
           saveState={saveState}
+          onRetrySave={retrySave}
           signedIn={Boolean(user)}
           onTitle={(title) => setHome((h) => ({ ...h, title }))}
           onFloor={(id) => {
@@ -596,6 +613,7 @@ function HomePanel({
   floorId,
   view,
   saveState,
+  onRetrySave,
   signedIn,
   onTitle,
   onFloor,
@@ -610,6 +628,7 @@ function HomePanel({
   floorId: string
   view: View
   saveState: "idle" | "saving" | "saved" | "error"
+  onRetrySave: () => void
   signedIn: boolean
   onTitle: (t: string) => void
   onFloor: (id: string) => void
@@ -639,7 +658,15 @@ function HomePanel({
                 <CloudIcon className="size-3" /> Saved
               </>
             )}
-            {saveState === "error" && "Not saved"}
+            {saveState === "error" && (
+              <button
+                type="button"
+                onClick={onRetrySave}
+                className="text-destructive underline underline-offset-2"
+              >
+                Not saved · retry
+              </button>
+            )}
             {saveState === "idle" && !signedIn && rooms.length > 0 && (
               <Link href="/signup" className="underline underline-offset-2">
                 Sign up to save
@@ -992,7 +1019,7 @@ function Result({
   const sceneRef = React.useRef<SVGSVGElement>(null)
 
   const picks = design.items.filter((i) => PRODUCTS.has(i.productId))
-  const { get: local } = useLocalized(
+  const { get: local, retry: retryLocal } = useLocalized(
     country,
     picks.map((p) => p.productId)
   )
@@ -1074,6 +1101,7 @@ function Result({
         onHover={setHovered}
         country={country}
         local={local(pick.productId)}
+        onRetry={retryLocal}
         style={{ animationDelay: `${(offset + i) * 70 + 200}ms` }}
       />
     ))

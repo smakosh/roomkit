@@ -117,6 +117,7 @@ export async function localizeProducts(country: string, ids: string[]) {
           await search(country, `${p.name} ${p.type ?? ""}`.trim())
         )
       } catch {
+        out[id] = { available: false, error: true }
         return
       }
       out[id] = data

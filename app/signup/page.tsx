@@ -4,6 +4,7 @@ import { redirect } from "next/navigation"
 import { AuthForm } from "@/components/auth-form"
 import { AuthShell } from "@/components/auth-shell"
 import { getSession } from "@/lib/server/session"
+import { safePath } from "@/lib/site"
 
 export const metadata: Metadata = { title: "Create an account — Roomkit" }
 
@@ -13,7 +14,7 @@ export default async function SignupPage({
   searchParams: Promise<{ next?: string }>
 }) {
   const { next } = await searchParams
-  const safeNext = next?.startsWith("/") ? next : "/"
+  const safeNext = safePath(next)
   if (await getSession()) redirect(safeNext)
   return (
     <AuthShell

@@ -169,6 +169,43 @@ test("shared home is public with a working link preview image", async ({
   await again.close()
 })
 
+test("auth ?next= rejects protocol-relative open redirects", async ({
+  page,
+}) => {
+  await signup(page)
+  await page.goto("/login?next=//evil.example/phish")
+  await expect(page).toHaveURL(`${new URL(page.url()).origin}/`)
+  await page.goto("/signup?next=/\\evil.example")
+  await expect(page).toHaveURL(`${new URL(page.url()).origin}/`)
+  await page.goto("/login?next=/homes")
+  await expect(page).toHaveURL(/\/homes$/)
+})
+
+test("localization failure shows a retry state instead of hanging", async ({
+  page,
+}) => {
+  await signup(page)
+  await composeLivingRoom(page)
+  await page.route("**/api/localize", (route) =>
+    route.fulfill({ status: 502, body: "{}" })
+  )
+  await page.getByRole("combobox", { name: "IKEA country" }).click()
+  await page.getByRole("option", { name: /Germany/ }).click()
+  await expect(page.getByText("IKEA Germany unreachable").first()).toBeVisible()
+  await expect(page.getByText(/Checking IKEA/)).toHaveCount(0)
+  await expect(
+    page.locator("a[href*='ikea.com/de/de/search']").first()
+  ).toBeVisible()
+  await expect(page.locator("a[href*='ikea.com/us/en/']")).toHaveCount(0)
+  await page.unroute("**/api/localize")
+  await page.getByRole("button", { name: "retry" }).first().click()
+  await expect(
+    page.locator("a[href*='ikea.com/de/de/p/']").first()
+  ).toBeVisible({
+    timeout: 30_000,
+  })
+})
+
 test("changelog and blog render", async ({ page }) => {
   await page.goto("/changelog")
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Changelog")

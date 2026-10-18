@@ -5,7 +5,8 @@ import * as React from "react"
 import { DEFAULT_COUNTRY } from "@/lib/countries"
 import type { LocalizedProduct } from "@/lib/types"
 
-const cache = new Map<string, LocalizedProduct>()
+const RETRY_MS = 30_000
+const cache = new Map<string, { data: LocalizedProduct; at: number }>()
 const listeners = new Set<() => void>()
 const inflight = new Set<string>()
 let version = 0
@@ -21,23 +22,34 @@ const notify = () => {
   for (const fn of listeners) fn()
 }
 
+const FAILED: LocalizedProduct = { available: false, error: true }
+
+const stale = (key: string) => {
+  const hit = cache.get(key)
+  return !hit || (hit.data.error && Date.now() - hit.at > RETRY_MS)
+}
+
 function request(country: string, ids: string[]) {
   const missing = ids.filter(
-    (id) => !cache.has(`${country}:${id}`) && !inflight.has(`${country}:${id}`)
+    (id) => stale(`${country}:${id}`) && !inflight.has(`${country}:${id}`)
   )
   if (!missing.length) return
   for (const id of missing) inflight.add(`${country}:${id}`)
+  const settle = (data: Record<string, LocalizedProduct>) => {
+    const at = Date.now()
+    for (const id of missing)
+      cache.set(`${country}:${id}`, { data: data[id] ?? FAILED, at })
+  }
   fetch("/api/localize", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ country, ids: missing }),
   })
-    .then((r) => (r.ok ? r.json() : {}))
-    .then((data: Record<string, LocalizedProduct>) => {
-      for (const [id, v] of Object.entries(data))
-        cache.set(`${country}:${id}`, v)
-    })
-    .catch(() => {})
+    .then((r) =>
+      r.ok ? r.json() : Promise.reject(new Error(String(r.status)))
+    )
+    .then((data: Record<string, LocalizedProduct>) => settle(data))
+    .catch(() => settle({}))
     .finally(() => {
       for (const id of missing) inflight.delete(`${country}:${id}`)
       notify()
@@ -58,8 +70,18 @@ export function useLocalized(country: string, ids: string[]) {
   }, [country, key])
   const get = React.useCallback(
     (id: string) =>
-      country === DEFAULT_COUNTRY ? undefined : cache.get(`${country}:${id}`),
+      country === DEFAULT_COUNTRY
+        ? undefined
+        : cache.get(`${country}:${id}`)?.data,
     [country]
   )
-  return { get }
+  const retry = React.useCallback(() => {
+    for (const id of ids) {
+      const k = `${country}:${id}`
+      if (cache.get(k)?.data.error) cache.delete(k)
+    }
+    request(country, ids)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [country, key])
+  return { get, retry }
 }

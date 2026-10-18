@@ -8,4 +8,7 @@ const fromEnv =
   "http://localhost:3000"
 
 export const SITE_URL = fromEnv.replace(/\/$/, "")
+
+export const safePath = (next: string | null | undefined, fallback = "/") =>
+  next && /^\/(?![\/\\])/.test(next) ? next : fallback
 export const metadataBase = new URL(SITE_URL)

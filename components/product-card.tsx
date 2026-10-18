@@ -42,6 +42,7 @@ export function ProductCard({
   style,
   country = DEFAULT_COUNTRY,
   local,
+  onRetry,
 }: {
   product: Product
   pick: PickedItem
@@ -54,6 +55,7 @@ export function ProductCard({
   style?: React.CSSProperties
   country?: string
   local?: LocalizedProduct
+  onRetry?: () => void
 }) {
   const dims = dimensionsCm(product)
   const market = countryOf(country)
@@ -62,12 +64,11 @@ export function ProductCard({
     local?.available && local.price != null && local.currency
       ? formatMoney(local.price, local.currency)
       : formatMoney(product.price, "USD")
-  const url =
-    abroad && local?.available && local.url
+  const url = !abroad
+    ? product.url
+    : local?.available && local.url
       ? local.url
-      : abroad && local && !local.available
-        ? ikeaSearchUrl(country, product)
-        : product.url
+      : ikeaSearchUrl(country, product)
   return (
     <Card
       size="sm"
@@ -134,9 +135,23 @@ export function ProductCard({
       </CardContent>
       <CardFooter className="flex flex-wrap items-center gap-1.5">
         {!inScene && <Badge variant="destructive">No room left in scene</Badge>}
-        {abroad && local && !local.available && (
+        {abroad && local && !local.available && !local.error && (
           <Badge variant="outline" className="text-muted-foreground">
             Not listed in {market.label}
+          </Badge>
+        )}
+        {abroad && local?.error && (
+          <Badge variant="outline" className="text-muted-foreground">
+            IKEA {market.label} unreachable
+            {onRetry && (
+              <button
+                type="button"
+                onClick={onRetry}
+                className="ml-1 underline underline-offset-2"
+              >
+                retry
+              </button>
+            )}
           </Badge>
         )}
         {abroad && local?.approximate && (
@@ -158,7 +173,7 @@ export function ProductCard({
         {url && (
           <Button asChild size="sm" variant="link" className="ml-auto h-6 px-0">
             <a href={url} target="_blank" rel="noopener noreferrer">
-              {abroad && local && !local.available
+              {abroad && !local?.available
                 ? `Search IKEA ${market.flag}`
                 : `View on IKEA${abroad ? ` ${market.flag}` : ""}`}
               <ArrowUpRightIcon data-icon="inline-end" />

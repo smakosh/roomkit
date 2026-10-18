@@ -203,6 +203,7 @@ export interface Home {
 export interface LocalizedProduct {
   available: boolean
   approximate?: boolean
+  error?: boolean
   price?: number
   currency?: string
   url?: string

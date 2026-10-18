@@ -118,7 +118,7 @@ function RoomView({
     return composeDesign(room).composition
   }, [room])
   const picks = room.design.items.filter((i) => PRODUCTS.has(i.productId))
-  const { get: local } = useLocalized(
+  const { get: local, retry: retryLocal } = useLocalized(
     country,
     picks.map((p) => p.productId)
   )
@@ -166,6 +166,7 @@ function RoomView({
                 onHover={setHovered}
                 country={country}
                 local={local(pick.productId)}
+                onRetry={retryLocal}
               />
             ))}
           </div>
