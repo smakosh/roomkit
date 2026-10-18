@@ -10,6 +10,7 @@ createdb roomkit
 export DATABASE_URL=postgres://localhost:5432/roomkit
 export BETTER_AUTH_SECRET=$(openssl rand -base64 32)
 export BETTER_AUTH_URL=http://localhost:3000
+export NEXT_PUBLIC_APP_URL=http://localhost:3000   # public origin; makes og:image / og:url absolute on shared homes
 export LLM_GATEWAY_API_KEY=llmgtwy_...   # embeddings, LLM and image engines; the instant engine needs no key
 npm run db:migrate
 npm run dev

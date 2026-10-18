@@ -6,6 +6,7 @@ import { composeDesign, roomName } from "@/lib/home"
 import { getHomeBySlug } from "@/lib/server/homes"
 import { withProducts } from "@/lib/server/hydrate"
 import { sceneSvg } from "@/lib/server/scene-svg"
+import { SITE_URL } from "@/lib/site"
 import { getSession } from "@/lib/server/session"
 
 export const alt = "Roomkit home"
@@ -15,12 +16,11 @@ export const contentType = "image/png"
 async function origin() {
   const h = await headers()
   const host = h.get("x-forwarded-host") ?? h.get("host")
+  if (!host) return SITE_URL
   const proto =
     h.get("x-forwarded-proto") ??
-    (host?.startsWith("localhost") ? "http" : "https")
-  return host
-    ? `${proto}://${host}`
-    : (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000")
+    (host.startsWith("localhost") ? "http" : "https")
+  return `${proto}://${host}`
 }
 
 export default async function OpenGraphImage({

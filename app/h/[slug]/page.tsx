@@ -5,6 +5,7 @@ import { HomeViewer } from "@/components/home-viewer"
 import { SiteHeader } from "@/components/site-header"
 import { SpriteSheet } from "@/components/sprite-sheet"
 import { countryOf } from "@/lib/countries"
+import { metadataBase } from "@/lib/site"
 import { roomLabel } from "@/lib/options"
 import { getHomeBySlug } from "@/lib/server/homes"
 import { headerUser, withProducts } from "@/lib/server/hydrate"
@@ -26,6 +27,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
+    metadataBase,
+    alternates: { canonical: `/h/${slug}` },
     openGraph: { title, description, type: "article", url: `/h/${slug}` },
     twitter: { card: "summary_large_image", title, description },
   }

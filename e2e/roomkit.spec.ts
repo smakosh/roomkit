@@ -156,7 +156,10 @@ test("shared home is public with a working link preview image", async ({
   expect(og.headers()["content-type"]).toContain("image/png")
   expect((await og.body()).length).toBeGreaterThan(20_000)
   const html = await (await guest.request.get(href)).text()
-  expect(html).toContain('property="og:image"')
+  const ogImage = html.match(/property="og:image" content="([^"]+)"/)?.[1]
+  expect(ogImage).toMatch(/^https?:\/\/[^/]+\/h\/.+\/opengraph-image/)
+  expect((await guest.request.get(ogImage!)).status()).toBe(200)
+  expect(html).toMatch(/property="og:url" content="https?:\/\/[^/]+\/h\//)
   await anon.close()
 
   await page.getByRole("switch").click()

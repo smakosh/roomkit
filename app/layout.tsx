@@ -8,6 +8,7 @@ import {
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/sonner"
+import { metadataBase } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
 const sans = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-sans" })
@@ -20,6 +21,7 @@ const display = Instrument_Serif({
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" })
 
 export const metadata: Metadata = {
+  metadataBase,
   title: "Roomkit — compose a room from a 3D sprite",
   description:
     "Answer five questions and get furniture picks composed into an isometric room, plus an AI photo render.",
