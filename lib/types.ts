@@ -202,6 +202,7 @@ export interface Home {
 
 export interface LocalizedProduct {
   available: boolean
+  approximate?: boolean
   price?: number
   currency?: string
   url?: string

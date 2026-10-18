@@ -60,24 +60,27 @@ function pickMatch(p: Product, hits: SearchHit[]): LocalizedProduct {
   const itemNo = p.id.replace(/^ikea-/, "")
   const exact = hits.find((h) => h.itemNo === itemNo)
   if (exact) return hit(exact)
-  const sameName = hits.filter(
-    (h) => h.name.toLowerCase() === p.name.toLowerCase()
+  const family = p.name.toLowerCase().split(/[\s/]+/)[0]
+  const sameName = hits.filter((h) =>
+    h.name
+      .toLowerCase()
+      .split(/[\s/]+/)
+      .includes(family)
   )
   if (!sameName.length) return { available: false }
+  const width = p.dims?.w ? String(p.dims.w) : null
   const scored = sameName
     .map((h) => ({
       h,
       score:
         overlap(h.typeName, p.type ?? "") * 2 +
         overlap(h.validDesignText ?? "", p.description) +
-        (h.itemMeasureReferenceText &&
-        p.dims &&
-        h.itemMeasureReferenceText.includes(String(p.dims.w))
-          ? 0.5
-          : 0),
+        (width && h.itemMeasureReferenceText?.includes(width) ? 1 : 0) +
+        (h.name.toLowerCase() === p.name.toLowerCase() ? 0.3 : 0),
     }))
     .sort((a, b) => b.score - a.score)
-  return scored[0].score >= 0.4 ? hit(scored[0].h) : { available: false }
+  const best = scored[0]
+  return { ...hit(best.h), approximate: best.score < 0.6 }
 }
 
 const hit = (h: SearchHit): LocalizedProduct => ({

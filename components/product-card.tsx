@@ -139,6 +139,11 @@ export function ProductCard({
             Not listed in {market.label}
           </Badge>
         )}
+        {abroad && local?.approximate && (
+          <Badge variant="outline" className="text-muted-foreground">
+            Closest match in {market.label}
+          </Badge>
+        )}
         {abroad && !local && (
           <Badge variant="outline" className="text-muted-foreground">
             Checking IKEA {market.label}…
