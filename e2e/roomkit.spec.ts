@@ -206,6 +206,27 @@ test("localization failure shows a retry state instead of hanging", async ({
   })
 })
 
+test("auth form never resends a consumed captcha token", async ({ page }) => {
+  const seen: (string | null)[] = []
+  await page.route("**/api/auth/sign-in/email", (route) => {
+    seen.push(route.request().headers()["x-captcha-response"] ?? null)
+    route.fulfill({
+      status: 401,
+      contentType: "application/json",
+      body: JSON.stringify({ message: "Invalid email or password" }),
+    })
+  })
+  await page.goto("/login")
+  await page.getByLabel("Email").fill("nobody@roomkit.test")
+  await page.getByLabel("Password").fill("wrong-password-123")
+  await page.getByRole("button", { name: "Sign in" }).click()
+  await expect(page.locator("p[role=alert]")).toContainText("Invalid email")
+  await page.getByRole("button", { name: "Sign in" }).click()
+  await expect(page.locator("p[role=alert]")).toContainText("Invalid email")
+  expect(seen).toHaveLength(2)
+  expect(new Set(seen.filter(Boolean)).size).toBe(seen.filter(Boolean).length)
+})
+
 test("changelog and blog render", async ({ page }) => {
   await page.goto("/changelog")
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Changelog")

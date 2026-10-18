@@ -3,7 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Turnstile } from "@marsidev/react-turnstile"
+import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile"
 import { ArrowRightIcon, Loader2Icon } from "lucide-react"
 import { toast } from "sonner"
 
@@ -25,7 +25,13 @@ export function AuthForm({
   const [pending, setPending] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
   const [captcha, setCaptcha] = React.useState<string | null>(null)
+  const turnstile = React.useRef<TurnstileInstance | null>(null)
   const signup = mode === "signup"
+
+  const resetCaptcha = () => {
+    setCaptcha(null)
+    turnstile.current?.reset()
+  }
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -39,9 +45,11 @@ export function AuthForm({
     const password = String(form.get("password") ?? "")
     const name = String(form.get("name") ?? "").trim()
     setPending(true)
-    const fetchOptions = captcha
-      ? { headers: { "x-captcha-response": captcha } }
+    const token = captcha
+    const fetchOptions = token
+      ? { headers: { "x-captcha-response": token } }
       : undefined
+    if (token) setCaptcha(null)
     const result = signup
       ? await authClient.signUp.email({
           email,
@@ -52,6 +60,7 @@ export function AuthForm({
       : await authClient.signIn.email({ email, password, fetchOptions })
     setPending(false)
     if (result.error) {
+      if (token) resetCaptcha()
       setError(result.error.message ?? "Something went wrong. Try again.")
       return
     }
@@ -93,9 +102,11 @@ export function AuthForm({
       </div>
       {SITE_KEY && (
         <Turnstile
+          ref={turnstile}
           siteKey={SITE_KEY}
           onSuccess={setCaptcha}
-          onExpire={() => setCaptcha(null)}
+          onExpire={resetCaptcha}
+          onError={() => setCaptcha(null)}
           options={{ size: "flexible", theme: "light" }}
         />
       )}
