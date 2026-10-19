@@ -26,7 +26,7 @@ export const auth = betterAuth({
     (allowedHosts.length
       ? { allowedHosts, fallback: process.env.NEXT_PUBLIC_APP_URL }
       : process.env.NEXT_PUBLIC_APP_URL),
-  database: drizzleAdapter(db, { provider: "pg", schema }),
+  database: drizzleAdapter(db, { provider: "sqlite", schema }),
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 10,

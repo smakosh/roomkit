@@ -1,3 +1,5 @@
 kind: nextjs
 build: npm run build
 out: .next
+db:
+  DB: default

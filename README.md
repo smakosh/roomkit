@@ -6,15 +6,14 @@ Furnish a whole home before buying a single chair. Answer five questions per roo
 
 ```bash
 npm install
-createdb roomkit
-export DATABASE_URL=postgres://localhost:5432/roomkit
 export BETTER_AUTH_SECRET=$(openssl rand -base64 32)
 export BETTER_AUTH_URL=http://localhost:3000
 export NEXT_PUBLIC_APP_URL=http://localhost:3000   # public origin; makes og:image / og:url absolute on shared homes
 export LLM_GATEWAY_API_KEY=llmgtwy_...   # embeddings, LLM and image engines; the instant engine needs no key
-npm run db:migrate
-npm run dev
+npm run dev   # ploy dev: Next.js plus the Ploy emulator (SQLite in .ploy/, dashboard on :4000); applies migrations/ on start
 ```
+
+The database is Ploy's SQLite (binding `DB` in `ploy.yaml`). Schema lives in `lib/db/schema.ts`; after changing it run `npm run db:generate` and commit the new file in `migrations/`. Ploy applies pending migrations on production deploys from the default branch.
 
 Optional:
 
@@ -23,7 +22,7 @@ Optional:
 
 ## How it works
 
-- **Accounts** (`lib/auth.ts`): Better Auth with email and password on Postgres through Drizzle. Sessions last 30 days. Rate limits are stored in the database, so no Redis is needed. The signup guard lives in `lib/server/signup-guard.ts`.
+- **Accounts** (`lib/auth.ts`): Better Auth with email and password on Ploy SQLite through Drizzle. Sessions last 30 days. Rate limits are stored in the database, so no Redis is needed. The signup guard lives in `lib/server/signup-guard.ts`.
 - **Homes** (`lib/server/homes.ts`, `app/actions.ts`): a home is floors plus rooms; each room stores the brief, the design and only the layout changes you made (moves and rotations). Homes autosave, `/homes` lists them, `/explore` shows the public ones.
 - **Sharing** (`app/h/[slug]`): flip "Share publicly" and the home gets a slug. The page is read-only; `opengraph-image.tsx` composes up to three rooms server-side (`lib/server/scene-svg.ts` flattens the CSS-variable palette into plain colours so Satori/resvg can draw the sprites) and renders a 1200×630 preview.
 - **Countries** (`lib/countries.ts`, `lib/server/localize.ts`): 28 IKEA markets. Picked products are matched by name and variant against the chosen market's search API; price, currency and product URL are cached per country in `ikea_locale`. Products that are not listed locally say so and link to a local search.
@@ -47,6 +46,6 @@ Optional:
 npm run test:e2e   # Playwright: landing, signup guards, compose + rotate + floors + autosave, country prices, public share + OG image, changelog/blog
 ```
 
-The suite drives the real app against the local Postgres; it starts `next dev` itself unless one is already running on port 3000.
+The suite drives the real app against the local emulator database; it starts `ploy dev` itself unless something is already serving port 3000.
 
 All model calls go through [LLM Gateway](https://llmgateway.io) using the AI SDK and `@llmgateway/ai-sdk-provider`. Embeddings use the gateway's OpenAI-compatible `/v1/embeddings` endpoint through `@ai-sdk/openai-compatible`.

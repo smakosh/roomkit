@@ -1,8 +1,6 @@
 import { defineConfig, devices } from "@playwright/test"
 
 const PORT = Number(process.env.PORT ?? 3000)
-const DATABASE_URL =
-  process.env.DATABASE_URL ?? "postgres://smakosh@localhost:5432/roomkit"
 
 export default defineConfig({
   testDir: "./e2e",
@@ -19,12 +17,11 @@ export default defineConfig({
     ...devices["Desktop Chrome"],
   },
   webServer: {
-    command: `npx next dev -p ${PORT}`,
+    command: `npx ploy dev -p ${PORT}`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: true,
     timeout: 120_000,
     env: {
-      DATABASE_URL,
       BETTER_AUTH_SECRET:
         process.env.BETTER_AUTH_SECRET ??
         "e2e-secret-0123456789abcdef0123456789",

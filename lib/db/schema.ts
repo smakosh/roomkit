@@ -1,35 +1,41 @@
 import {
-  bigint,
-  boolean,
   index,
   integer,
-  jsonb,
-  pgTable,
   primaryKey,
+  sqliteTable,
   text,
-  timestamp,
-} from "drizzle-orm/pg-core"
+} from "drizzle-orm/sqlite-core"
 
 import type { HomeData, LocalizedProduct } from "@/lib/types"
 
-export const user = pgTable("user", {
+export const user = sqliteTable("user", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
-  emailVerified: boolean("email_verified").default(false).notNull(),
+  emailVerified: integer("email_verified", { mode: "boolean" })
+    .default(false)
+    .notNull(),
   image: text("image"),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .$defaultFn(() => new Date())
+    .notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+    .$defaultFn(() => new Date())
+    .notNull(),
 })
 
-export const session = pgTable(
+export const session = sqliteTable(
   "session",
   {
     id: text("id").primaryKey(),
-    expiresAt: timestamp("expires_at").notNull(),
+    expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
     token: text("token").notNull().unique(),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
-    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .$defaultFn(() => new Date())
+      .notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+      .$defaultFn(() => new Date())
+      .notNull(),
     ipAddress: text("ip_address"),
     userAgent: text("user_agent"),
     userId: text("user_id")
@@ -39,7 +45,7 @@ export const session = pgTable(
   (t) => [index("session_user_idx").on(t.userId)]
 )
 
-export const account = pgTable(
+export const account = sqliteTable(
   "account",
   {
     id: text("id").primaryKey(),
@@ -51,43 +57,57 @@ export const account = pgTable(
     accessToken: text("access_token"),
     refreshToken: text("refresh_token"),
     idToken: text("id_token"),
-    accessTokenExpiresAt: timestamp("access_token_expires_at"),
-    refreshTokenExpiresAt: timestamp("refresh_token_expires_at"),
+    accessTokenExpiresAt: integer("access_token_expires_at", {
+      mode: "timestamp_ms",
+    }),
+    refreshTokenExpiresAt: integer("refresh_token_expires_at", {
+      mode: "timestamp_ms",
+    }),
     scope: text("scope"),
     password: text("password"),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
-    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .$defaultFn(() => new Date())
+      .notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+      .$defaultFn(() => new Date())
+      .notNull(),
   },
   (t) => [index("account_user_idx").on(t.userId)]
 )
 
-export const verification = pgTable(
+export const verification = sqliteTable(
   "verification",
   {
     id: text("id").primaryKey(),
     identifier: text("identifier").notNull(),
     value: text("value").notNull(),
-    expiresAt: timestamp("expires_at").notNull(),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
-    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+    expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .$defaultFn(() => new Date())
+      .notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+      .$defaultFn(() => new Date())
+      .notNull(),
   },
   (t) => [index("verification_identifier_idx").on(t.identifier)]
 )
 
-export const rateLimit = pgTable("rate_limit", {
+export const rateLimit = sqliteTable("rate_limit", {
   id: text("id").primaryKey(),
   key: text("key"),
   count: integer("count"),
-  lastRequest: bigint("last_request", { mode: "number" }),
+  lastRequest: integer("last_request"),
 })
 
-export const signupAttempt = pgTable("signup_attempt", {
+export const signupAttempt = sqliteTable("signup_attempt", {
   ip: text("ip").primaryKey(),
   count: integer("count").notNull().default(0),
-  lastAt: timestamp("last_at").notNull().defaultNow(),
+  lastAt: integer("last_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
 })
 
-export const home = pgTable(
+export const home = sqliteTable(
   "home",
   {
     id: text("id").primaryKey(),
@@ -97,10 +117,14 @@ export const home = pgTable(
     slug: text("slug").notNull().unique(),
     title: text("title").notNull(),
     country: text("country").notNull().default("us"),
-    public: boolean("public").notNull().default(false),
-    data: jsonb("data").$type<HomeData>().notNull(),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
-    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+    public: integer("public", { mode: "boolean" }).notNull().default(false),
+    data: text("data", { mode: "json" }).$type<HomeData>().notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .$defaultFn(() => new Date())
+      .notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+      .$defaultFn(() => new Date())
+      .notNull(),
   },
   (t) => [
     index("home_user_idx").on(t.userId),
@@ -108,13 +132,15 @@ export const home = pgTable(
   ]
 )
 
-export const ikeaLocale = pgTable(
+export const ikeaLocale = sqliteTable(
   "ikea_locale",
   {
     country: text("country").notNull(),
     productId: text("product_id").notNull(),
-    data: jsonb("data").$type<LocalizedProduct>().notNull(),
-    fetchedAt: timestamp("fetched_at").defaultNow().notNull(),
+    data: text("data", { mode: "json" }).$type<LocalizedProduct>().notNull(),
+    fetchedAt: integer("fetched_at", { mode: "timestamp_ms" })
+      .$defaultFn(() => new Date())
+      .notNull(),
   },
   (t) => [primaryKey({ columns: [t.country, t.productId] })]
 )
