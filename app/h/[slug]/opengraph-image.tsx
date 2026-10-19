@@ -56,7 +56,7 @@ export default async function OpenGraphImage({
   const market = home ? countryOf(home.country) : null
   const bg = scenes[0]?.wall ?? "#ece4d8"
 
-  return new ImageResponse(
+  const image = new ImageResponse(
     <div
       style={{
         width: "100%",
@@ -155,4 +155,32 @@ export default async function OpenGraphImage({
     </div>,
     { ...size }
   )
+
+  try {
+    return new Response(await image.arrayBuffer(), {
+      headers: { "content-type": contentType },
+    })
+  } catch {
+    // Satori and resvg need WebAssembly compiled at runtime, which some Workers
+    // hosts forbid. Fall back to a plain SVG card so the link preview still resolves.
+    return new Response(fallbackSvg(title, scenes[0]), {
+      headers: { "content-type": "image/svg+xml" },
+    })
+  }
+}
+
+function fallbackSvg(title: string, scene?: { src: string; wall: string }) {
+  const escaped = title.replace(/[<>&"]/g, (c) => `&#${c.charCodeAt(0)};`)
+  const bg = scene?.wall ?? "#ece4d8"
+  const picture = scene
+    ? `<image href="${scene.src}" x="620" y="80" width="520" height="470" />`
+    : ""
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size.width}" height="${size.height}" viewBox="0 0 ${size.width} ${size.height}">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${bg}"/><stop offset="1" stop-color="#f7f3ec"/></linearGradient></defs>
+  <rect width="100%" height="100%" fill="url(#g)"/>
+  <text x="64" y="96" font-family="monospace" font-size="20" letter-spacing="4" fill="#1f1b17" opacity="0.6">ROOMKIT</text>
+  <text x="64" y="180" font-family="Georgia, serif" font-size="64" fill="#1f1b17">${escaped}</text>
+  <text x="64" y="560" font-family="sans-serif" font-size="22" fill="#1f1b17" opacity="0.75">Drawn to scale, drag and rotate</text>
+  ${picture}
+</svg>`
 }
