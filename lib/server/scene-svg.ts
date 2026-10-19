@@ -3,6 +3,7 @@ import "server-only"
 import { SPRITES } from "@/lib/catalog"
 import { iso, LAMP_COLOR, pts } from "@/lib/iso"
 import { depthSort, FLOOR_Y, WALL_H, type Composition } from "@/lib/layout"
+import { cloudflareContext } from "@/lib/server/cloudflare"
 import type { Lighting, Palette } from "@/lib/types"
 
 const AMBIENT: Record<Lighting, { color: string; opacity: number }> = {
@@ -14,10 +15,17 @@ const AMBIENT: Record<Lighting, { color: string; opacity: number }> = {
 
 const spriteCache = new Map<string, Promise<string>>()
 
+// On Workers a request to our own origin would loop back through the network;
+// the static assets binding serves the same files directly.
+function fetchAsset(url: string) {
+  const assets = cloudflareContext()?.env.ASSETS
+  return assets ? assets.fetch(url) : fetch(url, { cache: "force-cache" })
+}
+
 async function fetchText(url: string) {
   let job = spriteCache.get(url)
   if (!job) {
-    job = fetch(url, { cache: "force-cache" }).then((r) => {
+    job = fetchAsset(url).then((r) => {
       if (!r.ok) throw new Error(`${url} → ${r.status}`)
       return r.text()
     })

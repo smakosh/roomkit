@@ -12,9 +12,20 @@ import { clientIp, guardSignup } from "@/lib/server/signup-guard"
 
 const turnstileSecret = process.env.TURNSTILE_SECRET_KEY
 
+// Preview deployments live on per-branch and per-commit hosts, so the auth base URL
+// follows the request host when it matches one of these patterns.
+const allowedHosts = (process.env.BETTER_AUTH_ALLOWED_HOSTS ?? "")
+  .split(",")
+  .map((host) => host.trim())
+  .filter(Boolean)
+
 export const auth = betterAuth({
   appName: "Roomkit",
-  baseURL: process.env.BETTER_AUTH_URL ?? process.env.NEXT_PUBLIC_APP_URL,
+  baseURL:
+    process.env.BETTER_AUTH_URL ??
+    (allowedHosts.length
+      ? { allowedHosts, fallback: process.env.NEXT_PUBLIC_APP_URL }
+      : process.env.NEXT_PUBLIC_APP_URL),
   database: drizzleAdapter(db, { provider: "pg", schema }),
   emailAndPassword: {
     enabled: true,
