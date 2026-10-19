@@ -17,7 +17,11 @@ const BASE = process.env.BENCH_URL ?? "http://localhost:3107"
 const BUDGET = Number(process.env.BENCH_BUDGET ?? 18)
 const REPS = 3
 
-const cookie = accessCookie(requireEnv("APP_PASSWORD"))
+const cookie = await accessCookie(
+  BASE,
+  requireEnv("BENCH_EMAIL"),
+  requireEnv("BENCH_PASSWORD")
+)
 const key = requireEnv("LLM_GATEWAY_API_KEY")
 const prices = await pricing()
 const runs = readJson<Run[]>("runs.json", [])

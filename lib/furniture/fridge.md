@@ -45,7 +45,7 @@ The kitchen's cold storage.
 
 - Stands on the floor with its back against a wall.
 - Lined up with the stove, fridge and counter in one continuous kitchen run.
-- Placement order: 10 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 12 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 

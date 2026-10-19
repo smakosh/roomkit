@@ -1,3 +1,4 @@
+import { initPloyForDev } from "@meetploy/nextjs"
 import type { NextConfig } from "next"
 
 const nextConfig: NextConfig = {
@@ -9,4 +10,7 @@ const nextConfig: NextConfig = {
   },
 }
 
-export default nextConfig
+export default async function config() {
+  if (process.env.NODE_ENV === "development") await initPloyForDev()
+  return nextConfig
+}

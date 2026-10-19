@@ -45,7 +45,7 @@ The anchor of a living room. It sets the seat count, the scale and the mood of e
 - Price range: $1,290 to $2,980.
 - Sizes: 196-270 cm wide, 82-270 cm deep, 80-92 cm high.
 - Styles covered: modern, scandinavian, bohemian, japandi, classic.
-- Essential in: living room.
+- Essential in: living room; studio apartment; garden (or a lounger or dining table instead).
 - Can hold on top: Lumbar Cushion, Accent Bolster.
 - Other pieces placed relative to it: lamp wall, coffee table, ottoman or rug.
 
@@ -59,7 +59,7 @@ The anchor of a living room. It sets the seat count, the scale and the mood of e
 - With a TV in the room, it floats in the open floor facing the screen, about 220 cm away, with its back to the room. Without a TV, it anchors the right back wall.
 - Anchor piece: placed early and centred on the right back wall.
 - Kept away from windows when something is placed on it.
-- Placement order: 2 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 3 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 

@@ -11,8 +11,13 @@ export const ROOM_TYPES = [
   "laundry",
   "studio",
   "closet",
+  "balcony",
+  "garden",
 ] as const
 export type RoomType = (typeof ROOM_TYPES)[number]
+
+export const OUTDOOR_ROOMS: readonly RoomType[] = ["balcony", "garden"]
+export const isOutdoorRoom = (room: RoomType) => OUTDOOR_ROOMS.includes(room)
 
 export const STYLES = [
   "modern",
@@ -78,6 +83,7 @@ export type Category =
   | "dresser"
   | "crib"
   | "shoe-storage"
+  | "lounger"
 
 export interface Product {
   id: string
@@ -100,6 +106,7 @@ export interface Product {
   dims?: { w: number; d: number; h: number }
   model?: string
   sprites?: Record<string, SpriteEntry>
+  outdoor?: boolean
 }
 
 export interface SpriteEntry {
@@ -150,4 +157,56 @@ export interface Design {
     guides?: string[]
     usage?: { input: number; output: number }
   }
+}
+
+export interface PlacedOverride {
+  key: string
+  symbol: string
+  x: number
+  y: number
+  z: number
+  w: number
+  h: number
+  d: number
+}
+
+export interface RoomDesign {
+  id: string
+  floorId: string
+  answers: Answers
+  design: Design
+  layout?: PlacedOverride[]
+  createdAt: string
+}
+
+export interface Floor {
+  id: string
+  name: string
+}
+
+export interface HomeData {
+  floors: Floor[]
+  rooms: RoomDesign[]
+}
+
+export interface Home {
+  id: string
+  title: string
+  country: string
+  data: HomeData
+  public: boolean
+  slug: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface LocalizedProduct {
+  available: boolean
+  approximate?: boolean
+  error?: boolean
+  price?: number
+  currency?: string
+  url?: string
+  name?: string
+  type?: string
 }

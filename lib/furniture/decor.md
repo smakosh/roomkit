@@ -46,7 +46,7 @@ Small finishing touches: cushions, books, succulents, a plush toy.
 
 - Sits on top of another piece.
 - Sits on: side table, nightstand, counter, sink, vanity, desk, media, shelving, coffee table, sofa, bed or bench (first one with free space).
-- Placement order: 41 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 46 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 

@@ -37,7 +37,7 @@ Seats at the dining table.
 - Price range: $160 to $210.
 - Sizes: 40 cm wide, 40 cm deep, 91-92 cm high.
 - Styles covered: modern, scandinavian, industrial, bohemian, japandi, classic.
-- Optional: chosen only when the brief calls for it.
+- Essential in: dining room; balcony (or a armchair or lounger instead).
 - Needs one of these in the room first: dining table.
 
 ## Placement in the room
@@ -45,7 +45,7 @@ Seats at the dining table.
 - Stands in front of the piece it is used with.
 - Up to four chairs, two along each long side of the dining table.
 - Sits on: dining table (first one with free space).
-- Placement order: 30 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 35 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 

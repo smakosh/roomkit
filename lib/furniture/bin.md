@@ -40,7 +40,7 @@ A practical pedal bin.
 
 - Stands on the floor, tucked into a corner.
 - Goes into a free corner, as close as possible to the counter, sink or toilet.
-- Placement order: 24 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 29 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 

@@ -46,7 +46,7 @@ Small machines that make the kitchen yours.
 
 - Sits on top of another piece.
 - Sits on: counter or sink (first one with free space).
-- Placement order: 40 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 45 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 

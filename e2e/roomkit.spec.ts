@@ -1,0 +1,242 @@
+import { expect, test, type Page } from "@playwright/test"
+
+const password = "correct-horse-battery-staple"
+const email = () =>
+  `e2e-${Date.now()}-${Math.random().toString(36).slice(2, 6)}@roomkit.test`
+
+async function signup(page: Page, address = email()) {
+  await page.goto("/signup")
+  await page.getByLabel("Name").fill("E2E")
+  await page.getByLabel("Email").fill(address)
+  await page.getByLabel("Password").fill(password)
+  await page.getByRole("button", { name: "Create account" }).click()
+  await expect(
+    page.getByRole("button", { name: "Account", exact: true })
+  ).toBeVisible()
+  return address
+}
+
+async function composeLivingRoom(page: Page) {
+  await page.goto("/studio?new=1")
+  await page.getByRole("radio", { name: /Living room/ }).click()
+  await page.getByRole("radio", { name: /Scandinavian/ }).click()
+  await page.getByRole("radio", { name: "Sage & Oak" }).click()
+  await page.getByRole("radio", { name: /Golden hour/ }).click()
+  await page.getByRole("radio", { name: "Movie nights" }).click()
+  await page.getByRole("radio", { name: /Balanced/ }).click()
+  await page.getByRole("button", { name: "Compose my room" }).click()
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    /Sage & Oak/
+  )
+  await expect(page.locator("[id^=product-]").first()).toBeVisible()
+}
+
+test("landing page presents the product and routes to signup", async ({
+  page,
+}) => {
+  await page.goto("/")
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "Furnish the whole home"
+  )
+  await expect(page.locator("svg.room-scene").first()).toBeVisible()
+  await page.getByRole("link", { name: "Design my first room" }).click()
+  await expect(page).toHaveURL(/\/signup/)
+})
+
+test("signup refuses disposable and plus-sign emails, then succeeds", async ({
+  page,
+}) => {
+  await page.goto("/signup")
+  await page.getByLabel("Email").fill("bot@mailinator.com")
+  await page.getByLabel("Password").fill(password)
+  await page.getByRole("button", { name: "Create account" }).click()
+  await expect(page.locator("p[role=alert]")).toContainText("Disposable")
+  await page.getByLabel("Email").fill("bot+1@roomkit.test")
+  await page.getByRole("button", { name: "Create account" }).click()
+  await expect(page.locator("p[role=alert]")).toContainText("'+'")
+  await signup(page)
+  await expect(page).toHaveURL("/")
+})
+
+test("studio composes a room, rotates a piece, adds a floor and saves", async ({
+  page,
+}) => {
+  await signup(page)
+  await composeLivingRoom(page)
+  const scene = page.locator("svg.room-scene--editable")
+  const uses = scene.locator("g.room-piece--product use")
+  const before = await uses.evaluateAll((els) =>
+    els.map((e) => e.getAttribute("href"))
+  )
+  const firstId = (await page
+    .locator("[id^=product-]")
+    .first()
+    .getAttribute("id"))!.replace("product-", "")
+  const piece = scene
+    .locator(`g.room-piece--product:has(use[href^="#${firstId}-"])`)
+    .first()
+  await piece.dispatchEvent("pointerover")
+  await expect(scene.locator(".room-rotate")).toBeVisible()
+  await page.keyboard.press("r")
+  await expect
+    .poll(async () =>
+      uses.evaluateAll((els) => els.map((e) => e.getAttribute("href")))
+    )
+    .not.toEqual(before)
+  await expect(page.getByRole("button", { name: "Reset layout" })).toBeVisible()
+  await expect(page.getByText("Saved", { exact: true })).toBeVisible({
+    timeout: 20_000,
+  })
+  await expect(page).toHaveURL(/\/studio\?home=/)
+  await page.getByRole("button", { name: "Add floor" }).click()
+  await expect(page.getByText("Adding a room to")).toBeVisible()
+  await expect(page.getByRole("button", { name: "First floor" })).toBeVisible()
+  await page.getByRole("button", { name: "Whole home" }).first().click()
+  await expect(page.getByRole("heading", { name: "First floor" })).toBeVisible()
+  await page.reload()
+  await expect(
+    page.getByRole("button", { name: /Living room/ }).first()
+  ).toBeVisible()
+
+  await page
+    .getByRole("button", { name: /Living room/ })
+    .first()
+    .click()
+  await page.getByRole("button", { name: "Remove room" }).click()
+  await expect(
+    page.getByRole("button", { name: "Whole home 0 rooms" })
+  ).toBeVisible()
+  await expect(page.getByText("Saved", { exact: true })).toBeVisible({
+    timeout: 20_000,
+  })
+  await page.reload()
+  await expect(
+    page.getByRole("button", { name: "Whole home 0 rooms" })
+  ).toBeVisible()
+  await expect(page.getByRole("button", { name: /Living room/ })).toHaveCount(0)
+})
+
+test("country switch localizes prices and links", async ({ page }) => {
+  await signup(page)
+  await composeLivingRoom(page)
+  await page.getByRole("combobox", { name: "IKEA country" }).click()
+  await page.getByRole("option", { name: /United Kingdom/ }).click()
+  await expect(page.locator("a[href*='ikea.com/gb/en/']").first()).toBeVisible({
+    timeout: 30_000,
+  })
+  await expect(
+    page.locator("[id^=product-]").filter({ hasText: "£" }).first()
+  ).toBeVisible()
+})
+
+test("shared home is public with a working link preview image", async ({
+  page,
+  browser,
+}) => {
+  await signup(page)
+  await composeLivingRoom(page)
+  await expect(page.getByText("Saved", { exact: true })).toBeVisible({
+    timeout: 20_000,
+  })
+  await page.getByRole("switch").click()
+  const link = page.locator("a[href^='/h/']").first()
+  await expect(link).toBeVisible()
+  const href = (await link.getAttribute("href"))!
+
+  const anon = await browser.newContext()
+  const guest = await anon.newPage()
+  await guest.goto(href)
+  await expect(guest.getByRole("heading", { level: 1 })).toContainText(
+    "My home"
+  )
+  await expect(guest.locator("[id^=product-]").first()).toBeVisible()
+  await expect(guest.getByRole("link", { name: /Make your own/ })).toBeVisible()
+  const og = await guest.request.get(`${href}/opengraph-image`)
+  expect(og.status()).toBe(200)
+  expect(og.headers()["content-type"]).toContain("image/png")
+  expect((await og.body()).length).toBeGreaterThan(20_000)
+  const html = await (await guest.request.get(href)).text()
+  const ogImage = html.match(/property="og:image" content="([^"]+)"/)?.[1]
+  expect(ogImage).toMatch(/^https?:\/\/[^/]+\/h\/.+\/opengraph-image/)
+  expect((await guest.request.get(ogImage!)).status()).toBe(200)
+  expect(html).toMatch(/property="og:url" content="https?:\/\/[^/]+\/h\//)
+  await anon.close()
+
+  await page.getByRole("switch").click()
+  await expect(page.getByText("Only you can see this home.")).toBeVisible()
+  const again = await browser.newContext()
+  expect((await again.request.get(href)).status()).toBe(404)
+  await again.close()
+})
+
+test("auth ?next= rejects protocol-relative open redirects", async ({
+  page,
+}) => {
+  await signup(page)
+  await page.goto("/login?next=//evil.example/phish")
+  await expect(page).toHaveURL(`${new URL(page.url()).origin}/`)
+  await page.goto("/signup?next=/\\evil.example")
+  await expect(page).toHaveURL(`${new URL(page.url()).origin}/`)
+  await page.goto("/login?next=/homes")
+  await expect(page).toHaveURL(/\/homes$/)
+})
+
+test("localization failure shows a retry state instead of hanging", async ({
+  page,
+}) => {
+  await signup(page)
+  await composeLivingRoom(page)
+  await page.route("**/api/localize", (route) =>
+    route.fulfill({ status: 502, body: "{}" })
+  )
+  await page.getByRole("combobox", { name: "IKEA country" }).click()
+  await page.getByRole("option", { name: /Germany/ }).click()
+  await expect(page.getByText("IKEA Germany unreachable").first()).toBeVisible()
+  await expect(page.getByText(/Checking IKEA/)).toHaveCount(0)
+  await expect(
+    page.locator("a[href*='ikea.com/de/de/search']").first()
+  ).toBeVisible()
+  await expect(page.locator("a[href*='ikea.com/us/en/']")).toHaveCount(0)
+  await page.unroute("**/api/localize")
+  await page.getByRole("button", { name: "retry" }).first().click()
+  await expect(
+    page.locator("a[href*='ikea.com/de/de/p/']").first()
+  ).toBeVisible({
+    timeout: 30_000,
+  })
+})
+
+test("auth form never resends a consumed captcha token", async ({ page }) => {
+  const seen: (string | null)[] = []
+  await page.route("**/api/auth/sign-in/email", (route) => {
+    seen.push(route.request().headers()["x-captcha-response"] ?? null)
+    route.fulfill({
+      status: 401,
+      contentType: "application/json",
+      body: JSON.stringify({ message: "Invalid email or password" }),
+    })
+  })
+  await page.goto("/login")
+  await page.getByLabel("Email").fill("nobody@roomkit.test")
+  await page.getByLabel("Password").fill("wrong-password-123")
+  await page.getByRole("button", { name: "Sign in" }).click()
+  await expect(page.locator("p[role=alert]")).toContainText("Invalid email")
+  await page.getByRole("button", { name: "Sign in" }).click()
+  await expect(page.locator("p[role=alert]")).toContainText("Invalid email")
+  expect(seen).toHaveLength(2)
+  expect(new Set(seen.filter(Boolean)).size).toBe(seen.filter(Boolean).length)
+})
+
+test("changelog and blog render", async ({ page }) => {
+  await page.goto("/changelog")
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Changelog")
+  await expect(
+    page.getByText("Whole homes, rotation, 28 countries and accounts")
+  ).toBeVisible()
+  await page.goto("/blog")
+  await page.getByRole("link", { name: /How Roomkit draws/ }).click()
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "3,000 IKEA products"
+  )
+  await expect(page.locator("article h2").first()).toBeVisible()
+})

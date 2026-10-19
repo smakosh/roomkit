@@ -78,6 +78,18 @@ export const ROOM_OPTIONS: {
     blurb: "Dress, store, display",
     icon: "bookcaseClosedWide-z",
   },
+  {
+    value: "balcony",
+    label: "Balcony",
+    blurb: "Sit out, sip, grow herbs",
+    icon: "loungeChairRelax-z",
+  },
+  {
+    value: "garden",
+    label: "Garden",
+    blurb: "Lounge, dine, plant",
+    icon: "tree_oak-z",
+  },
 ]
 
 export const STYLE_OPTIONS: { value: Style; label: string; blurb: string }[] = [
@@ -279,6 +291,18 @@ export const FOCUS_OPTIONS: Record<
     { value: "shoes and accessories", label: "Shoes" },
     { value: "getting ready in the morning", label: "Get ready" },
     { value: "a boutique feel", label: "Boutique" },
+  ],
+  balcony: [
+    { value: "morning coffee outside", label: "Morning coffee" },
+    { value: "a tiny outdoor dinner for two", label: "Dinner for two" },
+    { value: "sunbathing and reading", label: "Sunbathing" },
+    { value: "growing herbs and plants", label: "Plants" },
+  ],
+  garden: [
+    { value: "outdoor lounging and sunbathing", label: "Lounging" },
+    { value: "al fresco dinners with friends", label: "Al fresco dinners" },
+    { value: "kids playing on the lawn", label: "Kids & play" },
+    { value: "lots of planting and greenery", label: "Planting" },
   ],
 }
 

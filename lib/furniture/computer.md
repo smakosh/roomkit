@@ -44,7 +44,7 @@ The screen or laptop on the desk.
 
 - Sits on top of another piece.
 - Sits on: desk, coffee table or side table (first one with free space).
-- Placement order: 38 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 43 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 

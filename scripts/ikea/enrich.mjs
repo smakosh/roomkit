@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
-import { classify, parseMeasure } from "./taxonomy.mjs"
+import { classify, isOutdoor, parseMeasure } from "./taxonomy.mjs"
 
 const CAPS = {
   wardrobe: 260,
@@ -20,11 +20,14 @@ for (const p of raw) {
   const category = classify(p)
   if (!category) continue
   if (category === "plant" && /^plant pot/i.test(p.typeName)) continue
-  groups.set(category, [...(groups.get(category) ?? []), { ...p, category }])
+  const outdoor = isOutdoor(p)
+  const key = outdoor ? `outdoor:${category}` : category
+  groups.set(key, [...(groups.get(key) ?? []), { ...p, category, outdoor }])
 }
 
 const selected = []
-for (const [category, list] of groups) {
+for (const [key, list] of groups) {
+  const category = key.replace(/^outdoor:/, "")
   const seen = new Set()
   const ranked = list
     .sort((a, b) => b.ratingCount - a.ratingCount)

@@ -1,5 +1,5 @@
 import { designRequestSchema } from "@/lib/schemas"
-import { hasAccess, unauthorized } from "@/lib/server/access"
+import { getSession, unauthorized } from "@/lib/server/session"
 import { assertKey } from "@/lib/server/gateway"
 import { productsFor, recommendInstant } from "@/lib/server/ikea"
 import {
@@ -11,7 +11,7 @@ import {
 export const maxDuration = 120
 
 export async function POST(req: Request) {
-  if (!(await hasAccess())) return unauthorized()
+  if (!(await getSession())) return unauthorized()
   const parsed = designRequestSchema.safeParse(
     await req.json().catch(() => null)
   )

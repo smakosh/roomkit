@@ -35,8 +35,7 @@ For getting ready; bounces light around the room.
 - Price range: $210.
 - Sizes: 60 cm wide, 29 cm deep, 87 cm high.
 - Styles covered: modern, bohemian, classic.
-- Optional: chosen only when the brief calls for it.
-- Needs one of these in the room first: vanity.
+- Essential in: entryway (or a coat rack instead); walk-in closet (or a dresser instead).
 - Other pieces placed relative to it: lamp wall.
 
 ## Placement in the room
@@ -44,7 +43,7 @@ For getting ready; bounces light around the room.
 - Is mounted on the wall above or beside another piece.
 - Mounted just above the vanity, about 12 cm over its top.
 - Sits on: vanity (first one with free space).
-- Placement order: 32 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 37 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 

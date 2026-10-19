@@ -48,7 +48,7 @@ Grounds the furniture group, softens sound and warms the floor.
 
 - Stands in the open floor, away from the walls.
 - Centred under the coffee table; otherwise under the lower part of the bed, under the dining table, in front of the bathtub or vanity, or in front of the sofa.
-- Placement order: 43 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 48 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 

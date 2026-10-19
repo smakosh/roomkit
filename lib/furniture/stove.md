@@ -45,7 +45,7 @@ Where the cooking happens.
 - Stands on the floor with its back against a wall.
 - Lined up with the stove, fridge and counter in one continuous kitchen run.
 - Kept away from windows when a hood goes above it.
-- Placement order: 9 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 11 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 

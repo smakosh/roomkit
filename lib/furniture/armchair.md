@@ -42,14 +42,14 @@ The second seat that turns a sofa into a conversation group, or a reading chair 
 - Price range: $540 to $760.
 - Sizes: 98-146 cm wide, 82-135 cm deep, 80-126 cm high.
 - Styles covered: modern, scandinavian, bohemian, japandi, classic.
-- Optional: chosen only when the brief calls for it.
+- Essential in: balcony (or a dining chair or lounger instead).
 - Other pieces placed relative to it: coffee table or ottoman.
 
 ## Placement in the room
 
 - Stands on the floor, tucked into a corner.
 - Goes into a free corner, as close as possible to the lamp floor or shelving.
-- Placement order: 18 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 22 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 

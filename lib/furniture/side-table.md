@@ -48,7 +48,7 @@ A slim console along a wall: the landing spot for lamps, keys, books, a radio or
 - Stands on the floor with its back against a wall.
 - Placed right beside the sofa, bed, armchair or desk when the room has one.
 - Kept away from windows when something is placed on it.
-- Placement order: 15 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 19 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 

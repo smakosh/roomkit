@@ -46,7 +46,7 @@ Washing up and prep.
 - Stands on the floor with its back against a wall.
 - Anchor piece: placed early and centred on the right back wall.
 - Kept away from windows when something is placed on it.
-- Placement order: 3 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 4 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 

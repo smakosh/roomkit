@@ -1,12 +1,12 @@
 import { renderRequestSchema } from "@/lib/schemas"
-import { hasAccess, unauthorized } from "@/lib/server/access"
+import { getSession, unauthorized } from "@/lib/server/session"
 import { assertKey } from "@/lib/server/gateway"
 import { renderRoomImage } from "@/lib/server/render"
 
 export const maxDuration = 180
 
 export async function POST(req: Request) {
-  if (!(await hasAccess())) return unauthorized()
+  if (!(await getSession())) return unauthorized()
   const parsed = renderRequestSchema.safeParse(
     await req.json().catch(() => null)
   )

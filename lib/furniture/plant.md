@@ -37,13 +37,13 @@ Life, colour and fresh air.
 - Price range: $85.
 - Sizes: 42 cm wide, 48 cm deep, 131 cm high.
 - Styles covered: modern, scandinavian, bohemian, japandi.
-- Optional: chosen only when the brief calls for it.
+- Essential in: balcony; garden.
 
 ## Placement in the room
 
 - Stands on the floor, tucked into a corner.
 - Goes into a free corner.
-- Placement order: 22 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 27 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 

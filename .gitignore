@@ -43,4 +43,9 @@ next-env.d.ts
 .open-next
 .wrangler
 .dev.vars
+.ploy
 .webreel
+
+# playwright
+/e2e/report
+/test-results

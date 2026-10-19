@@ -1,5 +1,11 @@
 import { CATALOG, PRODUCTS, SPRITES } from "./catalog"
-import type { Category, PickedItem, Product, RoomType } from "./types"
+import type {
+  Category,
+  PickedItem,
+  PlacedOverride,
+  Product,
+  RoomType,
+} from "./types"
 
 export const WALL_H = 1.29
 export const FLOOR_Y = 0.05
@@ -12,6 +18,7 @@ export interface RoomSpec {
   d: number
   windows: { wall: Wall; index: number; sprite: string }[]
   door?: { wall: Wall; index: number }
+  outdoor?: { floor: string; fence: string; building?: Wall }
 }
 
 export const ROOMS: Record<RoomType, RoomSpec> = {
@@ -95,6 +102,19 @@ export const ROOMS: Record<RoomType, RoomSpec> = {
     d: 2,
     windows: [],
     door: { wall: "L", index: 1 },
+  },
+  balcony: {
+    w: 3,
+    d: 2,
+    windows: [{ wall: "R", index: 0, sprite: "wallWindowSlide" }],
+    door: { wall: "R", index: 2 },
+    outdoor: { floor: "floorFull", fence: "wallHalf", building: "R" },
+  },
+  garden: {
+    w: 4,
+    d: 3,
+    windows: [],
+    outdoor: { floor: "ground_grass", fence: "fence_planks" },
   },
 }
 
@@ -186,6 +206,7 @@ export const ROLE: Partial<Record<Category, WallRole>> = {
   },
   audio: { kind: "flank", partners: ["media"] },
   armchair: { kind: "corner", partners: ["lamp-floor", "shelving"] },
+  lounger: { kind: "corner", partners: ["side-table", "plant"] },
   plant: { kind: "corner" },
   "coat-rack": { kind: "corner" },
   shower: { kind: "corner" },
@@ -220,6 +241,7 @@ export const ORDER: Category[] = [
   "shelving",
   "laundry",
   "armchair",
+  "lounger",
   "lamp-floor",
   "audio",
   "bench",
@@ -277,16 +299,19 @@ class Composer {
     readonly spec: RoomSpec
   ) {
     this.buildShell()
+    for (const [symbol, x, z] of DRESSING[room] ?? [])
+      this.placeAt(null, symbol, x, FLOOR_Y, z, { fixture: true })
   }
 
   private buildShell() {
-    const { w, d, windows, door } = this.spec
+    const { w, d, windows, door, outdoor } = this.spec
+    const floorSymbol = outdoor?.floor ?? "floorFull"
     for (let i = 0; i < w; i++)
       for (let j = 0; j < d; j++) {
-        const [sw, sh, sd] = sizeOf("floorFull")
+        const [sw, sh, sd] = sizeOf(floorSymbol)
         this.placed.push({
           key: `floor-${i}-${j}`,
-          symbol: "floorFull",
+          symbol: floorSymbol,
           layer: "floor",
           x: i,
           y: 0,
@@ -297,6 +322,7 @@ class Composer {
         })
       }
     const panelSprite = (wall: Wall, i: number) => {
+      if (outdoor && outdoor.building !== wall) return outdoor.fence
       const win = windows.find((wn) => wn.wall === wall && wn.index === i)
       if (win) return win.sprite
       if (door && door.wall === wall && door.index === i) return "wallDoorway"
@@ -1056,6 +1082,93 @@ export function composeRoom(room: RoomType, picks: PickedItem[]): Composition {
   if (room === "kitchen") fillCounters(c)
 
   return { spec, placed: c.placed, missing }
+}
+
+const DRESSING: Partial<Record<RoomType, [string, number, number][]>> = {
+  garden: [
+    ["tree_oak-z", 3.25, 0.05],
+    ["plant_bushLarge-z", 0.08, 2.1],
+    ["flower_redA-z", 1.3, 0.05],
+    ["flower_yellowA-z", 1.75, 0.08],
+    ["rock_smallA-z", 0.1, 0.1],
+  ],
+  balcony: [
+    ["pot_small-z", 0.05, 1.55],
+    ["flower_purpleA-z", 2.6, 1.6],
+  ],
+}
+
+export function applyLayout(
+  composition: Composition,
+  layout?: PlacedOverride[] | null
+): Composition {
+  if (!layout?.length) return composition
+  const byKey = new Map(layout.map((o) => [o.key, o]))
+  return {
+    ...composition,
+    placed: composition.placed.map((p) => {
+      const o = byKey.get(p.key)
+      return o ? { ...p, ...o } : p
+    }),
+  }
+}
+
+export function layoutDiff(
+  original: Composition,
+  current: Composition
+): PlacedOverride[] {
+  const base = new Map(original.placed.map((p) => [p.key, p]))
+  return current.placed
+    .filter((p) => {
+      const o = base.get(p.key)
+      return (
+        !o ||
+        o.symbol !== p.symbol ||
+        Math.abs(o.x - p.x) > 1e-6 ||
+        Math.abs(o.y - p.y) > 1e-6 ||
+        Math.abs(o.z - p.z) > 1e-6
+      )
+    })
+    .map(({ key, symbol, x, y, z, w, h, d }) => ({
+      key,
+      symbol,
+      x,
+      y,
+      z,
+      w,
+      h,
+      d,
+    }))
+}
+
+const VARIANT_ORDER = ["z", "x", "nz", "nx"] as const
+
+export function rotatedPlaced(p: Placed, spec: RoomSpec): Placed | null {
+  const m = p.symbol.match(/^(.*)-(z|x|nz|nx)$/)
+  if (!m) return null
+  const base = m[1]
+  const i = VARIANT_ORDER.indexOf(m[2] as (typeof VARIANT_ORDER)[number])
+  for (let k = 1; k < 4; k++) {
+    const symbol = `${base}-${VARIANT_ORDER[(i + k) % 4]}`
+    if (!hasSymbol(symbol)) continue
+    const [w, h, d] = sizeOf(symbol)
+    const cx = p.x + p.w / 2
+    const cz = p.z + p.d / 2
+    const clamp = (v: number, max: number) =>
+      Math.min(Math.max(v, 0), Math.max(0, max))
+    const mounted =
+      p.layer === "item" && p.y > FLOOR_Y + 0.01 && (p.z < 0.02 || p.x < 0.02)
+    return {
+      ...p,
+      symbol,
+      w,
+      h,
+      d,
+      x: mounted && p.x < 0.02 ? p.x : clamp(cx - w / 2, spec.w - w),
+      z: mounted && p.z < 0.02 ? p.z : clamp(cz - d / 2, spec.d - d),
+    }
+  }
+  return null
 }
 
 function fillCounters(c: Composer) {

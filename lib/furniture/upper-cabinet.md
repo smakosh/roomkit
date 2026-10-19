@@ -38,7 +38,7 @@ Wall storage above the counter or sink.
 - Price range: $210 to $360.
 - Sizes: 86 cm wide, 44 cm deep, 39-78 cm high.
 - Styles covered: scandinavian, industrial, bohemian, japandi, classic.
-- Optional: chosen only when the brief calls for it.
+- Essential in: laundry room (or a shelving instead).
 - Needs one of these in the room first: counter or sink.
 
 ## Placement in the room
@@ -46,7 +46,7 @@ Wall storage above the counter or sink.
 - Is mounted on the wall above or beside another piece.
 - Mounted above every counter and sink, at about 155 cm.
 - Sits on: counter, sink or fridge (first one with free space).
-- Placement order: 35 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 40 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 

@@ -46,7 +46,7 @@ Ambient light at eye level that makes evenings warm.
 - Stands on the floor, tucked into a corner.
 - Beside the end of the sofa when the sofa floats in the room; otherwise next to the sofa, armchair, bed or desk along a wall.
 - Placed right beside the armchair, sofa, bed or desk when the room has one.
-- Placement order: 19 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 24 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 

@@ -44,7 +44,7 @@ A fast, efficient daily routine.
 
 - Stands on the floor, tucked into a corner.
 - Goes into a free corner.
-- Placement order: 6 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 7 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 

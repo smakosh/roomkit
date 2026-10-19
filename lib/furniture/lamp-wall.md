@@ -42,7 +42,7 @@ Directional light that frees up surfaces.
 
 - Is mounted on the wall above or beside another piece.
 - Mounted at about 125 cm, right beside the bed, mirror, sofa or vanity (first one found); otherwise on a free stretch of back wall.
-- Placement order: 36 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 41 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 

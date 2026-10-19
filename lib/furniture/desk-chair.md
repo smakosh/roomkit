@@ -36,7 +36,7 @@ An ergonomic seat for long work and gaming sessions.
 - Price range: $320.
 - Sizes: 67 cm wide, 63 cm deep, 122 cm high.
 - Styles covered: modern, industrial.
-- Optional: chosen only when the brief calls for it.
+- Essential in: home office.
 - Needs one of these in the room first: desk.
 
 ## Placement in the room
@@ -44,7 +44,7 @@ An ergonomic seat for long work and gaming sessions.
 - Stands in front of the piece it is used with.
 - Pulled up to the front of the desk.
 - Sits on: desk (first one with free space).
-- Placement order: 29 of 43 (big anchor pieces go first, things that sit on or hang above others go last).
+- Placement order: 34 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
 
 ## Budget
 
