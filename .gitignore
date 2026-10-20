@@ -41,6 +41,7 @@ next-env.d.ts
 .cache
 .empryo
 .open-next
+open-next.config.ts
 .wrangler
 .dev.vars
 .ploy

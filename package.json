@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "ploy dev",
-    "build": "next build",
+    "build": "next build && node scripts/open-next-config.mjs",
     "start": "next start",
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
