@@ -299,12 +299,47 @@ const countIn = (text: string, noun: string) =>
     text,
     new RegExp(`(\\d+|one|two|three|four|five|six|seven|eight)[- ]${noun}`)
   )
+const METAL = /steel|metal|aluminum|aluminium|iron|chrome/
+const WOOD =
+  /pine|oak|ash|walnut|birch|beech|bamboo|acacia|veneer|eucalyptus|solid wood/
 const metallic = (p: Product) =>
-  p.materials.some((m) => /steel|metal|aluminum|iron/.test(m))
+  p.materials.length
+    ? p.materials.some((m) => METAL.test(m))
+    : METAL.test(p.description ?? "")
 const wooden = (p: Product) =>
-  p.materials.some((m) =>
-    /pine|oak|ash|walnut|birch|beech|bamboo|acacia|veneer|eucalyptus/.test(m)
+  p.materials.length
+    ? p.materials.some((m) => WOOD.test(m))
+    : WOOD.test((p.description ?? "").toLowerCase())
+
+const SHELL_CHAIRS =
+  /tobias|odger|teodores|janinge|adde|melltorp|leifarne|karlpetter|svenbertil|fanbyn|baltsar|gunde|norraryd|nordmyra|kättil|kattil|kyrre|marius|frösvi|frosvi|dalfred|glenn|franklin|råvaror|ravaror|\bstig\b|snille|nisse|lidås|lidas|sigtrygg|vilmar|roberget|grönsta|gronsta|läckö|lacko|fejan|tärnö|tarno|genesön|geneson|husarö|husaro|väsman|vasman|laestad|\bagen\b|yngvar|rönninge.*bar|skälboda|skalboda|tossberg|nilsove|segerön|segeron/
+const WOOD_CHAIRS =
+  /ingolf|stefan|lisabo|ekedalen|nordviken|skogsta|rönninge|ronninge|norrmansö|norrmanso|nämmarö|nammaro|voxlöv|voxlov|pinntorp|kaustby|idolf|kullaberg|terje|danderyd|möckelby|mockelby|askholmen|bondholmen|klöven|kloven|sundvik|flisat|agam|mammut|borgeby|norden/
+const GREY = /^#(9|a|b|c)[0-9a-f]{5}$|silver|chrome/i
+
+export function chairStyle(p: Product): "chair" | "shell" {
+  const text = blurbOf(p)
+  if (/folding/.test(text)) return "chair"
+  if (WOOD_CHAIRS.test(text)) return "chair"
+  if (SHELL_CHAIRS.test(text)) return "shell"
+  if (p.materials.length) {
+    if (wooden(p) && !/plastic/.test(p.materials.join())) return "chair"
+    if (p.materials.some((m) => /plastic|steel|metal|chrome/.test(m)))
+      return "shell"
+    return "chair"
+  }
+  if (
+    /plastic|polypropylene|polycarbonate|chrome|steel|metal|moulded|molded|shell/.test(
+      text
+    )
   )
+    return "shell"
+  if (/solid wood|pine|oak|birch|beech|ash|rattan|bamboo/.test(text))
+    return "chair"
+  if ((p.colors ?? []).slice(1).some((c) => GREY.test(c))) return "shell"
+  if (/^chairModern|^chairRounded/.test(p.model ?? "")) return "shell"
+  return "chair"
+}
 
 interface CaseOptions {
   grid: [number, number] | null
@@ -336,7 +371,8 @@ function caseOptions(p: Product, [W, , H]: Point3): CaseOptions {
   const wallHung =
     p.category === "upper-cabinet" ||
     (p.category === "bath-storage" && /wall|mirror cab/.test(text))
-  const kallax = /kallax|eket/.test(text)
+  const kallax =
+    /kallax/.test(text) || (/eket/.test(text) && !/door|drawer/.test(text))
   const grid: [number, number] | null =
     kallax || (p.category === "shelving" && /cube|compartment/.test(text))
       ? [Math.max(1, Math.round(W / 38)), Math.max(1, Math.round(H / 38))]
@@ -367,16 +403,20 @@ function caseOptions(p: Product, [W, , H]: Point3): CaseOptions {
       ? (numberIn(text, /(\d+) compartments?/) ?? 2)
       : 0
   let doors = numberIn(text, /(\d+) doors?/) ?? 0
+  const namesDoors = /\bdoors?\b|mirror cab/.test(text)
   const wantsDoors =
     !/\bopen\b/.test(text) &&
-    (/\bdoors?\b|closed|wardrobe/.test(text) ||
+    (namesDoors ||
+      /closed|wardrobe/.test(text) ||
       ["wardrobe", "upper-cabinet", "counter", "vanity", "sideboard"].includes(
         p.category
       ))
   if (!doors && wantsDoors && !flaps)
-    doors = drawers && p.category !== "sideboard" ? 0 : W > 70 ? 2 : 1
+    doors =
+      drawers && p.category !== "sideboard" && !namesDoors ? 0 : W > 70 ? 2 : 1
   if (sliding) doors = W > 200 ? 3 : 2
   if (boxes) doors = 0
+  if (grid && doors) doors = Math.min(doors, grid[0])
   const shelves = grid
     ? 0
     : drawers
@@ -685,9 +725,18 @@ function caseRecipe(k: Builder, p: Product, size: Point3) {
         from: [0, D * 0.5, 0],
         hardware: true,
       })
-    k.rod("Clothes rail", "metal", "x", [0, 0, z], 2.4, ix1 - ix0 - 0.2, {
-      from: [0, D * 0.9, -6],
-    })
+    if (drawerCols === 2 && drawerTop >= z - 2)
+      for (const [a, b] of [
+        [ix0 + 0.1, -t / 2 - 0.2],
+        [t / 2 + 0.2, ix1 - 0.1],
+      ])
+        k.rod("Clothes rail", "metal", "x", [(a + b) / 2, 0, z], 2.4, b - a, {
+          from: [0, D * 0.9, -6],
+        })
+    else
+      k.rod("Clothes rail", "metal", "x", [0, 0, z], 2.4, ix1 - ix0 - 0.2, {
+        from: [0, D * 0.9, -6],
+      })
   }
 
   const fronts: { z0: number; z1: number }[] = []
@@ -907,18 +956,23 @@ function caseRecipe(k: Builder, p: Product, size: Point3) {
       "Screw the hinge plates to the sides, clip the doors on and adjust until the gaps line up.",
       "screwdriver"
     )
+    const gridRows = o.grid ? o.grid[1] : 0
     const z0 = o.drawers
       ? fronts.reduce((m, f) => Math.max(m, f.z1), zb) + 0.6
       : zb + (o.base === "plinth" ? 0 : 0.3)
-    const z1 = top - 0.3
-    const widths = spread(o.doors + 1, x0 + 0.2, x1 - 0.2)
+    const z1 = o.grid
+      ? zb + t + (cavityTop - zb - t) / gridRows - t - 0.3
+      : top - 0.3
+    const widths = o.grid
+      ? spread(o.doors + 1, ix0 + 0.3, ix1 - 0.3)
+      : spread(o.doors + 1, x0 + 0.2, x1 - 0.2)
     for (let i = 0; i < o.doors; i++) {
       const left = o.doors === 1 || i < o.doors / 2
       const a = widths[i]! + (i ? 0.15 : 0)
       const b = widths[i + 1]! - (i < o.doors - 1 ? 0.15 : 0)
       const hingeX = left ? a : b
       const sideX = left ? ix0 + 0.5 : ix1 - 0.5
-      const outer = i === 0 || i === o.doors - 1
+      const outer = !o.grid && (i === 0 || i === o.doors - 1)
       for (const z of outer
         ? spread(z1 - z0 > 120 ? 3 : 2, z0 + 10, z1 - 10)
         : [])
@@ -1108,15 +1162,18 @@ function tableRecipe(k: Builder, p: Product, [W, D, H]: Point3) {
           [z - ut / 2, z + ut / 2],
           { from: [0, D, 0] }
         )
-      if (unitW > 60)
-        k.box(
-          "Divider",
-          "body",
-          [(ux0 + ux1) / 2 - ut / 2, (ux0 + ux1) / 2 + ut / 2],
-          [uy0, uy1],
-          [ut, zTop - ut],
-          { from: [0, D, 0] }
-        )
+      if (unitW > 60) {
+        const levels = [ut, ...zs.map((z) => z + ut / 2), zTop - ut]
+        for (let r = 0; r + 1 < levels.length; r++)
+          k.box(
+            "Divider",
+            "body",
+            [(ux0 + ux1) / 2 - ut / 2, (ux0 + ux1) / 2 + ut / 2],
+            [uy0, uy1],
+            [levels[r]!, levels[r + 1]! - (r + 2 < levels.length ? ut : 0)],
+            { from: [0, D, 0], gap: 0.2 }
+          )
+      }
       k.box(
         "Top panel",
         "body",
@@ -2058,7 +2115,7 @@ function swivelRecipe(k: Builder, p: Product, [W, D, H]: Point3) {
     "metal",
     [-2.5, 2.5],
     [-D / 2 + 1, -D / 2 + 3.5],
-    [seatZ - 6, backZ0 + 4],
+    [seatZ - 6, backZ0 - 1],
     { from: [0, -20, 0] }
   )
   k.block(
@@ -2605,7 +2662,7 @@ function armLampRecipe(k: Builder, p: Product, [W, D, H]: Point3) {
   const seg = Math.hypot(rise, run)
   const lean = (Math.atan2(run, rise) * 180) / Math.PI
   const y0 = -D / 2 + baseR
-  const p1: [number, number] = [y0 + run, 2.8 + rise]
+  const p1: [number, number] = [y0 + run, 3.6 + rise]
   const p2: [number, number] = [p1[0] + run, p1[1] + rise]
   k.step(
     clampOn ? "Clamp the base to the desk edge" : "Weight the base",
@@ -2633,7 +2690,7 @@ function armLampRecipe(k: Builder, p: Product, [W, D, H]: Point3) {
   k.block(
     "Lower arm",
     "metal",
-    [0, y0 + run / 2, 2.8 + rise / 2],
+    [0, y0 + run / 2, 3.6 + rise / 2],
     [1.6, 1.6, seg],
     {
       rot: { axis: "x", angle: -lean },
@@ -2723,8 +2780,11 @@ function lampRecipe(k: Builder, p: Product, [W, D, H]: Point3) {
         : clamp(Math.min(W, D) * 0.95, 8, 60)
   const shadeH =
     heads > 1
-      ? clamp(shadeD * 0.9, 5, 14)
-      : clamp(H * (wall ? 0.6 : 0.3), 6, 40)
+      ? Math.min(clamp(shadeD * 0.9, 5, 14), Math.max(3, H - 4.5))
+      : wall || ceiling
+        ? clamp(H * (wall ? 0.6 : 0.3), 6, 40)
+        : Math.min(clamp(H * 0.3, 4, 40), Math.max(3, H - 6))
+  const linear = heads > 1 && W > 1.8 * D
   if (wall || ceiling) {
     k.step(
       wall ? "Fix the wall plate" : "Fit the ceiling canopy",
@@ -2775,7 +2835,8 @@ function lampRecipe(k: Builder, p: Product, [W, D, H]: Point3) {
         24,
         0.8
       )
-      if (H - 4 - shadeH - (heads > 1 ? 2.4 : 0) > 2) {
+      const cordEnd = linear ? H - 4.8 : shadeH + (heads > 1 ? 2.4 : 0)
+      if (H - 4 - cordEnd > 0.5) {
         k.step(
           "Hang the cord",
           "Thread the cord through the canopy and set the drop height.",
@@ -2785,16 +2846,16 @@ function lampRecipe(k: Builder, p: Product, [W, D, H]: Point3) {
           "Cord",
           "metal",
           "z",
-          [0, 0, (H - 4 + shadeH + (heads > 1 ? 2.4 : 0)) / 2],
+          [0, 0, (H - 4 + cordEnd) / 2],
           0.6,
-          H - 4 - shadeH - (heads > 1 ? 2.4 : 0),
+          H - 4 - cordEnd,
           { from: [0, 0, 20] },
           8
         )
       }
     }
   } else {
-    const stem = Math.max(4, H - shadeH - 3)
+    const stem = Math.max(2, H - shadeH - 3)
     const pieces = H > 100 ? 3 : 1
     k.step(
       "Weight the base",
@@ -2882,45 +2943,65 @@ function lampRecipe(k: Builder, p: Product, [W, D, H]: Point3) {
     const reach = clamp(Math.min(W, D) * 0.38, 8, 40)
     const hubR = 3
     const hubZ = ceiling
-      ? Math.min(shadeH + 1.2, H - 5.3)
+      ? linear
+        ? H - 5.5
+        : Math.min(shadeH + 1.2, H - 5.3)
       : wall
         ? shadeZ
         : H - shadeH + 1.2
-    k.rod(
-      "Hub",
-      "metal",
-      "z",
-      [0, shadeY, hubZ],
-      hubR * 2,
-      2.4,
-      { from: [0, 0, 10] },
-      16
+    if (!linear)
+      k.rod(
+        "Hub",
+        "metal",
+        "z",
+        [0, shadeY, hubZ],
+        hubR * 2,
+        2.4,
+        { from: [0, 0, 10] },
+        16
+      )
+    const headH = linear && ceiling ? Math.min(shadeH, hubZ - 1.6) : shadeH
+    const headZ = linear && ceiling ? hubZ - 0.8 - headH / 2 : shadeZ
+    if (linear)
+      k.box(
+        "Rail",
+        "metal",
+        [-W / 2 + shadeD / 2, W / 2 - shadeD / 2],
+        [shadeY - 0.7, shadeY + 0.7],
+        [hubZ - 0.7, hubZ + 0.7],
+        { from: [0, 0, 6] }
+      )
+    const slots = spread(
+      heads,
+      -W / 2 + shadeD / 2 + 0.5,
+      W / 2 - shadeD / 2 - 0.5
     )
     for (let i = 0; i < heads; i++) {
       const a = (i / heads) * Math.PI * 2 + Math.PI / 6
-      const hx = Math.cos(a) * reach
-      const hy = shadeY + Math.sin(a) * reach
+      const hx = linear ? slots[i]! : Math.cos(a) * reach
+      const hy = linear ? shadeY : shadeY + Math.sin(a) * reach
       const armLen = reach - shadeD / 2 - 0.6 - hubR - 0.2
       const mid = hubR + 0.2 + armLen / 2
-      k.block(
-        "Arm",
-        "metal",
-        [Math.cos(a) * mid, shadeY + Math.sin(a) * mid, hubZ],
-        [armLen, 1.2, 1.2],
-        {
-          rot: { axis: "z", angle: (a * 180) / Math.PI },
-          from: [0, 0, 0],
-          gap: 0.1,
-          duration: 0.8,
-        }
-      )
+      if (!linear)
+        k.block(
+          "Arm",
+          "metal",
+          [Math.cos(a) * mid, shadeY + Math.sin(a) * mid, hubZ],
+          [armLen, 1.2, 1.2],
+          {
+            rot: { axis: "z", angle: (a * 180) / Math.PI },
+            from: [0, 0, 0],
+            gap: 0.1,
+            duration: 0.8,
+          }
+        )
       k.rod(
         "Shade",
         "shade",
         "z",
-        [hx, hy, shadeZ],
+        [hx, hy, headZ],
         shadeD,
-        shadeH,
+        headH,
         {
           from: [0, 0, ceiling ? -16 : 16],
           gap: 0.22,
@@ -3196,13 +3277,7 @@ export function recipeOf(p: Product): Recipe | null {
   if (c === "lounger") return "chair"
   if (c === "ottoman")
     return /pouf/.test(text) || /storage/.test(text) ? "pouf" : "sofa"
-  if (c === "dining-chair" || c === "bar-stool")
-    return /folding/.test(text) ||
-      (wooden(p) && !/plastic/.test(p.materials.join()))
-      ? "chair"
-      : p.materials.some((m) => /plastic|steel|metal/.test(m)) && !wooden(p)
-        ? "shell"
-        : "chair"
+  if (c === "dining-chair" || c === "bar-stool") return chairStyle(p)
   if (c === "bench")
     return /storage|toy/.test(text)
       ? "case"
@@ -3228,7 +3303,8 @@ export function recipeOf(p: Product): Recipe | null {
         /ivar|omar|hyllis|cart|trolley|rack|elvarli|boaxel|jonaxel|mulig/.test(
           text
         ))) ||
-    /elvarli|boaxel|jonaxel|mulig|olivblad/.test(text)
+    (/elvarli|boaxel|jonaxel|mulig|olivblad|\bbror\b/.test(text) &&
+      !/sliding|\bdoors?\b|drawer/.test(text))
   )
     return "cart"
   return recipe

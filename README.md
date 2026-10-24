@@ -44,7 +44,8 @@ Optional:
 ## Tests
 
 ```bash
-npm run test:e2e   # Playwright: landing, signup guards, compose + rotate + floors + autosave, country prices, public share + OG image, changelog/blog
+npm run test:e2e   # Playwright: landing, signup guards, compose + rotate + floors + autosave, country prices, public share + OG image, assembly guide, changelog/blog
+npm run assembly:audit   # builds every IKEA product and checks it against its listing: door and drawer counts, sliding/glass doors, racks, pedestals, chaises, lamp heads, 0 overlapping parts; --sheet writes contact sheets to /tmp/assembly-audit
 ```
 
 The suite drives the real app against the local emulator database; it starts `ploy dev` itself unless something is already serving port 3000.
