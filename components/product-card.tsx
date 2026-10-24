@@ -1,7 +1,7 @@
 "use client"
 
 import Image from "next/image"
-import { ArrowUpRightIcon, StarIcon } from "lucide-react"
+import { ArrowUpRightIcon, HammerIcon, StarIcon } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -14,6 +14,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { SpriteIcon } from "@/components/sprite-icon"
+import { recipeOf } from "@/lib/assembly"
 import { dimensionsCm } from "@/lib/catalog"
 import { countryOf, DEFAULT_COUNTRY, formatMoney } from "@/lib/countries"
 import { paletteStyle } from "@/lib/iso"
@@ -43,6 +44,7 @@ export function ProductCard({
   country = DEFAULT_COUNTRY,
   local,
   onRetry,
+  onAssemble,
 }: {
   product: Product
   pick: PickedItem
@@ -56,6 +58,7 @@ export function ProductCard({
   country?: string
   local?: LocalizedProduct
   onRetry?: () => void
+  onAssemble?: () => void
 }) {
   const dims = dimensionsCm(product)
   const market = countryOf(country)
@@ -170,8 +173,27 @@ export function ProductCard({
             {m}
           </Badge>
         ))}
+        {onAssemble && recipeOf(product) && (
+          <Button
+            size="sm"
+            variant="link"
+            className="ml-auto h-6 px-0"
+            onClick={onAssemble}
+          >
+            <HammerIcon data-icon="inline-start" />
+            Assembly
+          </Button>
+        )}
         {url && (
-          <Button asChild size="sm" variant="link" className="ml-auto h-6 px-0">
+          <Button
+            asChild
+            size="sm"
+            variant="link"
+            className={cn(
+              "h-6 px-0",
+              !(onAssemble && recipeOf(product)) && "ml-auto"
+            )}
+          >
             <a href={url} target="_blank" rel="noopener noreferrer">
               {abroad && !local?.available
                 ? `Search IKEA ${market.flag}`

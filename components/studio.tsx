@@ -5,6 +5,7 @@ import Link from "next/link"
 import {
   ArrowLeftIcon,
   CloudIcon,
+  HammerIcon,
   HouseIcon,
   LayersIcon,
   Link2Icon,
@@ -21,6 +22,7 @@ import {
 import { toast } from "sonner"
 
 import { saveHome, setCountry, shareHome } from "@/app/actions"
+import { RoomAssembly } from "@/components/assembly/room-assembly"
 import { CountryPicker } from "@/components/country-picker"
 import {
   EnginePicker,
@@ -1016,6 +1018,7 @@ function Result({
   const { design, answers, composition } = room
   const [hovered, setHovered] = React.useState<string | null>(null)
   const [lighting, setLighting] = React.useState<Lighting>(design.lighting)
+  const [assemble, setAssemble] = React.useState<string | null>(null)
   const sceneRef = React.useRef<SVGSVGElement>(null)
 
   const picks = design.items.filter((i) => PRODUCTS.has(i.productId))
@@ -1102,6 +1105,7 @@ function Result({
         country={country}
         local={local(pick.productId)}
         onRetry={retryLocal}
+        onAssemble={() => setAssemble(pick.productId)}
         style={{ animationDelay: `${(offset + i) * 70 + 200}ms` }}
       />
     ))
@@ -1123,6 +1127,10 @@ function Result({
             >
               <Trash2Icon data-icon="inline-start" />
               Remove room
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => setAssemble("")}>
+              <HammerIcon data-icon="inline-start" />
+              Assembly guide
             </Button>
             <Button variant="outline" size="sm" onClick={onEdit}>
               <PencilIcon data-icon="inline-start" />
@@ -1271,6 +1279,16 @@ function Result({
           />
         </TabsContent>
       </Tabs>
+      {assemble !== null && (
+        <RoomAssembly
+          open
+          onOpenChange={(open) => !open && setAssemble(null)}
+          products={picks.map((p) => PRODUCTS.get(p.productId)!)}
+          roomName={name}
+          palette={design.palette}
+          initialProductId={assemble}
+        />
+      )}
     </div>
   )
 }

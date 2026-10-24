@@ -169,6 +169,57 @@ test("shared home is public with a working link preview image", async ({
   await again.close()
 })
 
+test("assembly guide builds each piece of the room step by step in 3D", async ({
+  page,
+}) => {
+  await signup(page)
+  await composeLivingRoom(page)
+  await page.getByRole("button", { name: "Assembly guide" }).click()
+  const guide = page.getByTestId("assembly-guide")
+  await expect(guide).toBeVisible()
+  const pieces = guide.getByRole("navigation", { name: "Pieces in this room" })
+  const count = await pieces.getByRole("button").count()
+  expect(count).toBeGreaterThan(1)
+  const figure = guide.getByRole("img", { name: /assembled step by step/ })
+  await expect(figure.locator("[data-part]").first()).toBeAttached()
+  await guide.getByRole("button", { name: "Pause" }).click()
+  const steps = guide.getByRole("list", { name: "Steps" }).getByRole("listitem")
+  await expect(steps.first()).toHaveAttribute("aria-current", "step")
+  await guide.getByRole("button", { name: "Next step" }).click()
+  await expect(steps.nth(1)).toHaveAttribute("aria-current", "step")
+  await expect(guide.getByText(/^step 2\/\d+/)).toBeVisible()
+  const before = await figure.locator("[data-part]").count()
+  await page.waitForTimeout(2500)
+  expect(await figure.locator("[data-part]").count()).toBeGreaterThan(before)
+
+  const box = (await figure.boundingBox())!
+  const turned = await figure.innerHTML()
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width / 2 + 160, box.y + box.height / 2, {
+    steps: 8,
+  })
+  await page.mouse.up()
+  expect(await figure.innerHTML()).not.toBe(turned)
+
+  await steps.last().getByRole("button").click()
+  await expect(guide.getByText(/parts · assembled/)).toBeVisible()
+  const second = pieces.getByRole("button").nth(1)
+  const name = (await second.locator(".font-heading").innerText()).trim()
+  await second.click()
+  await expect(guide.getByRole("heading")).toContainText(name)
+  await expect(steps.first()).toHaveAttribute("aria-current", "step")
+  await page.keyboard.press("Escape")
+  await expect(guide).toBeHidden()
+
+  await page
+    .locator("[id^=product-]")
+    .getByRole("button", { name: "Assembly" })
+    .first()
+    .click()
+  await expect(guide).toBeVisible()
+})
+
 test("auth ?next= rejects protocol-relative open redirects", async ({
   page,
 }) => {

@@ -2,8 +2,14 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { ArrowUpRightIcon, LayersIcon, PencilIcon } from "lucide-react"
+import {
+  ArrowUpRightIcon,
+  HammerIcon,
+  LayersIcon,
+  PencilIcon,
+} from "lucide-react"
 
+import { RoomAssembly } from "@/components/assembly/room-assembly"
 import { ProductCard } from "@/components/product-card"
 import { RoomScene } from "@/components/room-scene"
 import { useSpriteReady } from "@/components/sprite-sheet"
@@ -113,6 +119,7 @@ function RoomView({
   ready: boolean
 }) {
   const [hovered, setHovered] = React.useState<string | null>(null)
+  const [assemble, setAssemble] = React.useState<string | null>(null)
   const composition = React.useMemo(() => {
     registerProducts(room.design.products ?? [])
     return composeDesign(room).composition
@@ -136,6 +143,10 @@ function RoomView({
               {room.answers.style} · {PALETTES[room.answers.palette]?.label} ·{" "}
               {formatMoney(roomTotal(room), "USD")}
             </span>
+            <Button size="xs" variant="outline" onClick={() => setAssemble("")}>
+              <HammerIcon data-icon="inline-start" />
+              Assembly guide
+            </Button>
           </div>
           {ready ? (
             <RoomScene
@@ -167,11 +178,22 @@ function RoomView({
                 country={country}
                 local={local(pick.productId)}
                 onRetry={retryLocal}
+                onAssemble={() => setAssemble(pick.productId)}
               />
             ))}
           </div>
         </div>
       </div>
+      {assemble !== null && (
+        <RoomAssembly
+          open
+          onOpenChange={(open) => !open && setAssemble(null)}
+          products={picks.map((p) => PRODUCTS.get(p.productId)!)}
+          roomName={name}
+          palette={room.design.palette}
+          initialProductId={assemble}
+        />
+      )}
     </Card>
   )
 }

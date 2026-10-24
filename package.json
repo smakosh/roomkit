@@ -19,7 +19,8 @@
     "ikea:enrich": "node scripts/ikea/enrich.mjs",
     "ikea:build": "node scripts/ikea/build.mjs",
     "db:generate": "drizzle-kit generate",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "demo:assembly": "node scripts/assembly-demo.mjs"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.67",
