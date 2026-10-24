@@ -157,6 +157,19 @@ const CHECKS: Record<string, Check> = {
     a.recipe !== "shell"
       ? `recipe ${a.recipe}`
       : null,
+  "shell finish follows the listing": (p, a) => {
+    if (a.recipe !== "shell") return null
+    const seat = a.parts.find((q) => q.name === "Seat shell")
+    if (!seat) return "no seat shell"
+    const soft =
+      !p.materials.some((m) => /plastic|rattan|paper|wood/.test(m)) &&
+      /fabric|upholster|cushion|padded|leather|polyester|velvet|boucle|wool|cotton|linen|foam/.test(
+        `${blurb(p)} ${p.materials.join(" ")}`
+      )
+    return (seat.finish === "fabric") === soft
+      ? null
+      : `seat is ${seat.finish}, listing says ${soft ? "upholstered" : "hard shell"}`
+  },
   "wooden chairs": (p, a) =>
     /ingolf|stefan|lisabo|ekedalen|nordviken|skogsta/.test(title(p)) &&
     ["dining-chair", "bar-stool"].includes(p.category) &&

@@ -317,6 +317,17 @@ const WOOD_CHAIRS =
   /ingolf|stefan|lisabo|ekedalen|nordviken|skogsta|rönninge|ronninge|norrmansö|norrmanso|nämmarö|nammaro|voxlöv|voxlov|pinntorp|kaustby|idolf|kullaberg|terje|danderyd|möckelby|mockelby|askholmen|bondholmen|klöven|kloven|sundvik|flisat|agam|mammut|borgeby|norden/
 const GREY = /^#(9|a|b|c)[0-9a-f]{5}$|silver|chrome/i
 
+const SOFT =
+  /fabric|upholster|cushion|padded|leather|polyester|velvet|boucle|wool|cotton|linen|foam/
+
+export function shellFinish(p: Product): Finish {
+  if (p.materials.some((m) => /plastic|rattan|paper|wood/.test(m)))
+    return "body"
+  return p.materials.some((m) => SOFT.test(m)) || SOFT.test(blurbOf(p))
+    ? "fabric"
+    : "body"
+}
+
 export function chairStyle(p: Product): "chair" | "shell" {
   const text = blurbOf(p)
   if (/folding/.test(text)) return "chair"
@@ -1584,9 +1595,7 @@ function shellChairRecipe(k: Builder, p: Product, [W, D, H]: Point3) {
   const hasBack = !stool || /backrest/.test(text)
   const seatZ = hasBack ? clamp(H * 0.56, 40, H - 20) : H - 3
   const leg = clamp(W * 0.05, 1.8, 2.6)
-  const shell = p.materials.some((m) => /plastic|rattan|paper|wood/.test(m))
-    ? "body"
-    : "fabric"
+  const shell = shellFinish(p)
   k.step(
     "Screw the legs to the seat",
     "Turn the seat upside down and bolt each leg to the threaded inserts underneath.",

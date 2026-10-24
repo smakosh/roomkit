@@ -19,6 +19,7 @@
     "ikea:enrich": "node scripts/ikea/enrich.mjs",
     "ikea:build": "node scripts/ikea/build.mjs",
     "db:generate": "drizzle-kit generate",
+    "pretest": "playwright install chromium",
     "test": "playwright test",
     "test:e2e": "playwright test",
     "demo:assembly": "node scripts/assembly-demo.mjs",
