@@ -16,6 +16,7 @@ import type { Product } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 const SPIN = 6
+const STILL_HOLD = 4
 
 export function AssemblyStage({
   assembly,
@@ -72,16 +73,20 @@ export function AssemblyStage({
       last = now
       clock.current += dt
       const done = step >= steps.length
-      time.current += still ? 99 : dt
+      time.current += dt
       if (!done) {
-        const duration = steps[step]!.duration
-        if (time.current >= duration && callbacks.current.playing) {
+        const hold = still ? STILL_HOLD : steps[step]!.duration
+        if (time.current >= hold && callbacks.current.playing) {
           time.current = 0
           callbacks.current.onAdvance(step + 1)
         }
-      } else if (!still) {
-        spin = Math.min(1, time.current / SPIN)
-        if (spin >= 1 && !finished) {
+      } else {
+        spin = still ? 0 : Math.min(1, time.current / SPIN)
+        if (
+          time.current >= (still ? STILL_HOLD : SPIN) &&
+          !finished &&
+          callbacks.current.playing
+        ) {
           finished = true
           callbacks.current.onDone?.()
         }
@@ -100,7 +105,7 @@ export function AssemblyStage({
           scene,
           projection,
           done ? Infinity : step,
-          time.current
+          still ? Number.MAX_VALUE : time.current
         )
       if (readoutRef.current) {
         const current = steps[Math.min(step, steps.length - 1)]!

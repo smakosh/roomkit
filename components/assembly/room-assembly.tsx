@@ -246,8 +246,12 @@ export function RoomAssembly({
                   </Button>
                   <Button
                     size="icon-sm"
-                    aria-label={playing ? "Pause" : "Play"}
-                    onClick={() => (done ? go(0) : setPlaying((p) => !p))}
+                    aria-label={done ? "Replay" : playing ? "Pause" : "Play"}
+                    onClick={() => {
+                      if (!done) return setPlaying((p) => !p)
+                      go(0)
+                      setPlaying(true)
+                    }}
                   >
                     {done ? (
                       <RotateCcwIcon />

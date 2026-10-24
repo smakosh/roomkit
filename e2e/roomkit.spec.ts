@@ -220,6 +220,47 @@ test("assembly guide builds each piece of the room step by step in 3D", async ({
   await expect(guide).toBeVisible()
 })
 
+test("assembly guide holds each step under reduced motion and tours the room", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await signup(page)
+  await composeLivingRoom(page)
+  await page.getByRole("button", { name: "Assembly guide" }).click()
+  const guide = page.getByTestId("assembly-guide")
+  const readout = guide.getByText(/^step \d+\/\d+|parts · assembled$/)
+  const steps = guide.getByRole("list", { name: "Steps" }).getByRole("listitem")
+  await expect(readout).toHaveText(/^step 1\//)
+  await page.waitForTimeout(2000)
+  await expect(readout).toHaveText(/^step 1\//)
+  await expect(steps.first()).toHaveAttribute("aria-current", "step")
+  await expect(readout).toHaveText(/^step 2\//, { timeout: 6000 })
+
+  const pieces = guide.getByRole("navigation", { name: "Pieces in this room" })
+  await guide.getByRole("button", { name: "Pause" }).click()
+  await steps.last().getByRole("button").click()
+  await expect(readout).toHaveText(/parts · assembled/)
+  await expect(guide.getByRole("button", { name: "Replay" })).toBeVisible()
+  await guide.getByRole("button", { name: "Replay" }).click()
+  await expect(readout).toHaveText(/^step 1\//)
+  await expect(guide.getByRole("button", { name: "Pause" })).toBeVisible()
+
+  await guide.getByRole("button", { name: "Pause" }).click()
+  await steps.last().getByRole("button").click()
+  await page.waitForTimeout(5000)
+  await expect(pieces.getByRole("button").first()).toHaveAttribute(
+    "data-active",
+    "true"
+  )
+  await guide.getByRole("button", { name: "Replay" }).click()
+  await steps.last().getByRole("button").click()
+  await expect(pieces.getByRole("button").nth(1)).toHaveAttribute(
+    "data-active",
+    "true",
+    { timeout: 8000 }
+  )
+})
+
 test("auth ?next= rejects protocol-relative open redirects", async ({
   page,
 }) => {
