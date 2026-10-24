@@ -827,7 +827,7 @@ function caseRecipe(k: Builder, p: Product, size: Point3) {
         : "Fix it to the wall",
       o.anchor === "rail"
         ? "Level the suspension rail on the wall and hook the cabinet onto it."
-        : "Screw the anti-tip fitting to the top and to the wall. Use screws suited to your wall.",
+        : "Screw the anti-tip fitting to the back of the cabinet, just under the top, and to the wall. Use screws suited to your wall.",
       "screwdriver"
     )
     for (const x of o.anchor === "rail" ? [ix0 + 6, ix1 - 6] : [0])
@@ -836,8 +836,8 @@ function caseRecipe(k: Builder, p: Product, size: Point3) {
         "metal",
         o.anchor === "rail"
           ? [x, -D / 2 - 0.4, top - 2]
-          : [x, -D / 2 + 2.5, top + 0.4],
-        o.anchor === "rail" ? [4, 0.8, 3] : [5, 5, 0.8],
+          : [x, -D / 2 - 0.25, o.back ? top - t - 3 : top - 2],
+        o.anchor === "rail" ? [4, 0.8, 3] : [4, 0.5, 4],
         { from: [0, -10, 4], hardware: true }
       )
   }
