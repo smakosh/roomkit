@@ -316,6 +316,132 @@
   .rise-in {
     animation: rise-in 600ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   }
+
+  .asm {
+    --asm-ink: oklch(0.27 0.025 50);
+    --asm-crease: oklch(0.27 0.025 50 / 0.35);
+    --asm-lit: oklch(0.6 0.15 45);
+    --asm-plate: var(--color-card);
+    --asm-rule: oklch(0.27 0.025 50 / 0.5);
+  }
+
+  .dark .asm {
+    --asm-ink: oklch(0.93 0.015 80);
+    --asm-crease: oklch(0.93 0.015 80 / 0.3);
+    --asm-lit: oklch(0.78 0.14 60);
+    --asm-rule: oklch(0.93 0.015 80 / 0.4);
+  }
+
+  .asm-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .asm-svg:active {
+    cursor: grabbing;
+  }
+
+  .asm-svg path,
+  .asm-svg circle {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .asm .iso-fill {
+    fill: var(--c);
+    stroke: none;
+  }
+
+  .asm .iso-shade,
+  .asm .iso-top {
+    stroke: none;
+  }
+
+  .asm .iso-top {
+    fill: color-mix(in oklab, var(--c), white 24%);
+  }
+
+  .asm .iso-shade[data-shade="3"] {
+    fill: color-mix(in oklab, var(--c), white 10%);
+  }
+
+  .asm .iso-shade[data-shade="2"] {
+    fill: var(--c);
+  }
+
+  .asm .iso-shade[data-shade="1"] {
+    fill: color-mix(in oklab, var(--c), black 12%);
+  }
+
+  .asm .iso-shade[data-shade="0"] {
+    fill: color-mix(in oklab, var(--c), black 24%);
+  }
+
+  .asm .iso-line {
+    fill: none;
+    stroke: var(--asm-ink);
+    stroke-width: 0.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .asm .iso-crease {
+    stroke: var(--asm-crease);
+    stroke-width: 0.7;
+  }
+
+  .asm .iso-solid[data-lit] > .iso-edge {
+    stroke: var(--asm-lit);
+    stroke-width: 1.6;
+  }
+
+  .asm .iso-halo {
+    fill: black;
+    opacity: 0.14;
+    filter: blur(14px);
+  }
+
+  .dark .asm .iso-halo {
+    opacity: 0.4;
+  }
+
+  .asm-ticks {
+    fill: none;
+    stroke: var(--asm-rule);
+    stroke-width: 0.7;
+  }
+
+  .asm-ticks[data-major] {
+    stroke-width: 1.1;
+  }
+
+  .asm-guide {
+    fill: none;
+    stroke: var(--asm-lit);
+    stroke-width: 1.3;
+    stroke-dasharray: 4 5;
+    stroke-linecap: round;
+  }
+
+  .asm-guide-end {
+    fill: var(--asm-plate);
+    stroke: var(--asm-lit);
+    stroke-width: 1.3;
+  }
+
+  .asm-corner {
+    position: absolute;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+    color: var(--color-muted-foreground);
+    pointer-events: none;
+  }
 }
 
 @keyframes piece-drop {
