@@ -2,4 +2,4 @@ kind: nextjs
 build: npm run build
 out: .next
 db:
-  DB: roomkit
+  DB: default
