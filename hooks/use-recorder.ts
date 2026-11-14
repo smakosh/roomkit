@@ -77,7 +77,11 @@ export function useRecorder({
     handlers.current = { onClip, onError }
   })
 
+  const wanted = React.useRef(false)
+  const opening = React.useRef(false)
+
   const finish = React.useCallback((send: boolean) => {
+    wanted.current = false
     const s = session.current
     if (!s) return
     s.send = send
@@ -86,10 +90,12 @@ export function useRecorder({
   }, [])
 
   const start = React.useCallback(async () => {
-    if (session.current) return
+    wanted.current = true
+    if (session.current || opening.current) return
     if (!navigator.mediaDevices?.getUserMedia)
       return handlers.current.onError("This browser can't record audio")
     let stream: MediaStream
+    opening.current = true
     try {
       stream = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: true, noiseSuppression: true },
@@ -98,7 +104,10 @@ export function useRecorder({
       return handlers.current.onError(
         "Microphone blocked. Allow it in the address bar, or type instead."
       )
+    } finally {
+      opening.current = false
     }
+    if (!wanted.current) return stream.getTracks().forEach((t) => t.stop())
     const ctx = new AudioContext()
     const analyser = ctx.createAnalyser()
     analyser.fftSize = 1024

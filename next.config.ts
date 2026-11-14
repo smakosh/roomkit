@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs"
+
 import { initPloyForDev } from "@meetploy/nextjs"
 import type { NextConfig } from "next"
 
@@ -11,6 +13,9 @@ const nextConfig: NextConfig = {
 }
 
 export default async function config() {
-  if (process.env.NODE_ENV === "development") await initPloyForDev()
+  if (process.env.NODE_ENV === "development") {
+    if (existsSync(".dev.vars")) process.loadEnvFile(".dev.vars")
+    await initPloyForDev()
+  }
   return nextConfig
 }
