@@ -52,13 +52,18 @@ export async function getHomeBySlug(slug: string, viewerId?: string | null) {
 }
 
 export async function listPublicHomes(limit = 12) {
-  const rows = await db
-    .select()
-    .from(home)
-    .where(eq(home.public, true))
-    .orderBy(desc(home.updatedAt))
-    .limit(limit)
-  return rows.map(toHome)
+  try {
+    const rows = await db
+      .select()
+      .from(home)
+      .where(eq(home.public, true))
+      .orderBy(desc(home.updatedAt))
+      .limit(limit)
+    return rows.map(toHome)
+  } catch (error) {
+    console.error("[homes] public homes unavailable", error)
+    return []
+  }
 }
 
 export async function upsertHome(
