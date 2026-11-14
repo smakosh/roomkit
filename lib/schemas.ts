@@ -8,7 +8,14 @@ import {
   PALETTES,
   TEXT_MODEL_IDS,
 } from "./options"
-import { ENGINE_MODES, LIGHTINGS, ROOM_TYPES, STYLES } from "./types"
+import {
+  ENGINE_MODES,
+  FLOOR_TEXTURES,
+  LIGHTINGS,
+  ROOM_TYPES,
+  STYLES,
+  WALL_TEXTURES,
+} from "./types"
 
 export const answersSchema = z.object({
   room: z.enum(ROOM_TYPES),
@@ -45,6 +52,14 @@ export const designRequestSchema = z.discriminatedUnion("mode", [
 
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/)
 
+export const MAX_ROOM_ITEMS = 14
+
+export const finishSchema = z.object({
+  tints: z.record(z.string().max(60), hex).optional(),
+  floor: z.enum(FLOOR_TEXTURES).optional(),
+  wall: z.enum(WALL_TEXTURES).optional(),
+})
+
 export const designSchema = z.object({
   title: z.string(),
   summary: z.string(),
@@ -66,7 +81,7 @@ export const designSchema = z.object({
         score: z.number().optional(),
       })
     )
-    .max(8),
+    .max(MAX_ROOM_ITEMS),
   engine: z.object({
     mode: z.enum(ENGINE_MODES),
     model: z.string(),

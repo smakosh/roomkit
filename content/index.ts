@@ -1,6 +1,7 @@
 import matter from "gray-matter"
 import { marked } from "marked"
 
+import voiceStudio from "./posts/2026-11-14-voice-studio.md"
 import wholeHomes from "./posts/2026-10-18-whole-homes.md"
 import embeddings from "./posts/2026-10-16-embeddings-on-workers.md"
 import catalog from "./posts/2026-10-14-ikea-catalog.md"
@@ -22,6 +23,7 @@ export interface Post {
 }
 
 const RAW: [string, string][] = [
+  ["voice-studio", voiceStudio],
   ["whole-homes-rotation-countries-accounts", wholeHomes],
   ["embeddings-on-cloudflare-workers", embeddings],
   ["ikea-catalog-12-rooms-drag", catalog],

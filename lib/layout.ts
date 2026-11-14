@@ -1141,6 +1141,54 @@ export function layoutDiff(
     }))
 }
 
+export function carriedBy(host: Placed, all: Placed[]) {
+  return all.filter((q) => {
+    if (q === host || q.layer !== "item") return false
+    const cx = q.x + q.w / 2
+    const cz = q.z + q.d / 2
+    return (
+      q.y >= host.y + 0.01 &&
+      q.y <= host.y + host.h + 0.02 &&
+      cx >= host.x &&
+      cx <= host.x + host.w &&
+      cz >= host.z &&
+      cz <= host.z + host.d
+    )
+  })
+}
+
+export function hostOf(item: Placed, all: Placed[]) {
+  return all.find(
+    (h) => h !== item && h.layer === "item" && carriedBy(h, all).includes(item)
+  )
+}
+
+export function withPiece(
+  composition: Composition,
+  key: string,
+  next: Placed
+): Composition {
+  const item = composition.placed.find((p) => p.key === key)
+  if (!item) return composition
+  const carried = carriedBy(item, composition.placed)
+  const dx = next.x + next.w / 2 - (item.x + item.w / 2)
+  const dz = next.z + next.d / 2 - (item.z + item.d / 2)
+  return {
+    ...composition,
+    placed: composition.placed.map((p) =>
+      p.key === key
+        ? next
+        : carried.includes(p)
+          ? {
+              ...p,
+              x: Math.min(Math.max(p.x + dx, next.x), next.x + next.w - p.w),
+              z: Math.min(Math.max(p.z + dz, next.z), next.z + next.d - p.d),
+            }
+          : p
+    ),
+  }
+}
+
 const VARIANT_ORDER = ["z", "x", "nz", "nx"] as const
 
 export function rotatedPlaced(p: Placed, spec: RoomSpec): Placed | null {

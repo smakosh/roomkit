@@ -23,6 +23,7 @@
     "test": "playwright test",
     "test:e2e": "playwright test",
     "demo:assembly": "node scripts/assembly-demo.mjs",
+    "demo:voice": "node scripts/voice-demo.mjs",
     "assembly:audit": "tsx scripts/assembly-audit.ts"
   },
   "dependencies": {

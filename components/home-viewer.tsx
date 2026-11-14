@@ -153,6 +153,7 @@ function RoomView({
               composition={composition}
               palette={room.design.palette}
               lighting={room.design.lighting}
+              finish={room.finish}
               numbering={numbering}
               activeId={hovered}
               onHover={setHovered}

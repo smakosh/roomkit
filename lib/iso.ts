@@ -3,8 +3,8 @@ import type { CSSProperties } from "react"
 import type { Lighting, Palette } from "./types"
 
 export const SCALE = 100
-const R2 = Math.SQRT1_2
-const COS30 = Math.cos(Math.PI / 6)
+export const R2 = Math.SQRT1_2
+export const COS30 = Math.cos(Math.PI / 6)
 
 export function iso(x: number, y: number, z: number): [number, number] {
   return [R2 * (x - z) * SCALE, (0.5 * R2 * (x + z) - COS30 * y) * SCALE]

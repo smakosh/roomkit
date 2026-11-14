@@ -1,3 +1,6 @@
+import { execFileSync } from "node:child_process"
+import { readFileSync } from "node:fs"
+
 import { expect, test, type Page } from "@playwright/test"
 
 const password = "correct-horse-battery-staple"
@@ -331,4 +334,86 @@ test("changelog and blog render", async ({ page }) => {
     "3,000 IKEA products"
   )
   await expect(page.locator("article h2").first()).toBeVisible()
+})
+
+test("voice studio edits the room from typed requests and keeps them", async ({
+  page,
+}) => {
+  await signup(page)
+  await composeLivingRoom(page)
+  await page.getByRole("button", { name: "Talk to the room" }).click()
+  const dialog = page.getByRole("dialog")
+  const scene = dialog.locator("svg.room-scene")
+  const wall = () =>
+    scene.evaluate((el) => (el as SVGElement).style.getPropertyValue("--wall"))
+  const pieces = scene.locator("g.room-piece--product")
+  const before = { wall: await wall(), pieces: await pieces.count() }
+  const ask = async (text: string, turn: number) => {
+    await dialog.getByLabel("Type a change").fill(text)
+    await dialog.getByLabel("Type a change").press("Enter")
+    await expect(
+      dialog.locator('ol[aria-label="What changed"] > li')
+    ).toHaveCount(turn, { timeout: 45_000 })
+  }
+  await ask("Paint the walls sage green and make the floor checker", 1)
+  expect(await wall()).not.toBe(before.wall)
+  await expect(scene.locator("pattern")).toHaveCount(1)
+  await ask("Add a plant", 2)
+  await expect(pieces).toHaveCount(before.pieces + 1)
+  await dialog.getByRole("button", { name: "Undo" }).click()
+  await expect(pieces).toHaveCount(before.pieces)
+  await ask("Recolour the sofa terracotta", 3)
+  await expect(scene.locator("filter")).toHaveCount(1)
+  await dialog.getByRole("button", { name: "Done" }).click()
+  await expect(dialog).toBeHidden()
+  await expect(page.getByText("Saved", { exact: true })).toBeVisible({
+    timeout: 20_000,
+  })
+  await page.reload()
+  await page
+    .getByRole("button", { name: /Living room/ })
+    .first()
+    .click()
+  const saved = page.locator("svg.room-scene--editable")
+  await expect(saved.locator("pattern")).toHaveCount(1)
+  await expect(saved.locator("filter")).toHaveCount(1)
+})
+
+test("voice studio hears a spoken request through the microphone", async ({
+  page,
+}, info) => {
+  test.skip(process.platform !== "darwin", "needs the macOS say command")
+  const clip = info.outputPath("request.wav")
+  execFileSync("say", [
+    "-o",
+    clip,
+    "--data-format=LEI16@22050",
+    "Switch to night lighting",
+  ])
+  await page.route("**/__clip.wav", (route) =>
+    route.fulfill({ contentType: "audio/wav", body: readFileSync(clip) })
+  )
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      const ctx = new AudioContext()
+      const data = await (await fetch("/__clip.wav")).arrayBuffer()
+      const source = ctx.createBufferSource()
+      source.buffer = await ctx.decodeAudioData(data)
+      const out = ctx.createMediaStreamDestination()
+      source.connect(out)
+      source.start(ctx.currentTime + 0.25)
+      return out.stream
+    }
+  })
+  await signup(page)
+  await composeLivingRoom(page)
+  await page.getByRole("button", { name: "Open full screen" }).click()
+  const dialog = page.getByRole("dialog")
+  await dialog.getByRole("button", { name: "Talk to the room" }).click()
+  const turn = dialog.locator('ol[aria-label="What changed"] > li')
+  await expect(turn).toHaveCount(1, { timeout: 45_000 })
+  await expect(turn).toContainText(/night/i)
+  await expect(turn).toContainText("Lighting set to night")
+  await dialog.getByRole("button", { name: "Done" }).click()
+  await expect(page.getByRole("radio", { name: "Night" })).toBeChecked()
 })
