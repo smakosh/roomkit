@@ -13,7 +13,6 @@ const fallback = `import { defineCloudflareConfig } from "@opennextjs/cloudflare
 export default defineCloudflareConfig({ ${option} });
 `
 const current = existsSync(file) ? readFileSync(file, "utf8") : ""
-console.log(`open-next.config.ts before:\n${current || "(none)"}`)
 
 const next = current.includes("routePreloadingBehavior")
   ? current
@@ -27,4 +26,3 @@ const next = current.includes("routePreloadingBehavior")
       : fallback
 
 writeFileSync(file, next)
-console.log(`open-next.config.ts after:\n${next}`)

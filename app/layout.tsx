@@ -26,6 +26,7 @@ export const metadata: Metadata = {
   title: "Roomkit — compose a room from a 3D sprite",
   description:
     "Answer five questions and get furniture picks composed into an isometric room, plus an AI photo render.",
+  icons: { icon: "/favicon.ico" },
 }
 
 export default async function RootLayout({
