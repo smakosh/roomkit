@@ -27,7 +27,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { IMAGE_MODELS } from "@/lib/options"
 import { rasterizeScene } from "@/lib/rasterize"
-import type { Answers, Design } from "@/lib/types"
+import type { Answers, Design, Finish } from "@/lib/types"
 
 export interface PhotoResult {
   id: string
@@ -41,12 +41,14 @@ export interface PhotoResult {
 export function PhotoPanel({
   answers,
   design,
+  finish,
   sceneRef,
   results,
   onResult,
 }: {
   answers: Answers
   design: Design
+  finish?: Finish
   sceneRef: React.RefObject<SVGSVGElement | null>
   results: PhotoResult[]
   onResult: (r: PhotoResult) => void
@@ -80,7 +82,13 @@ export function PhotoPanel({
       const res = await fetch("/api/render", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ answers, design, model, reference: sketch }),
+        body: JSON.stringify({
+          answers,
+          design,
+          finish,
+          model,
+          reference: sketch,
+        }),
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error ?? "Image generation failed")

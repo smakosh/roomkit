@@ -42,6 +42,7 @@ export default async function OpenGraphImage({
         composition,
         palette: room.design.palette,
         lighting: room.design.lighting,
+        finish: room.finish,
         width: 560,
         height: 470,
       })

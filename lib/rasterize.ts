@@ -17,7 +17,11 @@ export async function rasterizeScene(
   const spriteDefs = sprite.querySelector("defs")
   if (spriteDefs) defs.innerHTML = spriteDefs.innerHTML
   ids.forEach((id) => {
-    const symbol = sprite.querySelector(`#${CSS.escape(id)}`)
+    const symbol =
+      sprite.querySelector(`#${CSS.escape(id)}`) ??
+      document
+        .getElementById("product-sprites")
+        ?.querySelector(`#${CSS.escape(id)}`)
     if (symbol) defs.appendChild(symbol.cloneNode(true))
   })
   const style = defs.querySelector("style")
