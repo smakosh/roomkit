@@ -9,9 +9,11 @@ npm install
 export BETTER_AUTH_SECRET=$(openssl rand -base64 32)
 export BETTER_AUTH_URL=http://localhost:3000
 export NEXT_PUBLIC_APP_URL=http://localhost:3000   # public origin; makes og:image / og:url absolute on shared homes
-export LLM_GATEWAY_API_KEY=llmgtwy_...   # embeddings, LLM and image engines; the instant engine needs no key
+export LLM_GATEWAY_API_KEY=llmgtwy_...   # embeddings, LLM, image and voice; the instant engine needs no key
 npm run dev   # ploy dev: Next.js plus the Ploy emulator (SQLite in .ploy/, dashboard on :4000); applies migrations/ on start
 ```
+
+Instead of exporting them, any of these can live in a git-ignored `.dev.vars` file (`KEY=value` per line); `next.config.ts` loads it in development, and exported variables win.
 
 The database is Ploy's SQLite (binding `DB` in `ploy.yaml`). Schema lives in `lib/db/schema.ts`; after changing it run `npm run db:generate` and commit the new file in `migrations/`. Ploy applies pending migrations on production deploys from the default branch.
 

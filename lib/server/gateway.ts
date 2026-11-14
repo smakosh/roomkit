@@ -32,7 +32,9 @@ export const embeddingModel = (id: string) =>
 
 export function assertKey() {
   if (!apiKey)
-    throw new Error("LLM_GATEWAY_API_KEY is not set. Add it to .env.local.")
+    throw new Error(
+      "LLM_GATEWAY_API_KEY is not set. Add it to .dev.vars or .env.local."
+    )
 }
 
 export type DecisionQuestion =
