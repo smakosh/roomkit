@@ -7,6 +7,12 @@ const password = "correct-horse-battery-staple"
 const email = () =>
   `e2e-${Date.now()}-${Math.random().toString(36).slice(2, 6)}@roomkit.test`
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    SpeechSynthesis.prototype.speak = () => {}
+  })
+})
+
 async function signup(page: Page, address = email()) {
   await page.goto("/signup")
   await page.getByLabel("Name").fill("E2E")

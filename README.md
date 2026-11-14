@@ -15,6 +15,8 @@ npm run dev   # ploy dev: Next.js plus the Ploy emulator (SQLite in .ploy/, dash
 
 Instead of exporting them, any of these can live in a git-ignored `.dev.vars` file (`KEY=value` per line); `next.config.ts` loads it in development, and exported variables win.
 
+> **Temporary (2026-11-14):** `migrations/` is parked as `migrations-paused/` because Ploy's database provider is refusing reads, which fails every production deploy at the migration step. With no migration files the deploy skips that step. Move the folder back to `migrations/` once Ploy's databases answer again; the schema is already applied in production.
+
 The database is Ploy's SQLite (binding `DB` in `ploy.yaml`). Schema lives in `lib/db/schema.ts`; after changing it run `npm run db:generate` and commit the new file in `migrations/`. Ploy applies pending migrations on production deploys from the default branch.
 
 Optional:

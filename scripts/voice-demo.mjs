@@ -56,6 +56,7 @@ const context = await browser.newContext({
 const started = Date.now()
 await context.addInitScript(() => {
   window.__clip = ""
+  SpeechSynthesis.prototype.speak = () => {}
   Element.prototype.requestFullscreen = async () => {}
   navigator.mediaDevices.getUserMedia = async () => {
     const ctx = new AudioContext()
