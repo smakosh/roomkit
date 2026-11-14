@@ -170,12 +170,39 @@ export interface PlacedOverride {
   d: number
 }
 
+export const FLOOR_TEXTURES = [
+  "plain",
+  "planks",
+  "herringbone",
+  "tiles",
+  "checker",
+  "concrete",
+  "carpet",
+] as const
+export type FloorTexture = (typeof FLOOR_TEXTURES)[number]
+
+export const WALL_TEXTURES = [
+  "plain",
+  "stripes",
+  "brick",
+  "panelling",
+  "tiles",
+] as const
+export type WallTexture = (typeof WALL_TEXTURES)[number]
+
+export interface Finish {
+  tints?: Record<string, string>
+  floor?: FloorTexture
+  wall?: WallTexture
+}
+
 export interface RoomDesign {
   id: string
   floorId: string
   answers: Answers
   design: Design
   layout?: PlacedOverride[]
+  finish?: Finish
   createdAt: string
 }
 

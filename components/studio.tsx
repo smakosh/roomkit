@@ -10,6 +10,8 @@ import {
   LayersIcon,
   Link2Icon,
   Loader2Icon,
+  Maximize2Icon,
+  MicIcon,
   MoveIcon,
   PencilIcon,
   PlusIcon,
@@ -35,6 +37,7 @@ import { ProductCard } from "@/components/product-card"
 import { RoomScene, type Move } from "@/components/room-scene"
 import { SiteHeader, type HeaderUser } from "@/components/site-header"
 import { useSpriteReady } from "@/components/sprite-sheet"
+import { VoiceStudio } from "@/components/voice-studio"
 import { Wizard, type Draft } from "@/components/wizard"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -62,8 +65,8 @@ import {
   composeRoom,
   layoutDiff,
   rotatedPlaced,
+  withPiece,
   type Composition,
-  type Placed,
 } from "@/lib/layout"
 import {
   DECISION_MODELS,
@@ -85,6 +88,7 @@ import type {
   RoomType,
 } from "@/lib/types"
 import { cn } from "@/lib/utils"
+import type { RoomEdit } from "@/lib/voice"
 
 interface RoomState extends RoomDesign {
   composition: Composition
@@ -224,22 +228,6 @@ const modelLabel = (id: string) =>
     ...DECISION_MODELS,
   ].find((m) => m.id === id)?.label ?? id
 
-function carriedBy(host: Placed, all: Placed[]) {
-  return all.filter((q) => {
-    if (q === host || q.layer !== "item") return false
-    const cx = q.x + q.w / 2
-    const cz = q.z + q.d / 2
-    return (
-      q.y >= host.y + 0.01 &&
-      q.y <= host.y + host.h + 0.02 &&
-      cx >= host.x &&
-      cx <= host.x + host.w &&
-      cz >= host.z &&
-      cz <= host.z + host.d
-    )
-  })
-}
-
 function hydrate(room: RoomDesign): RoomState {
   registerProducts(room.design.products ?? [])
   return { ...room, ...composeDesign(room), photos: [] }
@@ -305,12 +293,14 @@ export function Studio({
             createdAt,
             original,
             composition,
+            finish,
           }) => ({
             id,
             floorId,
             answers,
             design: { ...design, products: undefined },
             layout: layoutDiff(original, composition),
+            finish,
             createdAt,
           })
         ),
@@ -585,9 +575,7 @@ export function Studio({
                 setView({ kind: "brief" })
               }}
               onDelete={() => removeRoom(activeRoom.id)}
-              onLayout={(composition) =>
-                updateRoom(activeRoom.id, { composition })
-              }
+              onChange={(patch) => updateRoom(activeRoom.id, patch)}
               onPhoto={(photo) =>
                 updateRoom(activeRoom.id, {
                   photos: [photo, ...activeRoom.photos],
@@ -943,6 +931,7 @@ function HomeOverview({
                         composition={r.composition}
                         palette={r.design.palette}
                         lighting={r.design.lighting}
+                        finish={r.finish}
                         showMarkers={false}
                         animate={false}
                         className="aspect-[5/4] w-full"
@@ -999,7 +988,7 @@ function Result({
   onRegenerate,
   onEdit,
   onDelete,
-  onLayout,
+  onChange: onPatch,
   onPhoto,
 }: {
   room: RoomState
@@ -1012,13 +1001,20 @@ function Result({
   onRegenerate: () => void
   onEdit: () => void
   onDelete: () => void
-  onLayout: (composition: Composition) => void
+  onChange: (patch: Partial<RoomEdit>) => void
   onPhoto: (photo: PhotoResult) => void
 }) {
   const { design, answers, composition } = room
+  const { lighting } = design
+  const onLayout = (next: Composition) => onPatch({ composition: next })
   const [hovered, setHovered] = React.useState<string | null>(null)
-  const [lighting, setLighting] = React.useState<Lighting>(design.lighting)
   const [assemble, setAssemble] = React.useState<string | null>(null)
+  const [voice, setVoice] = React.useState(false)
+  const openVoice = (full: boolean) => {
+    if (full)
+      void document.documentElement.requestFullscreen?.().catch(() => {})
+    setVoice(true)
+  }
   const sceneRef = React.useRef<SVGSVGElement>(null)
 
   const picks = design.items.filter((i) => PRODUCTS.has(i.productId))
@@ -1067,23 +1063,7 @@ function Result({
     if (!item) return
     const next = rotatedPlaced(item, composition.spec)
     if (!next) return toast.message("This piece only has one orientation")
-    const carried = carriedBy(item, composition.placed)
-    const dx = next.x + next.w / 2 - (item.x + item.w / 2)
-    const dz = next.z + next.d / 2 - (item.z + item.d / 2)
-    onLayout({
-      ...composition,
-      placed: composition.placed.map((p) =>
-        p.key === key
-          ? next
-          : carried.includes(p)
-            ? {
-                ...p,
-                x: Math.min(Math.max(p.x + dx, next.x), next.x + next.w - p.w),
-                z: Math.min(Math.max(p.z + dz, next.z), next.z + next.d - p.d),
-              }
-            : p
-      ),
-    })
+    onLayout(withPiece(composition, key, next))
   }
 
   const select = (id: string) =>
@@ -1131,6 +1111,15 @@ function Result({
             <Button variant="outline" size="sm" onClick={() => setAssemble("")}>
               <HammerIcon data-icon="inline-start" />
               Assembly guide
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => openVoice(false)}
+              disabled={!ready}
+            >
+              <MicIcon data-icon="inline-start" />
+              Talk to the room
             </Button>
             <Button variant="outline" size="sm" onClick={onEdit}>
               <PencilIcon data-icon="inline-start" />
@@ -1210,11 +1199,23 @@ function Result({
                     onSelect={select}
                     onMove={move}
                     onRotate={rotate}
+                    finish={room.finish}
                     className="aspect-[5/4] w-full"
                   />
                 ) : (
                   <Skeleton className="aspect-[5/4] w-full" />
                 )}
+                <Button
+                  variant="outline"
+                  size="icon-sm"
+                  className="absolute top-3 right-3"
+                  aria-label="Open full screen"
+                  title="Full screen"
+                  onClick={() => openVoice(true)}
+                  disabled={!ready}
+                >
+                  <Maximize2Icon />
+                </Button>
               </Card>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3 text-xs text-muted-foreground">
@@ -1253,7 +1254,10 @@ function Result({
                   variant="outline"
                   spacing={0}
                   value={lighting}
-                  onValueChange={(v) => v && setLighting(v as Lighting)}
+                  onValueChange={(v) =>
+                    v &&
+                    onPatch({ design: { ...design, lighting: v as Lighting } })
+                  }
                 >
                   {LIGHTING_OPTIONS.map((l) => (
                     <ToggleGroupItem key={l.value} value={l.value}>
@@ -1272,7 +1276,7 @@ function Result({
         <TabsContent value="photo">
           <PhotoPanel
             answers={answers}
-            design={{ ...design, lighting }}
+            design={design}
             sceneRef={sceneRef}
             results={room.photos}
             onResult={onPhoto}
@@ -1287,6 +1291,16 @@ function Result({
           roomName={name}
           palette={design.palette}
           initialProductId={assemble}
+        />
+      )}
+      {voice && (
+        <VoiceStudio
+          edit={room}
+          name={name}
+          onEdit={onPatch}
+          onMove={move}
+          onRotate={rotate}
+          onClose={() => setVoice(false)}
         />
       )}
     </div>

@@ -5,7 +5,7 @@ import { redirect } from "next/navigation"
 import { z } from "zod"
 
 import { COUNTRY_CODES, COUNTRY_COOKIE } from "@/lib/countries"
-import { answersSchema, designSchema } from "@/lib/schemas"
+import { answersSchema, designSchema, finishSchema } from "@/lib/schemas"
 import {
   deleteHome as removeHome,
   setHomePublic,
@@ -44,6 +44,7 @@ const homeInput = z.object({
             )
             .max(200)
             .optional(),
+          finish: finishSchema.optional(),
           createdAt: z.string(),
         })
       )

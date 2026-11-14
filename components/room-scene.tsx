@@ -3,15 +3,23 @@
 import * as React from "react"
 
 import { SPRITES } from "@/lib/catalog"
-import { iso, paletteStyle, pts, SCALE } from "@/lib/iso"
+import { COS30, iso, paletteStyle, pts, R2, SCALE } from "@/lib/iso"
 import {
+  carriedBy,
   depthSort,
   FLOOR_Y,
+  hostOf,
   WALL_H,
   type Composition,
   type Placed,
 } from "@/lib/layout"
-import type { Lighting, Palette } from "@/lib/types"
+import type {
+  Finish,
+  FloorTexture,
+  Lighting,
+  Palette,
+  WallTexture,
+} from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 const AMBIENT: Record<Lighting, { color: string; opacity: number }> = {
@@ -53,31 +61,8 @@ interface Drag {
   moved: boolean
 }
 
-const R2 = Math.SQRT1_2
 const SNAP = 0.025
 const snap = (v: number) => Math.round(v / SNAP) * SNAP
-
-function carriedBy(host: Placed, all: Placed[]) {
-  return all.filter((q) => {
-    if (q === host || q.layer !== "item") return false
-    const cx = q.x + q.w / 2
-    const cz = q.z + q.d / 2
-    return (
-      q.y >= host.y + 0.01 &&
-      q.y <= host.y + host.h + 0.02 &&
-      cx >= host.x &&
-      cx <= host.x + host.w &&
-      cz >= host.z &&
-      cz <= host.z + host.d
-    )
-  })
-}
-
-function hostOf(item: Placed, all: Placed[]) {
-  return all.find(
-    (h) => h !== item && h.layer === "item" && carriedBy(h, all).includes(item)
-  )
-}
 
 function constrain(
   item: Placed,
@@ -117,7 +102,154 @@ function SpriteUse({ item }: { item: Placed }) {
   )
 }
 
+const INK = "color-mix(in srgb, var(--floor) 72%, #000)"
+const WALL_INK = "color-mix(in srgb, var(--wall) 78%, #000)"
+const WALL_LIGHT = "color-mix(in srgb, var(--wall) 82%, #fff)"
+
+type Pattern = { size: [number, number]; body: React.ReactNode }
+
+const HERRINGBONE = [0, 1, 2, 3, 4, 5]
+  .flatMap((k) =>
+    [-6, 0, 6].flatMap((ox) =>
+      [-6, 0, 6].map((oy) => {
+        const x = ((k + ox) * 0.1).toFixed(1)
+        const y = ((k + oy) * 0.1).toFixed(1)
+        const vx = ((k + 3 + ox) * 0.1).toFixed(1)
+        return `M${x} ${y}h.3v.1h-.3ZM${vx} ${y}h.1v.3h-.1Z`
+      })
+    )
+  )
+  .join("")
+
+const FLOOR_PATTERNS: Record<Exclude<FloorTexture, "plain">, Pattern> = {
+  planks: {
+    size: [1.2, 0.36],
+    body: (
+      <path
+        d="M0 0H1.2M0 .18H1.2M.3 0V.18M.9 .18V.36"
+        fill="none"
+        stroke={INK}
+        strokeWidth={0.012}
+      />
+    ),
+  },
+  herringbone: {
+    size: [0.6, 0.6],
+    body: (
+      <path
+        d={HERRINGBONE}
+        fill="none"
+        stroke={INK}
+        strokeOpacity={0.7}
+        strokeWidth={0.008}
+      />
+    ),
+  },
+  tiles: {
+    size: [0.5, 0.5],
+    body: (
+      <path d="M0 0H.5M0 0V.5" fill="none" stroke={INK} strokeWidth={0.02} />
+    ),
+  },
+  checker: {
+    size: [1, 1],
+    body: <path d="M0 0H.5V.5H0ZM.5 .5H1V1H.5Z" fill={INK} fillOpacity={0.6} />,
+  },
+  concrete: {
+    size: [1.5, 1.5],
+    body: (
+      <>
+        <rect width={1.5} height={1.5} fill="#8d8d8a" fillOpacity={0.55} />
+        <path
+          d="M0 0H1.5M0 0V1.5"
+          fill="none"
+          stroke="#55534f"
+          strokeOpacity={0.5}
+          strokeWidth={0.014}
+        />
+        <path
+          d="M.3 .4h.02M.9 .2h.02M1.2 .9h.02M.5 1.1h.02M.75 .7h.02M1.3 1.35h.02M.15 1.3h.02"
+          stroke="#55534f"
+          strokeOpacity={0.45}
+          strokeWidth={0.02}
+        />
+      </>
+    ),
+  },
+  carpet: {
+    size: [0.12, 0.12],
+    body: (
+      <path
+        d="M.02 .03h.03M.08 .09h.03M.07 .02v.03M.02 .08v.03"
+        stroke={INK}
+        strokeOpacity={0.55}
+        strokeWidth={0.014}
+        strokeLinecap="round"
+      />
+    ),
+  },
+}
+
+const WALL_PATTERNS: Record<Exclude<WallTexture, "plain">, Pattern> = {
+  stripes: {
+    size: [0.3, 1],
+    body: <rect width={0.15} height={1} fill={WALL_INK} fillOpacity={0.35} />,
+  },
+  brick: {
+    size: [0.4, 0.2],
+    body: (
+      <>
+        <rect width={0.4} height={0.2} fill={WALL_INK} fillOpacity={0.3} />
+        <path
+          d="M0 0H.4M0 .1H.4M.1 0V.1M.3 .1V.2"
+          fill="none"
+          stroke={WALL_LIGHT}
+          strokeWidth={0.016}
+        />
+      </>
+    ),
+  },
+  panelling: {
+    size: [0.25, 3],
+    body: (
+      <>
+        <rect width={0.25} height={0.55} fill={WALL_INK} fillOpacity={0.3} />
+        <path
+          d="M0 0V.55M0 .55H.25M0 .5H.25"
+          fill="none"
+          stroke={WALL_INK}
+          strokeWidth={0.012}
+        />
+      </>
+    ),
+  },
+  tiles: {
+    size: [0.2, 0.2],
+    body: (
+      <path
+        d="M0 0H.2M0 0V.2"
+        fill="none"
+        stroke={WALL_INK}
+        strokeOpacity={0.8}
+        strokeWidth={0.012}
+      />
+    ),
+  },
+}
+
+const FLOOR_PLANE = [
+  R2 * SCALE,
+  0.5 * R2 * SCALE,
+  -R2 * SCALE,
+  0.5 * R2 * SCALE,
+]
+const WALL_R_PLANE = [R2 * SCALE, 0.5 * R2 * SCALE, 0, -COS30 * SCALE]
+const WALL_L_PLANE = [-R2 * SCALE, 0.5 * R2 * SCALE, 0, -COS30 * SCALE]
+const plane = (m: number[], y: number) =>
+  `matrix(${m.map((v) => v.toFixed(3)).join(" ")} 0 ${(-COS30 * SCALE * y).toFixed(3)})`
+
 interface RoomSceneProps {
+  finish?: Finish
   composition: Composition
   palette: Palette
   lighting: Lighting
@@ -147,9 +279,11 @@ export const RoomScene = React.forwardRef<SVGSVGElement, RoomSceneProps>(
       showMarkers = true,
       onMove,
       onRotate,
+      finish,
     },
     ref
   ) {
+    const uid = React.useId().replace(/[^a-zA-Z0-9]/g, "")
     const svgRef = React.useRef<SVGSVGElement>(null)
     React.useImperativeHandle(ref, () => svgRef.current!, [])
     const [drag, setDrag] = React.useState<Drag | null>(null)
@@ -314,6 +448,27 @@ export const RoomScene = React.forwardRef<SVGSVGElement, RoomSceneProps>(
           }
         : null
 
+    const floorPattern =
+      !spec.outdoor && finish?.floor && finish.floor !== "plain"
+        ? FLOOR_PATTERNS[finish.floor]
+        : null
+    const wallPattern =
+      !spec.outdoor && finish?.wall && finish.wall !== "plain"
+        ? WALL_PATTERNS[finish.wall]
+        : null
+    const tints = finish?.tints ?? {}
+    const tintColors = [
+      ...new Set(
+        placed.flatMap((p) =>
+          p.productId && tints[p.productId] ? [tints[p.productId]] : []
+        )
+      ),
+    ]
+    const tintOf = (p: Placed) =>
+      p.productId && tints[p.productId]
+        ? `url(#${uid}-tint-${tints[p.productId].slice(1)})`
+        : undefined
+
     const thickness = walls.find((w) => w.key.startsWith("wallR"))?.d ?? 0.05
 
     const corners: [number, number][] = [
@@ -445,11 +600,100 @@ export const RoomScene = React.forwardRef<SVGSVGElement, RoomSceneProps>(
             <SpriteUse key={f.key} item={f} />
           ))}
         </g>
+        {(floorPattern || wallPattern || tintColors.length > 0) && (
+          <defs>
+            {floorPattern && (
+              <pattern
+                id={`${uid}-floor`}
+                patternUnits="userSpaceOnUse"
+                width={floorPattern.size[0]}
+                height={floorPattern.size[1]}
+                patternTransform={plane(FLOOR_PLANE, FLOOR_Y)}
+              >
+                {floorPattern.body}
+              </pattern>
+            )}
+            {wallPattern &&
+              (
+                [
+                  ["R", WALL_R_PLANE],
+                  ["L", WALL_L_PLANE],
+                ] as const
+              ).map(([side, matrix]) => (
+                <pattern
+                  key={side}
+                  id={`${uid}-wall${side}`}
+                  patternUnits="userSpaceOnUse"
+                  width={wallPattern.size[0]}
+                  height={wallPattern.size[1]}
+                  patternTransform={plane(matrix, FLOOR_Y)}
+                >
+                  {wallPattern.body}
+                </pattern>
+              ))}
+            {tintColors.map((c) => (
+              <filter
+                key={c}
+                id={`${uid}-tint-${c.slice(1)}`}
+                colorInterpolationFilters="sRGB"
+                x="-10%"
+                y="-10%"
+                width="120%"
+                height="120%"
+              >
+                <feColorMatrix
+                  type="matrix"
+                  values=".26 .5 .1 0 .22 .26 .5 .1 0 .22 .26 .5 .1 0 .22 0 0 0 1 0"
+                  result="tone"
+                />
+                <feFlood floodColor={c} result="paint" />
+                <feBlend in="tone" in2="paint" mode="multiply" result="mix" />
+                <feComposite in="mix" in2="SourceAlpha" operator="in" />
+              </filter>
+            ))}
+          </defs>
+        )}
+        {floorPattern && (
+          <polygon
+            className="room-texture"
+            points={pts([
+              iso(0, FLOOR_Y, 0),
+              iso(W, FLOOR_Y, 0),
+              iso(W, FLOOR_Y, D),
+              iso(0, FLOOR_Y, D),
+            ])}
+            fill={`url(#${uid}-floor)`}
+            pointerEvents="none"
+          />
+        )}
         <polygon points={shadowFloor} fill="#000" opacity={0.04} />
         <g>
           {walls.map((w) => (
             <SpriteUse key={w.key} item={w} />
           ))}
+          {wallPattern &&
+            walls
+              .filter((w) => /^wall-(z|x)$/.test(w.symbol))
+              .map((w) => {
+                const right = w.key.startsWith("wallR")
+                const [a0, a1] = right ? [w.x, w.x + w.w] : [w.z, w.z + w.d]
+                const at = (t: number, y: number) =>
+                  right ? iso(t, y, 0) : iso(0, y, t)
+                return (
+                  <polygon
+                    key={w.key}
+                    className="room-texture"
+                    points={pts([
+                      at(a0, FLOOR_Y),
+                      at(a1, FLOOR_Y),
+                      at(a1, FLOOR_Y + w.h),
+                      at(a0, FLOOR_Y + w.h),
+                    ])}
+                    fill={`url(#${uid}-wall${right ? "R" : "L"})`}
+                    pointerEvents="none"
+                  />
+                )
+              })}
           {!outdoor && (
             <polygon
               points={cornerCap}
@@ -486,7 +730,9 @@ export const RoomScene = React.forwardRef<SVGSVGElement, RoomSceneProps>(
               onPointerEnter={enter(r)}
               onPointerLeave={leave(r)}
             >
-              <SpriteUse item={r} />
+              <g filter={tintOf(r)}>
+                <SpriteUse item={r} />
+              </g>
             </g>
           ))}
         </g>
@@ -533,7 +779,9 @@ export const RoomScene = React.forwardRef<SVGSVGElement, RoomSceneProps>(
                   strokeWidth={1.2}
                 />
               )}
-              <SpriteUse item={i} />
+              <g filter={tintOf(i)}>
+                <SpriteUse item={i} />
+              </g>
             </g>
           ))}
         </g>

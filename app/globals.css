@@ -192,6 +192,38 @@
     filter: drop-shadow(0 10px 8px rgb(0 0 0 / 0.28));
   }
 
+  .room-texture {
+    mix-blend-mode: multiply;
+  }
+
+  .voice-mic {
+    --level: 0;
+    position: relative;
+    display: inline-flex;
+    border-radius: 9999px;
+  }
+
+  .voice-mic::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--color-primary);
+    opacity: 0;
+    transform: scale(calc(1 + var(--level) * 0.9));
+    transition:
+      transform 90ms linear,
+      opacity 200ms ease;
+  }
+
+  .voice-mic--live::before {
+    opacity: 0.22;
+  }
+
+  .voice-mic > * {
+    position: relative;
+  }
+
   .room-footprint {
     fill: var(--color-primary);
     fill-opacity: 0.16;

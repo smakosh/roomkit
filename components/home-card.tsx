@@ -55,6 +55,7 @@ export function HomeCard({
               composition={scene}
               palette={first.design.palette}
               lighting={first.design.lighting}
+              finish={first.finish}
               showMarkers={false}
               animate={false}
               className="aspect-[5/4] w-full"
