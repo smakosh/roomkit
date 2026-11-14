@@ -1,10 +1,11 @@
 import "server-only"
 
 import { SPRITES } from "@/lib/catalog"
+import { finishParts, paletteInks } from "@/lib/finish"
 import { iso, LAMP_COLOR, pts } from "@/lib/iso"
 import { depthSort, FLOOR_Y, WALL_H, type Composition } from "@/lib/layout"
 import { cloudflareContext } from "@/lib/server/cloudflare"
-import type { Lighting, Palette } from "@/lib/types"
+import type { Finish, Lighting, Palette } from "@/lib/types"
 
 const AMBIENT: Record<Lighting, { color: string; opacity: number }> = {
   daylight: { color: "#fffaf0", opacity: 0 },
@@ -81,10 +82,17 @@ export async function sceneSvg(opts: {
   composition: Composition
   palette: Palette
   lighting: Lighting
+  finish?: Finish
   width: number
   height: number
 }) {
   const { composition, palette, lighting } = opts
+  const parts = finishParts({
+    finish: opts.finish,
+    composition,
+    uid: "f",
+    inks: paletteInks(palette),
+  })
   const vars: Record<string, string> = {
     "--wall": palette.wall,
     "--floor": palette.floor,
@@ -155,7 +163,9 @@ export async function sceneSvg(opts: {
     const v = SPRITES[p.symbol]?.viewBox
     if (!v) return ""
     const [ox, oy] = iso(p.x, p.y, p.z)
-    return `<use href="#${p.symbol}" x="${(ox + v[0]).toFixed(2)}" y="${(oy + v[1]).toFixed(2)}" width="${v[2]}" height="${v[3]}"/>`
+    const filter = parts.filterOf(p)
+    const piece = `<use href="#${p.symbol}" x="${(ox + v[0]).toFixed(2)}" y="${(oy + v[1]).toFixed(2)}" width="${v[2]}" height="${v[3]}"/>`
+    return filter ? `<g filter="${filter}">${piece}</g>` : piece
   }
   const layer = (name: string) =>
     composition.placed.filter((p) => p.layer === name)
@@ -179,5 +189,5 @@ export async function sceneSvg(opts: {
       ])}" fill="${mixBlack(palette.trim, 87)}"/>`
   const shadow = `<ellipse cx="${iso(W / 2, 0, D / 2)[0].toFixed(1)}" cy="${(iso(W, 0, D)[1] + 6).toFixed(1)}" rx="${(W + D) * 40}" ry="14" fill="#000" opacity="0.08"/>`
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${opts.width}" height="${opts.height}" viewBox="${vb.map((n) => n.toFixed(1)).join(" ")}" preserveAspectRatio="xMidYMid meet"><defs>${symbols}</defs>${shadow}${layer("floor").map(use).join("")}${layer("wall").map(use).join("")}${cornerCap}${layer("rug").map(use).join("")}${items.map(use).join("")}${ambient.opacity > 0 ? `<polygon points="${silhouette}" fill="${ambient.color}" opacity="${ambient.opacity}" style="mix-blend-mode:multiply"/>` : ""}</svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${opts.width}" height="${opts.height}" viewBox="${vb.map((n) => n.toFixed(1)).join(" ")}" preserveAspectRatio="xMidYMid meet"><defs>${symbols}${parts.defs}</defs>${shadow}${layer("floor").map(use).join("")}${parts.floor}${layer("wall").map(use).join("")}${parts.walls}${cornerCap}${layer("rug").map(use).join("")}${items.map(use).join("")}${ambient.opacity > 0 ? `<polygon points="${silhouette}" fill="${ambient.color}" opacity="${ambient.opacity}" style="mix-blend-mode:multiply"/>` : ""}</svg>`
 }

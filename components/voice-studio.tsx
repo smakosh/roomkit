@@ -128,27 +128,33 @@ export function VoiceStudio({
       if (!res.ok) throw new Error(data.error ?? "Voice edit failed")
       registerProducts(data.products)
       await loadProductSprites(data.products)
-      const before = latest.current
-      let next = before
+      let next = latest.current
+      let restore = next
+      const steps: RoomEdit[] = []
       const outcomes: Outcome[] = []
       for (const action of data.actions) {
         if (action.type === "undo") {
-          const ok = undo()
-          next = latest.current
+          const local = steps.pop()
+          const previous = local ?? history.current.pop()
+          if (previous) {
+            if (!local) restore = previous
+            next = previous
+          }
           outcomes.push({
-            ok,
-            text: ok ? "Undid the last change" : "Nothing to undo",
+            ok: Boolean(previous),
+            text: previous ? "Undid the last change" : "Nothing to undo",
           })
           continue
         }
         const result = applyVoiceAction(next, action, data.products)
+        if (result.edit !== next) steps.push(next)
         next = result.edit
         outcomes.push(result.outcome)
       }
+      if (next !== restore) history.current.push(restore)
+      history.current = history.current.slice(-30)
+      setUndoable(history.current.length)
       if (next !== latest.current) {
-        history.current.push(latest.current)
-        history.current = history.current.slice(-30)
-        setUndoable(history.current.length)
         latest.current = next
         onEdit(next)
       }

@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process"
-import { readFileSync } from "node:fs"
+import { readFileSync, writeFileSync } from "node:fs"
 
 import { expect, test, type Page } from "@playwright/test"
 
@@ -338,7 +338,7 @@ test("changelog and blog render", async ({ page }) => {
 
 test("voice studio edits the room from typed requests and keeps them", async ({
   page,
-}) => {
+}, info) => {
   await signup(page)
   await composeLivingRoom(page)
   await page.getByRole("button", { name: "Talk to the room" }).click()
@@ -364,6 +364,12 @@ test("voice studio edits the room from typed requests and keeps them", async ({
   await expect(pieces).toHaveCount(before.pieces)
   await ask("Recolour the sofa terracotta", 3)
   await expect(scene.locator("filter")).toHaveCount(1)
+  await ask("Add a plant, then undo that, then switch to night lighting", 4)
+  await expect(pieces).toHaveCount(before.pieces)
+  await expect(scene.locator("filter")).toHaveCount(1)
+  await expect(scene.locator("pattern")).toHaveCount(1)
+  await dialog.getByRole("button", { name: "Undo" }).click()
+  await expect(scene.locator("filter")).toHaveCount(1)
   await dialog.getByRole("button", { name: "Done" }).click()
   await expect(dialog).toBeHidden()
   await expect(page.getByText("Saved", { exact: true })).toBeVisible({
@@ -377,6 +383,26 @@ test("voice studio edits the room from typed requests and keeps them", async ({
   const saved = page.locator("svg.room-scene--editable")
   await expect(saved.locator("pattern")).toHaveCount(1)
   await expect(saved.locator("filter")).toHaveCount(1)
+
+  await page.getByRole("tab", { name: "AI photo render" }).click()
+  const render = page.waitForRequest("**/api/render")
+  await page.route("**/api/render", (route) =>
+    route.fulfill({ status: 502, json: { error: "stubbed" } })
+  )
+  await page
+    .getByRole("button", { name: /Render/ })
+    .first()
+    .click()
+  const sent = (await render).postDataJSON()
+  expect(sent.finish.floor).toBe("checker")
+  expect(Object.keys(sent.finish.tints)).toHaveLength(1)
+
+  await page.getByRole("switch").click()
+  const href = await page.locator("a[href^='/h/']").first().getAttribute("href")
+  const og = await page.request.get(`${href}/opengraph-image`)
+  expect(og.status()).toBe(200)
+  expect(og.headers()["content-type"]).toContain("image/png")
+  writeFileSync(info.outputPath("og.png"), await og.body())
 })
 
 test("voice studio hears a spoken request through the microphone", async ({

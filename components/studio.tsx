@@ -1181,11 +1181,11 @@ function Result({
           forceMount
           className="data-[state=inactive]:hidden"
         >
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.1fr)_minmax(0,1fr)] lg:items-center">
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.1fr)_minmax(0,1fr)] lg:items-start">
             <div className="order-2 flex flex-col gap-4 lg:order-1">
               {cards(picks.slice(0, half), 0)}
             </div>
-            <div className="order-1 flex flex-col gap-3 lg:order-2">
+            <div className="order-1 flex flex-col gap-3 lg:sticky lg:top-24 lg:order-2">
               <Card className="relative overflow-hidden p-0">
                 {ready ? (
                   <RoomScene
@@ -1277,6 +1277,7 @@ function Result({
           <PhotoPanel
             answers={answers}
             design={design}
+            finish={room.finish}
             sceneRef={sceneRef}
             results={room.photos}
             onResult={onPhoto}

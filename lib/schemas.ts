@@ -94,6 +94,7 @@ export const designSchema = z.object({
 export const renderRequestSchema = z.object({
   answers: answersSchema,
   design: designSchema,
+  finish: finishSchema.optional(),
   model: z.string().refine((m) => IMAGE_MODEL_IDS.includes(m)),
   reference: z
     .string()
