@@ -3,6 +3,7 @@ import { redirect } from "next/navigation"
 
 import { AuthForm } from "@/components/auth-form"
 import { AuthShell } from "@/components/auth-shell"
+import { demoRoom } from "@/lib/server/demo"
 import { getSession } from "@/lib/server/session"
 import { safePath } from "@/lib/site"
 
@@ -18,6 +19,7 @@ export default async function SignupPage({
   if (await getSession()) redirect(safeNext)
   return (
     <AuthShell
+      room={demoRoom("bedroom")}
       title="Furnish your whole home"
       description="Free account. Save every room, share a link, come back anytime."
     >

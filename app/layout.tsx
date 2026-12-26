@@ -1,32 +1,33 @@
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import { cookies } from "next/headers"
-import {
-  Hanken_Grotesk,
-  Instrument_Serif,
-  JetBrains_Mono,
-} from "next/font/google"
+import { Noto_Sans } from "next/font/google"
 
 import "./globals.css"
 import { THEME_COOKIE, ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/sonner"
+import { TooltipProvider } from "@/components/ui/tooltip"
 import { metadataBase } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
-const sans = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-sans" })
-const display = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-display",
+const noto = Noto_Sans({
+  subsets: ["latin", "latin-ext"],
+  axes: ["wdth"],
+  variable: "--font-noto",
 })
-const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" })
 
 export const metadata: Metadata = {
   metadataBase,
-  title: "Roomkit — compose a room from a 3D sprite",
+  title: "Roomkit: your home, flat-packed",
   description:
-    "Answer five questions and get furniture picks composed into an isometric room, plus an AI photo render.",
+    "Answer five questions and get a room of real IKEA furniture, placed to the centimetre. Walk through it in 3D, then build every piece step by step.",
   icons: { icon: "/favicon.ico" },
+}
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b1b30" },
+  ],
 }
 
 export default async function RootLayout({
@@ -37,13 +38,12 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={cn(
         "font-sans antialiased",
         theme === "dark" && "dark",
-        sans.variable,
-        display.variable,
-        mono.variable
+        noto.variable
       )}
     >
       <body>
@@ -52,8 +52,8 @@ export default async function RootLayout({
           enableSystem={false}
           initialTheme={theme}
         >
-          {children}
-          <Toaster position="bottom-center" />
+          <TooltipProvider delayDuration={300}>{children}</TooltipProvider>
+          <Toaster position="top-center" />
         </ThemeProvider>
       </body>
     </html>

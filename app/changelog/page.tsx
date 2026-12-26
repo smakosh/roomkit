@@ -1,51 +1,42 @@
 import type { Metadata } from "next"
 
-import { SiteHeader } from "@/components/site-header"
+import { Page } from "@/components/site-header"
 import { formatDate, postsOf } from "@/content"
 import { headerUser } from "@/lib/server/hydrate"
 import { getSession } from "@/lib/server/session"
 
 export const metadata: Metadata = {
-  title: "Changelog — Roomkit",
+  title: "What's new, Roomkit",
   description: "What changed in Roomkit, release by release.",
 }
 
 export default async function ChangelogPage() {
   const session = await getSession()
-  const posts = postsOf("changelog")
   return (
-    <div className="paper min-h-svh">
-      <SiteHeader user={headerUser(session)} />
-      <main className="mx-auto flex max-w-3xl flex-col gap-12 px-4 py-12 sm:px-8">
-        <div className="flex flex-col gap-2">
-          <p className="font-mono text-xs tracking-wider text-muted-foreground uppercase">
-            {posts.length} releases
-          </p>
-          <h1 className="font-heading text-5xl leading-none sm:text-6xl">
-            Changelog
-          </h1>
-          <p className="text-muted-foreground">
-            What changed, when, and why it matters.
-          </p>
-        </div>
-        <ol className="relative flex flex-col gap-14 border-l border-border/70 pl-8">
-          {posts.map((p) => (
-            <li key={p.slug} id={p.slug} className="relative">
-              <span className="absolute top-1.5 -left-[2.3rem] size-3 rounded-full bg-foreground ring-4 ring-background" />
-              <time className="font-mono text-xs tracking-wider text-muted-foreground uppercase">
-                {formatDate(p.date)}
-              </time>
-              <h2 className="mt-1 font-heading text-3xl leading-tight">
-                {p.title}
-              </h2>
+    <Page user={headerUser(session)} className="shell py-10 sm:py-14">
+      <h1 className="text-[clamp(2.4rem,6vw,5rem)] tracking-[-0.05em]">
+        What’s new
+      </h1>
+      <ol className="mt-10">
+        {postsOf("changelog").map((p) => (
+          <li
+            key={p.slug}
+            id={p.slug}
+            className="grid scroll-mt-24 gap-4 border-t-[1.5px] border-foreground py-10 md:grid-cols-[12rem_1fr]"
+          >
+            <time className="num text-sm text-muted-foreground">
+              {formatDate(p.date)}
+            </time>
+            <div>
+              <h2 className="max-w-3xl text-3xl sm:text-4xl">{p.title}</h2>
               <div
-                className="prose-roomkit mt-4 text-sm"
+                className="prose-kit mt-5"
                 dangerouslySetInnerHTML={{ __html: p.html }}
               />
-            </li>
-          ))}
-        </ol>
-      </main>
-    </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </Page>
   )
 }

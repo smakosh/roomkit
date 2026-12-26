@@ -5,7 +5,13 @@ import { redirect } from "next/navigation"
 import { z } from "zod"
 
 import { COUNTRY_CODES, COUNTRY_COOKIE } from "@/lib/countries"
-import { answersSchema, designSchema, finishSchema } from "@/lib/schemas"
+import {
+  answersSchema,
+  designSchema,
+  finishSchema,
+  layoutSchema,
+  sizeSchema,
+} from "@/lib/schemas"
 import {
   deleteHome as removeHome,
   setHomePublic,
@@ -29,21 +35,8 @@ const homeInput = z.object({
           floorId: z.string().max(40),
           answers: answersSchema,
           design: designSchema,
-          layout: z
-            .array(
-              z.object({
-                key: z.string().max(60),
-                symbol: z.string().max(60),
-                x: z.number(),
-                y: z.number(),
-                z: z.number(),
-                w: z.number(),
-                h: z.number(),
-                d: z.number(),
-              })
-            )
-            .max(200)
-            .optional(),
+          size: sizeSchema.optional(),
+          layout: layoutSchema.optional(),
           finish: finishSchema.optional(),
           createdAt: z.string(),
         })

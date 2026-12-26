@@ -5,8 +5,9 @@ import { headers } from "next/headers"
 import { auth } from "@/lib/auth"
 
 export async function getSession() {
+  const sent = await headers()
   try {
-    return await auth.api.getSession({ headers: await headers() })
+    return await auth.api.getSession({ headers: sent })
   } catch (error) {
     console.error(
       "[session] database unavailable, treating as signed out",

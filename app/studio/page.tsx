@@ -2,14 +2,13 @@ import type { Metadata } from "next"
 import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
 
-import { SpriteSheet } from "@/components/sprite-sheet"
-import { Studio } from "@/components/studio"
+import { Studio } from "@/components/studio/studio"
 import { COUNTRY_CODES, COUNTRY_COOKIE, DEFAULT_COUNTRY } from "@/lib/countries"
 import { getOwnHome, listHomes } from "@/lib/server/homes"
 import { headerUser, withProducts } from "@/lib/server/hydrate"
 import { getSession } from "@/lib/server/session"
 
-export const metadata: Metadata = { title: "Studio — Roomkit" }
+export const metadata: Metadata = { title: "Studio, Roomkit" }
 
 export default async function StudioPage({
   searchParams,
@@ -31,13 +30,11 @@ export default async function StudioPage({
       : ((await listHomes(session.user.id))[0] ?? null)
   }
   return (
-    <SpriteSheet>
-      <Studio
-        key={homeId ?? (fresh ? "new" : "latest")}
-        initialHome={home ? withProducts(home) : null}
-        user={headerUser(session)}
-        country={home?.country ?? country}
-      />
-    </SpriteSheet>
+    <Studio
+      key={homeId ?? (fresh ? "new" : "latest")}
+      initialHome={home ? withProducts(home) : null}
+      user={headerUser(session)}
+      country={home?.country ?? country}
+    />
   )
 }

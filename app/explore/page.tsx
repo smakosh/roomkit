@@ -1,54 +1,41 @@
 import type { Metadata } from "next"
 
 import { HomeCard } from "@/components/home-card"
-import { SiteHeader } from "@/components/site-header"
-import { SpriteSheet } from "@/components/sprite-sheet"
+import { Page } from "@/components/site-header"
 import { listPublicHomes } from "@/lib/server/homes"
 import { headerUser, withProducts } from "@/lib/server/hydrate"
 import { getSession } from "@/lib/server/session"
 
 export const metadata: Metadata = {
-  title: "Explore homes — Roomkit",
+  title: "Shared homes, Roomkit",
   description:
-    "Whole homes composed from real IKEA pieces, shared by Roomkit users.",
+    "Homes people furnished with real IKEA pieces. Walk through any of them.",
 }
 
 export default async function ExplorePage() {
   const [session, homes] = await Promise.all([
     getSession(),
-    listPublicHomes(30),
+    listPublicHomes(48),
   ])
   return (
-    <div className="paper min-h-svh">
-      <SiteHeader user={headerUser(session)} />
-      <main className="mx-auto flex max-w-[92rem] flex-col gap-8 px-4 py-10 sm:px-8">
-        <div className="flex flex-col gap-2">
-          <p className="font-mono text-xs tracking-wider text-muted-foreground uppercase">
-            Shared by the community
-          </p>
-          <h1 className="font-heading text-5xl leading-none sm:text-6xl">
-            Explore homes
-          </h1>
+    <Page user={headerUser(session)} className="shell py-10 sm:py-14">
+      <h1 className="text-[clamp(2.4rem,6vw,5rem)] tracking-[-0.05em]">
+        Shared homes
+      </h1>
+      <p className="mt-3 mb-8 max-w-lg text-muted-foreground">
+        Open one to walk through it, copy its shopping list or build a piece.
+      </p>
+      {homes.length ? (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {homes.map((h) => (
+            <HomeCard key={h.id} home={withProducts(h)} href={`/h/${h.slug}`} />
+          ))}
         </div>
-        <SpriteSheet>
-          {homes.length ? (
-            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-              {homes.map((h, i) => (
-                <HomeCard
-                  key={h.id}
-                  home={withProducts(h)}
-                  href={`/h/${h.slug}`}
-                  index={i}
-                />
-              ))}
-            </div>
-          ) : (
-            <p className="rounded-2xl border border-dashed p-12 text-center text-muted-foreground">
-              Nobody has shared a home yet. Yours could be first.
-            </p>
-          )}
-        </SpriteSheet>
-      </main>
-    </div>
+      ) : (
+        <p className="squared rounded-2xl border-[1.5px] border-dashed border-foreground/50 bg-bench px-6 py-24 text-center text-xl font-extrabold tracking-tight">
+          Nobody has shared a home yet
+        </p>
+      )}
+    </Page>
   )
 }

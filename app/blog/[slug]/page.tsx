@@ -3,8 +3,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeftIcon } from "lucide-react"
 
-import { SiteHeader } from "@/components/site-header"
-import { Button } from "@/components/ui/button"
+import { Page } from "@/components/site-header"
 import { formatDate, postBySlug, postsOf } from "@/content"
 import { headerUser } from "@/lib/server/hydrate"
 import { getSession } from "@/lib/server/session"
@@ -17,9 +16,9 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = postBySlug((await params).slug)
-  if (!post) return { title: "Not found — Roomkit" }
+  if (!post) return { title: "Not found, Roomkit" }
   return {
-    title: `${post.title} — Roomkit`,
+    title: `${post.title}, Roomkit`,
     description: post.summary,
     openGraph: {
       title: post.title,
@@ -34,31 +33,24 @@ export default async function PostPage({ params }: Props) {
   if (!post || post.kind !== "blog") notFound()
   const session = await getSession()
   return (
-    <div className="paper min-h-svh">
-      <SiteHeader user={headerUser(session)} />
-      <main className="mx-auto flex max-w-3xl flex-col gap-8 px-4 py-12 sm:px-8">
-        <Button asChild variant="ghost" size="sm" className="self-start">
-          <Link href="/blog">
-            <ArrowLeftIcon data-icon="inline-start" />
-            Blog
-          </Link>
-        </Button>
-        <header className="flex flex-col gap-3">
-          <time className="font-mono text-xs tracking-wider text-muted-foreground uppercase">
-            {formatDate(post.date)} · {post.minutes} min read
-          </time>
-          <h1 className="font-heading text-5xl leading-[0.95] text-balance sm:text-6xl">
-            {post.title}
-          </h1>
-          <p className="text-lg text-pretty text-muted-foreground">
-            {post.summary}
-          </p>
-        </header>
-        <article
-          className="prose-roomkit"
-          dangerouslySetInnerHTML={{ __html: post.html }}
-        />
-      </main>
-    </div>
+    <Page user={headerUser(session)} className="shell py-10 sm:py-14">
+      <Link
+        href="/blog"
+        className="inline-flex items-center gap-1.5 text-sm font-bold hover:underline"
+      >
+        <ArrowLeftIcon className="size-4" />
+        Journal
+      </Link>
+      <h1 className="mt-6 max-w-5xl text-[clamp(2.2rem,5.6vw,4.8rem)] tracking-[-0.05em]">
+        {post.title}
+      </h1>
+      <p className="num mt-5 text-sm text-muted-foreground">
+        {formatDate(post.date)}, {post.minutes} min read
+      </p>
+      <article
+        className="prose-kit mt-10"
+        dangerouslySetInnerHTML={{ __html: post.html }}
+      />
+    </Page>
   )
 }
