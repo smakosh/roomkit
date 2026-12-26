@@ -1,8 +1,20 @@
 import { PRODUCTS } from "./catalog"
 import { DEFAULT_COUNTRY } from "./countries"
-import { applyLayout, composeRoom, type Composition } from "./layout"
+import {
+  applyLayout,
+  compose,
+  layoutDiff,
+  quantities,
+  type Composition,
+} from "./layout"
 import { roomLabel } from "./options"
-import type { Floor, Home, HomeData, RoomDesign } from "./types"
+import type {
+  Floor,
+  Home,
+  HomeData,
+  RoomDesign,
+  LocalizedProduct,
+} from "./types"
 
 export const FLOOR_NAMES = [
   "Ground floor",
@@ -47,20 +59,69 @@ export function roomName(room: RoomDesign, all: RoomDesign[]) {
   return `${label} ${same.indexOf(room) + 1}`
 }
 
+export const sizeOfRoom = (room: Pick<RoomDesign, "size" | "answers">) =>
+  room.size ?? room.answers.size
+
 export function composeDesign(room: RoomDesign): {
   original: Composition
   composition: Composition
 } {
-  const original = composeRoom(room.answers.room, room.design.items)
+  const original = compose(
+    room.answers.room,
+    room.design.items,
+    sizeOfRoom(room)
+  )
   return { original, composition: applyLayout(original, room.layout) }
 }
 
+export const saveLayout = (original: Composition, composition: Composition) => {
+  const diff = layoutDiff(original, composition)
+  return diff.length ? diff : undefined
+}
+
+export interface Line {
+  productId: string
+  count: number
+  each: number
+  total: number
+}
+
+export function linesOf(
+  design: RoomDesign["design"],
+  composition: Composition
+): Line[] {
+  const count = quantities(composition)
+  return design.items.flatMap(({ productId }) => {
+    const p = PRODUCTS.get(productId)
+    if (!p) return []
+    const n = Math.max(1, count.get(productId) ?? 0)
+    return [{ productId, count: n, each: p.price, total: p.price * n }]
+  })
+}
+
+export function sumOf(
+  lines: Line[],
+  local: (id: string) => LocalizedProduct | undefined
+) {
+  const here = lines.map((l) => local(l.productId))
+  const currency = here[0]?.currency
+  const known =
+    currency !== undefined &&
+    currency !== "USD" &&
+    here.every((p) => p?.price && p.currency === currency)
+  const value = lines.reduce(
+    (s, l, i) => s + (known ? (here[i]?.price ?? 0) : l.each) * l.count,
+    0
+  )
+  return {
+    value: Math.round(value * 100) / 100,
+    currency: known ? currency : "USD",
+  }
+}
+
 export function roomTotal(room: RoomDesign) {
-  const own = new Map(room.design.products?.map((p) => [p.id, p]) ?? [])
-  return room.design.items.reduce(
-    (s, i) =>
-      s +
-      (own.get(i.productId)?.price ?? PRODUCTS.get(i.productId)?.price ?? 0),
+  return linesOf(room.design, composeDesign(room).composition).reduce(
+    (s, l) => s + l.total,
     0
   )
 }

@@ -1,3 +1,5 @@
+import type { Spec } from "./model"
+
 export const ROOM_TYPES = [
   "living",
   "bedroom",
@@ -84,10 +86,35 @@ export type Category =
   | "crib"
   | "shoe-storage"
   | "lounger"
+  | "pantry"
+  | "wall-shelf"
+  | "wall-art"
+  | "curtain"
+  | "cushion"
+  | "stool"
+  | "cart"
+  | "high-chair"
+  | "parasol"
+  | "play"
+  | "grill"
+  | "basket"
+  | "dressing-table"
+
+export interface Size {
+  w: number
+  d: number
+  h: number
+}
+
+export interface Surface {
+  y: number
+  w: number
+  d: number
+  z: number
+}
 
 export interface Product {
   id: string
-  sprite: string
   name: string
   maker: string
   rooms: RoomType[]
@@ -97,21 +124,19 @@ export interface Product {
   price: number
   materials: string[]
   description: string
+  dims: Size
+  spec: Spec
   hosts?: Category[]
   type?: string
   url?: string
   image?: string
+  crop?: [x: number, y: number, w: number, h: number]
   colors?: string[]
   rating?: { value: number; count: number }
-  dims?: { w: number; d: number; h: number }
-  model?: string
-  sprites?: Record<string, SpriteEntry>
   outdoor?: boolean
-}
-
-export interface SpriteEntry {
-  viewBox: number[]
-  size: number[]
+  top?: Surface
+  seat?: Surface
+  manual?: { key: string; steps: number; minutes: number; people: number }
 }
 
 export interface Palette {
@@ -132,12 +157,14 @@ export interface Answers {
   budget: "lean" | "balanced" | "splurge"
   focus: string
   notes?: string
+  size?: RoomSize
 }
 
 export interface PickedItem {
   productId: string
   reason: string
   score?: number
+  extra?: boolean
 }
 
 export const ENGINE_MODES = ["instant", "embedding", "llm", "decision"] as const
@@ -159,14 +186,20 @@ export interface Design {
   }
 }
 
+export type Turn = 0 | 1 | 2 | 3
+
 export interface PlacedOverride {
   key: string
-  symbol: string
+  productId?: string
   x: number
   y: number
   z: number
+  turn: Turn
+  gone?: boolean
+}
+
+export interface RoomSize {
   w: number
-  h: number
   d: number
 }
 
@@ -201,6 +234,7 @@ export interface RoomDesign {
   floorId: string
   answers: Answers
   design: Design
+  size?: RoomSize
   layout?: PlacedOverride[]
   finish?: Finish
   createdAt: string
@@ -214,6 +248,7 @@ export interface Floor {
 export interface HomeData {
   floors: Floor[]
   rooms: RoomDesign[]
+  preview?: string
 }
 
 export interface Home {
@@ -223,6 +258,7 @@ export interface Home {
   data: HomeData
   public: boolean
   slug: string
+  pictured?: boolean
   createdAt: string
   updatedAt: string
 }

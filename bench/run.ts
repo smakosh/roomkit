@@ -1,4 +1,6 @@
-import { CATALOG, productText } from "@/lib/catalog"
+import { productText } from "@/lib/catalog"
+
+import { CATALOG } from "./catalog"
 import { BRIEFS, REPEAT_BRIEFS } from "./briefs"
 import {
   accessCookie,

@@ -2,96 +2,76 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { GlobeIcon, LockIcon } from "lucide-react"
 
-import { RoomScene } from "@/components/room-scene"
-import { useSpriteReady } from "@/components/sprite-sheet"
-import { Badge } from "@/components/ui/badge"
-import { Card } from "@/components/ui/card"
-import { Skeleton } from "@/components/ui/skeleton"
+import { Price } from "@/components/brand"
+import { Drawing } from "@/components/drawing"
+import { useMounted } from "@/hooks/use-mounted"
 import { registerProducts } from "@/lib/catalog"
-import { countryOf, formatMoney } from "@/lib/countries"
+import { countryOf } from "@/lib/countries"
 import { composeDesign, homeTotal } from "@/lib/home"
-import { loadProductSprites } from "@/lib/product-sprites"
 import type { Home } from "@/lib/types"
 
-export function HomeCard({
-  home,
-  href,
-  index = 0,
-  owner = false,
-}: {
-  home: Home
-  href: string
-  index?: number
-  owner?: boolean
-}) {
-  const spriteReady = useSpriteReady()
-  const first = home.data.rooms[0]
-  const [ready, setReady] = React.useState(false)
+export function HomeCard({ home, href }: { home: Home; href: string }) {
+  const box = React.useRef<HTMLDivElement>(null)
+  const [seen, setSeen] = React.useState(false)
+  const ready = useMounted()
+  const [first] = home.data.rooms
+  const count = home.data.rooms.length
+  const view = React.useMemo(() => {
+    for (const r of home.data.rooms) registerProducts(r.design.products ?? [])
+    return {
+      composition: first ? composeDesign(first).composition : null,
+      total: Math.round(homeTotal(home.data)),
+    }
+  }, [home, first])
   React.useEffect(() => {
-    if (!first) return
-    registerProducts(first.design.products ?? [])
-    loadProductSprites(first.design.products ?? []).finally(() =>
-      setReady(true)
+    const el = box.current
+    if (!el) return
+    const io = new IntersectionObserver(
+      ([e]) => e.isIntersecting && setSeen(true),
+      { rootMargin: "400px" }
     )
-  }, [first])
-  const scene = React.useMemo(() => {
-    if (!first) return null
-    registerProducts(first.design.products ?? [])
-    return composeDesign(first).composition
-  }, [first])
-  const market = countryOf(home.country)
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
   return (
     <Link
       href={href}
-      className="rise-in block"
-      style={{ animationDelay: `${index * 70}ms` }}
+      className="group flex flex-col overflow-hidden rounded-2xl border-[1.5px] border-border bg-card transition-colors hover:border-foreground"
     >
-      <Card className="gap-0 overflow-hidden p-0 transition-shadow hover:shadow-lg">
-        {scene && first ? (
-          spriteReady && ready ? (
-            <RoomScene
-              composition={scene}
+      <div
+        ref={box}
+        className="squared grid aspect-[4/3] place-items-center bg-bench p-5"
+      >
+        {!first ? (
+          <span className="text-sm font-bold text-muted-foreground">
+            No rooms yet
+          </span>
+        ) : (
+          ready &&
+          seen &&
+          view.composition && (
+            <Drawing
+              composition={view.composition}
               palette={first.design.palette}
               lighting={first.design.lighting}
-              finish={first.finish}
-              showMarkers={false}
-              animate={false}
-              className="aspect-[5/4] w-full"
+              {...(first.finish ? { finish: first.finish } : {})}
+              label={home.title}
+              className="rise-in max-h-full transition-transform duration-500 group-hover:scale-[1.03]"
             />
-          ) : (
-            <Skeleton className="aspect-[5/4] w-full" />
           )
-        ) : (
-          <div className="flex aspect-[5/4] items-center justify-center text-sm text-muted-foreground">
-            Empty home
-          </div>
         )}
-        <div className="flex items-center gap-3 border-t px-4 py-3">
-          <div className="min-w-0">
-            <p className="truncate font-heading text-xl leading-none">
-              {home.title}
-            </p>
-            <p className="truncate text-xs text-muted-foreground">
-              {home.data.floors.length}{" "}
-              {home.data.floors.length === 1 ? "floor" : "floors"} ·{" "}
-              {home.data.rooms.length}{" "}
-              {home.data.rooms.length === 1 ? "room" : "rooms"} · {market.flag}{" "}
-              {formatMoney(homeTotal(home.data), "USD")}
-            </p>
-          </div>
-          {owner && (
-            <Badge
-              variant="outline"
-              className="ml-auto gap-1 text-muted-foreground"
-            >
-              {home.public ? <GlobeIcon /> : <LockIcon />}
-              {home.public ? "Public" : "Private"}
-            </Badge>
-          )}
+      </div>
+      <div className="flex items-end justify-between gap-4 border-t-[1.5px] border-inherit p-4">
+        <div className="min-w-0">
+          <h3 className="truncate text-xl">{home.title}</h3>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {count} {count === 1 ? "room" : "rooms"},{" "}
+            {countryOf(home.country).label}
+          </p>
         </div>
-      </Card>
+        {count > 0 && <Price value={view.total} className="text-2xl" />}
+      </div>
     </Link>
   )
 }

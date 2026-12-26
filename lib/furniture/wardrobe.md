@@ -29,59 +29,13 @@ Hidden storage for clothes and linen.
 - A wardrobe whose doors hit the bed.
 - Placing it where it blocks the window or the light switch.
 
-<!-- Everything below is generated from lib/catalog.ts and lib/layout.ts by `npm run guides`. Edit above this line. -->
+<!-- Everything below is generated from data/ikea/catalog.json by `npm run guides`. Edit above this line. -->
 
 ## At a glance
 
-- Rooms: living room, bedroom.
-- Pieces in the catalog: 2.
-- Price range: $640 to $990.
-- Sizes: 80 cm wide, 50 cm deep, 170 cm high.
-- Styles covered: modern, scandinavian, japandi, classic.
-- Essential in: walk-in closet.
-
-## Placement in the room
-
-- Stands on the floor with its back against a wall.
-- Goes on any free stretch of wall, close to the other furniture.
-- Placement order: 15 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
-
-## Budget
-
-- Lean: Slim Tall Cabinet ($640).
-- Splurge: Armoire Wardrobe ($990).
-
-## Style match
-
-- Modern: Slim Tall Cabinet.
-- Scandinavian: Armoire Wardrobe.
-- Industrial: no exact match, pick the most neutral piece.
-- Bohemian: no exact match, pick the most neutral piece.
-- Japandi: Slim Tall Cabinet.
-- Classic: Armoire Wardrobe.
-
-## Pieces
-
-### Armoire Wardrobe
-
-- Id: `bookcaseClosedDoors`
-- Maker: Casa Lume
-- Rooms: bedroom
-- Price: $990 (most expensive)
-- Styles: classic, scandinavian
-- Materials: oak, brass hinges
-- Size: 80 W x 50 D x 170 H cm
-- Placement: Stands on the floor with its back against a wall.
-- Tall wardrobe with doors and hanging space. Keeps clothes out of sight.
-
-### Slim Tall Cabinet
-
-- Id: `bookcaseClosed`
-- Maker: Casa Lume
-- Rooms: bedroom, living room
-- Price: $640 (cheapest)
-- Styles: japandi, modern
-- Materials: ash
-- Size: 80 W x 50 D x 170 H cm
-- Placement: Stands on the floor with its back against a wall.
-- Narrow tall cabinet for linens and accessories in tight rooms.
+- 300 products in the catalog, $190 to 1630.
+- Sizes in cm: 60 to 255 wide, 38 to 66 deep, 176 to 237 high.
+- Best known series: PAX, AURDAL, BRIMNES, ELVARLI, BOAXEL, KLEPPSTAD, RAKKESTAD, ÖVERSIDAN.
+- Styles: scandinavian 242, modern 102, industrial 41, japandi 10, classic 9.
+- Every closet gets one.
+- 300 have a 3D manual, 90 to 360 minutes to build.

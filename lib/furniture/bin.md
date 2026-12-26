@@ -25,46 +25,13 @@ A practical pedal bin.
 
 - Spending a slot on a bin before the room has its essentials and storage.
 
-<!-- Everything below is generated from lib/catalog.ts and lib/layout.ts by `npm run guides`. Edit above this line. -->
+<!-- Everything below is generated from data/ikea/catalog.json by `npm run guides`. Edit above this line. -->
 
 ## At a glance
 
-- Rooms: kitchen, bathroom.
-- Pieces in the catalog: 1.
-- Price range: $70.
-- Sizes: 42 cm wide, 47 cm deep, 86 cm high.
-- Styles covered: modern.
-- Optional: chosen only when the brief calls for it.
-
-## Placement in the room
-
-- Stands on the floor, tucked into a corner.
-- Goes into a free corner, as close as possible to the counter, sink or toilet.
-- Placement order: 29 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
-
-## Budget
-
-- Only one option at $70, whatever the budget.
-
-## Style match
-
-- Modern: Pedal Bin.
-- Scandinavian: no exact match, pick the most neutral piece.
-- Industrial: no exact match, pick the most neutral piece.
-- Bohemian: no exact match, pick the most neutral piece.
-- Japandi: no exact match, pick the most neutral piece.
-- Classic: no exact match, pick the most neutral piece.
-
-## Pieces
-
-### Pedal Bin
-
-- Id: `trashcan`
-- Maker: Forma
-- Rooms: kitchen, bathroom
-- Price: $70
-- Styles: modern
-- Materials: steel
-- Size: 42 W x 47 D x 86 H cm
-- Placement: Stands on the floor, tucked into a corner.
-- Soft-close pedal bin.
+- 30 products in the catalog, $2 to 45.
+- Sizes in cm: 18 to 40 wide, 18 to 34 deep, 24 to 45 high.
+- Best known series: HÄCKSAX, STENTRAPPA, FNISS, BROGRUND, KNÖCKLA, HÅLLBAR, EKOLN, GANSJÖN.
+- Styles: modern 26, scandinavian 11, industrial 6, bohemian 2, classic 1.
+- A finishing touch in: kitchen.
+- 19 have a 3D manual, 2 to 30 minutes to build.

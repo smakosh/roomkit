@@ -30,61 +30,13 @@ Sound for music and films.
 - Tower speakers in a small room or a quiet, reading-first brief.
 - Hiding speakers behind furniture.
 
-<!-- Everything below is generated from lib/catalog.ts and lib/layout.ts by `npm run guides`. Edit above this line. -->
+<!-- Everything below is generated from data/ikea/catalog.json by `npm run guides`. Edit above this line. -->
 
 ## At a glance
 
-- Rooms: living room, kitchen.
-- Pieces in the catalog: 2.
-- Price range: $140 to $640.
-- Sizes: 30-63 cm wide, 20-30 cm deep, 46-127 cm high.
-- Styles covered: modern, industrial, bohemian, classic.
-- Optional: chosen only when the brief calls for it.
-
-## Placement in the room
-
-- Tower Speakers: stands on the floor, tucked into a corner.
-- Wave Radio: sits on top of another piece.
-- Placed right beside the media when the room has one.
-- Sits on: side table, counter, media or nightstand (first one with free space).
-- Placement order: 25 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
-
-## Budget
-
-- Lean: Wave Radio ($140).
-- Splurge: Tower Speakers ($640).
-
-## Style match
-
-- Modern: Tower Speakers.
-- Scandinavian: no exact match, pick the most neutral piece.
-- Industrial: Tower Speakers.
-- Bohemian: Wave Radio.
-- Japandi: no exact match, pick the most neutral piece.
-- Classic: Wave Radio.
-
-## Pieces
-
-### Tower Speakers
-
-- Id: `speaker`
-- Maker: Kairo
-- Rooms: living room
-- Price: $640 (most expensive)
-- Styles: modern, industrial
-- Materials: walnut, fabric grille
-- Size: 30 W x 30 D x 127 H cm
-- Placement: Stands on the floor, tucked into a corner.
-- Floor-standing speakers for rich music and cinema sound.
-
-### Wave Radio
-
-- Id: `radio`
-- Maker: Kairo
-- Rooms: living room, kitchen
-- Price: $140 (cheapest)
-- Styles: classic, bohemian
-- Materials: walnut, brass dial
-- Size: 63 W x 20 D x 46 H cm
-- Placement: Sits on top of another piece. Sits on: side table, counter, media or nightstand.
-- Retro-styled internet radio. Music while cooking or reading.
+- 29 products in the catalog, $10 to 100.
+- Sizes in cm: 7 to 45 wide, 6 to 20 deep, 7 to 46 high.
+- Best known series: SOLSKYDD, VAPPEBY, KALLSUP, NATTBAD, BLOMPRAKT, KULGLASS, GREJSIMOJS, BADKRUKA.
+- Styles: modern 26, bohemian 11, scandinavian 8, industrial 2, japandi 1, classic 1.
+- Needs one of: media, sideboard, shelving, side-table, dresser.
+- 17 have a 3D manual, 2 to 25 minutes to build.

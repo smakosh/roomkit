@@ -1,11 +1,12 @@
 import "server-only"
 
 import data from "@/data/ikea/catalog.json"
-import { CATALOG, PRODUCTS, registerProducts } from "@/lib/catalog"
-import { ROOMS } from "@/lib/layout"
+import { PRODUCTS, registerProducts } from "@/lib/catalog"
+import { ROOM_SIZES } from "@/lib/layout/room"
 import { PALETTES, roomLabel, styleLabel } from "@/lib/options"
 import {
   ESSENTIALS,
+  FINISHING,
   MAX_ITEMS,
   ROOM_CATEGORIES,
   selectItems,
@@ -19,19 +20,18 @@ import {
   type Palette,
   type PickedItem,
   type Product,
+  type RoomSize,
   type RoomType,
 } from "@/lib/types"
 
-type Entry = Omit<Product, "rooms">
-
 const KIDS =
-  /\b(child|children|child's|children's|kids?|junior|toddler|baby|crib)\b/i
+  /\b(child|children|child's|children's|kids?|junior|toddler|baby|crib|doll)\b/i
 const YOUNG: RoomType[] = ["kids", "nursery"]
 
 const forKids = (p: Pick<Product, "type" | "category">) =>
-  p.category === "crib" || KIDS.test(p.type ?? "")
+  p.category === "crib" || p.category === "play" || KIDS.test(p.type ?? "")
 
-export const IKEA: Product[] = (data as unknown as Entry[]).map((p) => ({
+export const IKEA: Product[] = (data as unknown as Product[]).map((p) => ({
   ...p,
   rooms: ROOM_TYPES.filter(
     (r) =>
@@ -47,21 +47,61 @@ const byCategory = new Map<Category, Product[]>()
 for (const p of IKEA)
   byCategory.set(p.category, [...(byCategory.get(p.category) ?? []), p])
 
-export function poolForRoom(room: RoomType) {
+export const roomSizeOf = (a: Answers): RoomSize => a.size ?? ROOM_SIZES[a.room]
+
+export function fitsRoom(p: Product, size: RoomSize) {
+  const [long, short] = [Math.max(size.w, size.d), Math.min(size.w, size.d)]
+  const { w, d, h } = p.dims
+  const wide = Math.max(w, d)
+  const deep = Math.min(w, d)
+  if (h > 246) return false
+  switch (p.category) {
+    case "rug":
+      return wide <= long - 50 && deep <= short - 50
+    case "sofa":
+      return w <= long - 40 && d <= short * 0.62
+    case "bed":
+    case "crib":
+      return deep <= long - 60 && wide <= short - 45
+    case "dining-table":
+      return deep <= short - 150 && wide <= long - 130
+    case "bar":
+      return deep <= short - 170 && wide <= long - 120
+    case "wardrobe":
+    case "shelving":
+    case "media":
+    case "sideboard":
+      return w <= long * 0.62 && d <= short * 0.3
+    case "curtain":
+    case "cushion":
+      return true
+    default:
+      return wide <= long * 0.6 && deep <= short * 0.55
+  }
+}
+
+const isDaybed = (p: Product) =>
+  p.spec.family === "bed" && p.spec.kind !== "frame" && p.spec.kind !== "canopy"
+
+const empty = (p: Product) =>
+  p.spec.family === "plant" && p.spec.plant === "none"
+
+export function poolForRoom(room: RoomType, size: RoomSize = ROOM_SIZES[room]) {
   return ROOM_CATEGORIES[room].flatMap((c) => {
-    const ikea = byCategory.get(c)?.filter((p) => p.rooms.includes(room))
-    return ikea?.length ? ikea : CATALOG.filter((p) => p.category === c)
+    const mine = byCategory.get(c)?.filter((p) => p.rooms.includes(room)) ?? []
+    const fits = mine.filter((p) => fitsRoom(p, size) && !empty(p))
+    return fits.length ? fits : mine
   })
 }
 
-export function productsFor(items: PickedItem[]) {
+export function productsFor(items: Pick<PickedItem, "productId">[]) {
   return items
     .map((i) => PRODUCTS.get(i.productId))
     .filter((p): p is Product => Boolean(p))
 }
 
 const FOCUS_HINTS: [RegExp, Category[]][] = [
-  [/movie|gaming|tv/, ["media", "tv", "audio", "sofa", "lamp-floor"]],
+  [/movie|gaming|tv/, ["media", "audio", "sofa", "lamp-floor", "ottoman"]],
   [
     /host|entertain|dinner|part(y|ies)|gather|seats|meals/,
     [
@@ -76,15 +116,15 @@ const FOCUS_HINTS: [RegExp, Category[]][] = [
   ],
   [
     /read|book|music|plant/,
-    ["shelving", "armchair", "lamp-floor", "plant", "audio", "ottoman"],
+    ["shelving", "armchair", "lamp-floor", "plant", "side-table", "audio"],
   ],
   [
     /work|focus|call|creative|homework|paper|files|sketch/,
-    ["desk", "desk-chair", "lamp-table", "shelving", "computer"],
+    ["desk", "desk-chair", "lamp-table", "shelving", "wall-shelf"],
   ],
   [
     /sleep|rest|nap|calm|night/,
-    ["nightstand", "lamp-table", "rug", "wardrobe", "lamp-wall"],
+    ["nightstand", "lamp-table", "curtain", "rug", "wardrobe"],
   ],
   [
     /storage|toy|clothes|wardrobe|shoes|supplies|hid|files|grows/,
@@ -96,44 +136,42 @@ const FOCUS_HINTS: [RegExp, Category[]][] = [
       "bath-storage",
       "upper-cabinet",
       "sideboard",
-      "bench",
+      "basket",
     ],
   ],
-  [/kid|play|sleepover/, ["rug", "shelving", "bench", "desk", "desk-chair"]],
+  [
+    /kid|play|sleepover/,
+    ["play", "rug", "shelving", "stool", "desk", "desk-chair"],
+  ],
   [
     /cook|coffee|breakfast|eat/,
     [
       "counter",
       "upper-cabinet",
+      "hood",
       "appliance",
       "bar",
       "bar-stool",
-      "hood",
       "dining-table",
+      "cart",
     ],
   ],
-  [/spa|soak/, ["bathtub", "plant", "rug", "bath-storage"]],
+  [/spa|soak/, ["plant", "rug", "stool", "bath-storage"]],
   [
     /laundry|fold|dry|sort/,
-    ["laundry", "counter", "shelving", "upper-cabinet"],
+    ["laundry", "counter", "shelving", "upper-cabinet", "basket"],
   ],
   [/feed|chang|diaper/, ["armchair", "dresser", "ottoman", "lamp-floor"]],
   [
     /impression|welcome|keys|mail|bags|family drop|narrow/,
-    ["mirror", "coat-rack", "side-table", "lamp-table", "shoe-storage", "rug"],
+    ["mirror", "coat-rack", "side-table", "shoe-storage", "rug"],
   ],
   [
     /ready|boutique|accessor|display|glass/,
-    [
-      "mirror",
-      "ottoman",
-      "bench",
-      "dresser",
-      "lamp-floor",
-      "sideboard",
-      "shelving",
-    ],
+    ["mirror", "ottoman", "bench", "dresser", "sideboard", "shelving"],
   ],
+  [/sunbath|loung/, ["lounger", "sofa", "armchair", "parasol"]],
+  [/grill|barbecue|al fresco/, ["grill", "dining-table", "parasol"]],
 ]
 
 function focusCategories(a: Answers) {
@@ -144,11 +182,12 @@ function focusCategories(a: Answers) {
 }
 
 const rgb = (hex: string) =>
-  [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as [
-    number,
-    number,
-    number,
-  ]
+  [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+
+const apart = (a: string, b: string) => {
+  const [p, q] = [rgb(a), rgb(b)]
+  return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) / 441
+}
 
 function colorAffinity(p: Product, palette: Palette) {
   if (!p.colors?.length) return 0.5
@@ -159,22 +198,22 @@ function colorAffinity(p: Product, palette: Palette) {
     palette.linen,
     palette.floor,
   ]
-  const best = Math.min(
-    ...p.colors.flatMap((c) =>
-      targets.map((t) => {
-        const [a, b] = [rgb(c), rgb(t)]
-        return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
-      })
-    )
+  return (
+    1 - Math.min(...p.colors.flatMap((c) => targets.map((t) => apart(c, t))))
   )
-  return 1 - best / 441
 }
 
-function priceRank(p: Product, peers: Product[]) {
-  const prices = peers.map((q) => q.price)
-  const min = Math.min(...prices)
-  const max = Math.max(...prices)
-  return max === min ? 0.5 : (p.price - min) / (max - min)
+function priceRanks(pool: Product[]) {
+  const peers = new Map<Category, number[]>()
+  for (const p of pool)
+    peers.set(p.category, [...(peers.get(p.category) ?? []), p.price])
+  for (const list of peers.values()) list.sort((a, b) => a - b)
+  return (p: Product) => {
+    const list = peers.get(p.category)!
+    return list.length < 2
+      ? 0.5
+      : list.findIndex((v) => v >= p.price) / (list.length - 1)
+  }
 }
 
 const tokens = (s: string) =>
@@ -190,39 +229,49 @@ interface Scored {
   affinity: number
 }
 
+const IDEAL: Partial<Record<Category, number>> = {
+  sofa: 0.42,
+  bed: 0.4,
+  media: 0.36,
+  shelving: 0.24,
+  wardrobe: 0.34,
+  "dining-table": 0.36,
+  desk: 0.36,
+  sideboard: 0.34,
+  dresser: 0.26,
+  vanity: 0.28,
+}
+
 function scoreProducts(a: Answers, pool: Product[], jitter: number): Scored[] {
   const palette = (PALETTES[a.palette] ?? PALETTES.oat).colors
-  const room = ROOMS[a.room]
+  const size = roomSizeOf(a)
+  const [long, short] = [Math.max(size.w, size.d), Math.min(size.w, size.d)]
   const notes = new Set(tokens(a.notes ?? ""))
-  const peers = new Map<Category, Product[]>()
-  for (const p of pool)
-    peers.set(p.category, [...(peers.get(p.category) ?? []), p])
+  const rankOf = priceRanks(pool)
   const sign = { lean: -1, balanced: 0, splurge: 1 }[a.budget]
   return pool.map((p) => {
-    const rank = priceRank(p, peers.get(p.category)!)
+    const rank = rankOf(p)
     const affinity = colorAffinity(p, palette)
     const style =
-      p.styles[0] === a.style ? 1 : p.styles.includes(a.style) ? 0.7 : 0
+      p.styles[0] === a.style ? 1 : p.styles.includes(a.style) ? 0.72 : 0
     const budget =
-      sign === 0 ? -Math.abs(rank - 0.5) * 0.4 : (rank * 2 - 1) * sign * 0.45
+      sign === 0 ? -Math.abs(rank - 0.5) * 0.5 : (rank * 2 - 1) * sign * 0.45
     const rating = p.rating
-      ? (p.rating.value - 3.8) * 0.2 + Math.log10(p.rating.count + 1) * 0.06
+      ? (p.rating.value - 3.8) * 0.2 + Math.log10(p.rating.count + 1) * 0.07
       : 0
-    const words = tokens(
-      `${p.name} ${p.type ?? ""} ${p.description} ${p.materials.join(" ")}`
-    )
-    const hits = words.filter((w) => notes.has(w)).length
-    const w = (p.dims?.w ?? 0) / 200
-    const fits = w <= Math.max(room.w, room.d) - 0.2 ? 0 : -5
-    const area = (w * (p.dims?.d ?? 0)) / 200 / (room.w * room.d)
-    const young = YOUNG.includes(a.room) && forKids(p) ? 0.6 : 0
-    const bulky =
-      ["sofa", "wardrobe", "shelving", "bed"].includes(p.category) &&
-      w > room.w * 0.4
-        ? -1
+    const hits = notes.size
+      ? tokens(
+          `${p.name} ${p.type ?? ""} ${p.description} ${p.materials.join(" ")}`
+        ).filter((w) => notes.has(w)).length
+      : 0
+    const share = Math.max(p.dims.w, p.dims.d) / long
+    const ideal = IDEAL[p.category]
+    const scale = ideal ? -Math.abs(share - ideal) * 1.3 : 0
+    const rug =
+      p.category === "rug"
+        ? -Math.abs((p.dims.w * p.dims.d) / (long * short) - 0.2) * 3
         : 0
-    const rugFit =
-      p.category !== "rug" ? 0 : area > 0.3 ? -1.5 : area < 0.03 ? -0.4 : 0
+    const young = YOUNG.includes(a.room) && forKids(p) ? 0.6 : 0
     return {
       p,
       rank,
@@ -233,17 +282,17 @@ function scoreProducts(a: Answers, pool: Product[], jitter: number): Scored[] {
         budget +
         rating +
         Math.min(hits, 3) * 0.35 +
-        fits +
-        rugFit +
+        scale +
+        rug +
         young +
-        bulky +
+        (a.room === "bedroom" && isDaybed(p) ? -0.8 : 0) +
         Math.random() * jitter,
     }
   })
 }
 
 export function shortlist(a: Answers, perCategory: number, jitter = 0.1) {
-  const scored = scoreProducts(a, poolForRoom(a.room), jitter)
+  const scored = scoreProducts(a, poolForRoom(a.room, roomSizeOf(a)), jitter)
   const groups = new Map<Category, Scored[]>()
   for (const s of scored)
     groups.set(s.p.category, [...(groups.get(s.p.category) ?? []), s])
@@ -256,28 +305,89 @@ export function shortlist(a: Answers, perCategory: number, jitter = 0.1) {
 }
 
 const money = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`
+const family = (p: Product) => p.name.split(/[\s/]/)[0]
+
+function kinship(p: Product, chosen: Product[]) {
+  if (!chosen.length) return 0
+  const same = chosen.some((q) => family(q) === family(p)) ? 0.5 : 0
+  const main = p.colors?.[0]
+  if (!main) return same
+  const near = Math.min(
+    ...chosen.flatMap((q) =>
+      (q.colors ?? []).slice(0, 2).map((c) => apart(c, main))
+    )
+  )
+  return same + (Number.isFinite(near) ? (0.35 - near) * 0.8 : 0)
+}
 
 function reasonFor(s: Scored, a: Answers, boosted: Set<Category>) {
   const { p, rank, affinity } = s
-  const kind = (p.type ?? p.category).toLowerCase()
   const style = styleLabel(a.style)
+  const [first] = p.description.split(/(?<=[.!?])\s/)
+  const about = first && first.length < 170 ? first : ""
   const fit = p.styles.includes(a.style)
     ? `${style} through and through`
-    : `quiet enough to sit in a ${style.toLowerCase()} room`
-  const made = p.materials.length
-    ? ` in ${p.materials.slice(0, 2).join(" and ")}`
-    : ""
+    : `Quiet enough for a ${style.toLowerCase()} room`
   const price =
     a.budget === "lean" && rank < 0.35
-      ? `one of the most affordable picks at ${money(p.price)}`
+      ? `, and among the cheapest at ${money(p.price)}`
       : a.budget === "splurge" && rank > 0.6
-        ? `a statement piece at ${money(p.price)}`
-        : `${money(p.price)}, sensibly priced for a ${a.budget} budget`
-  const extras = [
-    affinity > 0.82 ? "its colour picks up your palette" : "",
-    boosted.has(p.category) ? `it earns its place for ${a.focus}` : "",
-  ].filter(Boolean)
-  return `${/^[aeiou]/.test(kind) ? "An" : "A"} ${kind}${made}, ${fit}; ${price}${extras.length ? `, and ${extras.join(" and ")}` : ""}.`
+        ? `, and the statement piece at ${money(p.price)}`
+        : affinity > 0.86
+          ? ", and it picks up your palette"
+          : ""
+  return [
+    about,
+    `${fit}${price}.`,
+    boosted.has(p.category) ? `Earns its place for ${a.focus}.` : "",
+  ]
+    .filter(Boolean)
+    .join(" ")
+}
+
+const NOTE: Partial<Record<Category, string>> = {
+  rug: "Pulls the seats together and softens the floor.",
+  curtain: "Hung wider than the window, so the room looks taller.",
+  "wall-art": "Hangs at eye level above the biggest piece.",
+  cushion: "The cheapest way to repeat your accent colour.",
+  plant: "Something alive for the empty corner.",
+  "lamp-floor": "A low light for the evening.",
+  "lamp-table": "A second, smaller pool of light.",
+  "lamp-ceiling": "Hangs over the middle of the room.",
+  "lamp-wall": "Light without taking up a surface.",
+  mirror: "Doubles the daylight.",
+  basket: "Hides what has no other home.",
+  "upper-cabinet": "Storage above the worktop, clear of the window.",
+  hood: "Centred over the hob.",
+  parasol: "Shade where you sit.",
+}
+
+export function finishing(a: Answers, picked: Product[]): PickedItem[] {
+  const pool = poolForRoom(a.room, roomSizeOf(a))
+  const have = new Set(picked.map((p) => p.category))
+  const chosen = [...picked]
+  const out: PickedItem[] = []
+  const spend = picked.reduce((s, p) => s + p.price, 0)
+  for (const group of FINISHING[a.room]) {
+    if (group.some((c) => have.has(c))) continue
+    const [best] = scoreProducts(
+      a,
+      pool.filter((p) => group.includes(p.category)),
+      0.35
+    )
+      .filter((s) => s.p.price <= Math.max(60, spend * 0.22))
+      .map((s) => ({ ...s, score: s.score + kinship(s.p, chosen) }))
+      .sort((x, y) => y.score - x.score)
+    if (!best) continue
+    have.add(best.p.category)
+    chosen.push(best.p)
+    out.push({
+      productId: best.p.id,
+      reason: NOTE[best.p.category] ?? "Rounds off the room.",
+      extra: true,
+    })
+  }
+  return out
 }
 
 export async function recommendInstant(
@@ -285,31 +395,44 @@ export async function recommendInstant(
   model: string
 ): Promise<Design> {
   const started = Date.now()
-  const pool = poolForRoom(answers.room)
-  const scored = scoreProducts(answers, pool, 0.45)
+  const pool = poolForRoom(answers.room, roomSizeOf(answers))
   const boosted = focusCategories(answers)
   const order = ROOM_CATEGORIES[answers.room]
   const essential = new Set(ESSENTIALS[answers.room].flat())
+  const light = new Set(FINISHING[answers.room].flat())
   const notes = (answers.notes ?? "").toLowerCase()
   const catScore = new Map(
     order.map((c, i) => [
       c,
       (essential.has(c) ? 2 : 0) +
         (1 - i / order.length) +
-        (boosted.has(c) ? 0.7 : 0) +
-        (notes.includes(c.replace("-", " ")) ? 1.2 : 0) +
-        Math.random() * 0.6,
+        (boosted.has(c) ? 0.8 : 0) +
+        (notes.includes(c.replace("-", " ")) ? 1.2 : 0) -
+        (light.has(c) && !boosted.has(c) ? 0.7 : 0) +
+        Math.random() * 0.5,
     ])
   )
   const groups = new Map<Category, Scored[]>()
-  for (const s of scored)
+  for (const s of scoreProducts(answers, pool, 0.45))
     groups.set(s.p.category, [...(groups.get(s.p.category) ?? []), s])
-  for (const list of groups.values()) list.sort((x, y) => y.score - x.score)
   const cats = [...groups.keys()].sort(
     (x, y) => catScore.get(y)! - catScore.get(x)!
   )
-  const primary = cats.map((c) => groups.get(c)![0])
-  const fallback = cats.flatMap((c) => groups.get(c)!.slice(1))
+  const taken: Product[] = []
+  const primary = cats.map((c) => {
+    const [best] = groups
+      .get(c)!
+      .map((s) => ({ ...s, score: s.score + kinship(s.p, taken) }))
+      .sort((x, y) => y.score - x.score)
+    if (taken.length < 4) taken.push(best.p)
+    return best
+  })
+  const fallback = cats.flatMap((c) =>
+    groups
+      .get(c)!
+      .sort((x, y) => y.score - x.score)
+      .slice(1, 4)
+  )
   const chosen = selectItems(answers.room, primary, fallback, MAX_ITEMS)
   const palette = PALETTES[answers.palette] ?? PALETTES.oat
   const items: PickedItem[] = chosen.map((s) => ({
@@ -319,10 +442,94 @@ export async function recommendInstant(
   }))
   return {
     title: `${palette.label} ${styleLabel(answers.style)}`,
-    summary: `Scored ${pool.length.toLocaleString("en-US")} IKEA pieces for a ${roomLabel(answers.room).toLowerCase()} on style, palette, budget, ratings and how you'll use it, then took the best piece for each role.`,
+    summary: `The best match out of ${pool.length.toLocaleString("en-US")} IKEA pieces that fit this ${roomLabel(answers.room).toLowerCase()}.`,
     palette: palette.colors,
     lighting: answers.lighting,
-    items,
+    items: [
+      ...items,
+      ...finishing(
+        answers,
+        chosen.map((s) => s.p)
+      ),
+    ],
     engine: { mode: "instant", model, ms: Date.now() - started },
   }
+}
+
+export function similar(
+  id: string,
+  room: RoomType,
+  size: RoomSize = ROOM_SIZES[room],
+  limit = 24
+): Product[] {
+  const p = PRODUCTS.get(id)
+  if (!p) return []
+  const pool = (byCategory.get(p.category) ?? []).filter(
+    (q) =>
+      q.id !== id &&
+      Boolean(q.outdoor) === Boolean(p.outdoor) &&
+      fitsRoom(q, size)
+  )
+  const near = (q: Product) => {
+    const color =
+      p.colors?.[0] && q.colors?.[0] ? apart(p.colors[0], q.colors[0]) : 0.4
+    const shape =
+      Math.abs(q.dims.w - p.dims.w) / p.dims.w +
+      Math.abs(q.dims.h - p.dims.h) / Math.max(20, p.dims.h)
+    const style = q.styles.filter((s) => p.styles.includes(s)).length
+    const loved = q.rating ? Math.log10(q.rating.count + 1) * 0.1 : 0
+    return style * 0.3 + loved - color * 0.9 - Math.min(1.4, shape) * 0.5
+  }
+  const seen = new Set<string>()
+  return pool
+    .map((q) => [q, near(q)] as const)
+    .sort((a, b) => b[1] - a[1])
+    .filter(([q]) => {
+      const key = `${q.name}|${q.colors?.[0]}`
+      if (seen.has(key)) return false
+      seen.add(key)
+      return true
+    })
+    .slice(0, limit)
+    .map(([q]) => q)
+}
+
+const fold = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+
+export function searchCatalog(o: {
+  query: string
+  room: RoomType
+  category?: Category
+  size?: RoomSize
+  limit?: number
+}): Product[] {
+  const words = fold(o.query)
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean)
+  const size = o.size ?? ROOM_SIZES[o.room]
+  const outdoor = isOutdoorRoom(o.room)
+  return IKEA.flatMap((p) => {
+    if (o.category && p.category !== o.category) return []
+    if (Boolean(p.outdoor) !== outdoor || !fitsRoom(p, size)) return []
+    const head = fold(
+      `${p.name} ${p.type ?? ""} ${p.category.replace("-", " ")}`
+    )
+    const body = fold(`${p.description} ${p.materials.join(" ")}`)
+    let score = 0
+    for (const w of words) {
+      if (head.includes(w)) score += 3
+      else if (body.includes(w)) score += 1
+      else return []
+    }
+    if (p.rooms.includes(o.room)) score += 1.2
+    if (p.rating) score += Math.log10(p.rating.count + 1) * 0.35
+    return [{ p, score }]
+  })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, o.limit ?? 40)
+    .map((s) => s.p)
 }

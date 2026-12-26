@@ -1,58 +1,48 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowRightIcon } from "lucide-react"
 
-import { SiteHeader } from "@/components/site-header"
-import { Card } from "@/components/ui/card"
+import { Page } from "@/components/site-header"
 import { formatDate, postsOf } from "@/content"
 import { headerUser } from "@/lib/server/hydrate"
 import { getSession } from "@/lib/server/session"
 
 export const metadata: Metadata = {
-  title: "Blog — Roomkit",
+  title: "Journal, Roomkit",
   description:
-    "Notes on furnishing homes, sprites and the engines behind Roomkit.",
+    "How the furniture gets drawn, and how to plan a home that hangs together.",
 }
 
 export default async function BlogPage() {
   const session = await getSession()
-  const posts = postsOf("blog")
   return (
-    <div className="paper min-h-svh">
-      <SiteHeader user={headerUser(session)} />
-      <main className="mx-auto flex max-w-4xl flex-col gap-10 px-4 py-12 sm:px-8">
-        <div className="flex flex-col gap-2">
-          <p className="font-mono text-xs tracking-wider text-muted-foreground uppercase">
-            Blog
-          </p>
-          <h1 className="font-heading text-5xl leading-none sm:text-6xl">
-            Notes from the studio
-          </h1>
-          <p className="text-muted-foreground">
-            How the sprites get made, and how to plan a home that hangs
-            together.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4">
-          {posts.map((p) => (
-            <Link key={p.slug} href={`/blog/${p.slug}`} className="group">
-              <Card className="gap-2 p-6 transition-shadow group-hover:shadow-lg">
-                <time className="font-mono text-xs tracking-wider text-muted-foreground uppercase">
-                  {formatDate(p.date)} · {p.minutes} min read
-                </time>
-                <h2 className="font-heading text-3xl leading-tight text-balance">
+    <Page user={headerUser(session)} className="shell py-10 sm:py-14">
+      <h1 className="text-[clamp(2.4rem,6vw,5rem)] tracking-[-0.05em]">
+        Journal
+      </h1>
+      <ul className="mt-10 border-t-[1.5px] border-foreground">
+        {postsOf("blog").map((p) => (
+          <li key={p.slug} className="border-b-[1.5px] border-foreground">
+            <Link
+              href={`/blog/${p.slug}`}
+              className="group grid gap-3 py-8 md:grid-cols-[12rem_1fr]"
+            >
+              <time className="num text-sm text-muted-foreground">
+                {formatDate(p.date)}
+                <br />
+                {p.minutes} min read
+              </time>
+              <span>
+                <span className="block max-w-3xl text-3xl leading-tight font-extrabold tracking-[-0.035em] decoration-sun decoration-4 underline-offset-4 group-hover:underline sm:text-4xl">
                   {p.title}
-                </h2>
-                <p className="text-pretty text-muted-foreground">{p.summary}</p>
-                <span className="mt-2 flex items-center gap-1 text-sm underline-offset-4 group-hover:underline">
-                  Read
-                  <ArrowRightIcon className="size-4" />
                 </span>
-              </Card>
+                <span className="mt-3 block max-w-2xl text-muted-foreground">
+                  {p.summary}
+                </span>
+              </span>
             </Link>
-          ))}
-        </div>
-      </main>
-    </div>
+          </li>
+        ))}
+      </ul>
+    </Page>
   )
 }

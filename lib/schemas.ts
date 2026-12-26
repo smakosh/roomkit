@@ -17,6 +17,11 @@ import {
   WALL_TEXTURES,
 } from "./types"
 
+export const sizeSchema = z.object({
+  w: z.number().min(120).max(1400),
+  d: z.number().min(120).max(1400),
+})
+
 export const answersSchema = z.object({
   room: z.enum(ROOM_TYPES),
   style: z.enum(STYLES),
@@ -25,6 +30,7 @@ export const answersSchema = z.object({
   budget: z.enum(["lean", "balanced", "splurge"]),
   focus: z.string().min(1).max(120),
   notes: z.string().max(400).optional(),
+  size: sizeSchema.optional(),
 })
 
 export const designRequestSchema = z.discriminatedUnion("mode", [
@@ -52,7 +58,7 @@ export const designRequestSchema = z.discriminatedUnion("mode", [
 
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/)
 
-export const MAX_ROOM_ITEMS = 14
+export const MAX_ROOM_ITEMS = 30
 
 export const finishSchema = z.object({
   tints: z.record(z.string().max(60), hex).optional(),
@@ -79,6 +85,7 @@ export const designSchema = z.object({
         productId: z.string(),
         reason: z.string(),
         score: z.number().optional(),
+        extra: z.boolean().optional(),
       })
     )
     .max(MAX_ROOM_ITEMS),
@@ -91,14 +98,39 @@ export const designSchema = z.object({
   }),
 })
 
+export const layoutSchema = z
+  .array(
+    z.object({
+      key: z.string().max(60),
+      productId: z.string().max(60).optional(),
+      x: z.number(),
+      y: z.number(),
+      z: z.number(),
+      turn: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]),
+      gone: z.boolean().optional(),
+    })
+  )
+  .max(240)
+
+const picture = z
+  .string()
+  .regex(/^data:image\/(png|jpeg|webp);base64,/)
+  .max(8_000_000)
+
 export const renderRequestSchema = z.object({
   answers: answersSchema,
   design: designSchema,
   finish: finishSchema.optional(),
   model: z.string().refine((m) => IMAGE_MODEL_IDS.includes(m)),
-  reference: z
-    .string()
-    .regex(/^data:image\/(png|jpeg|webp);base64,/)
-    .max(8_000_000)
-    .optional(),
+  view: picture,
+  pieces: z
+    .array(
+      z.object({
+        productId: z.string().max(60),
+        count: z.number().int().min(1).max(40),
+        where: z.string().max(160),
+      })
+    )
+    .max(40),
+  check: z.boolean().default(true),
 })

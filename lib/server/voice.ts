@@ -2,9 +2,8 @@ import "server-only"
 
 import { z } from "zod"
 
-import { CATALOG } from "@/lib/catalog"
 import { ROOM_CATEGORIES } from "@/lib/rules"
-import { IKEA } from "@/lib/server/ikea"
+import { IKEA, fitsRoom } from "@/lib/server/ikea"
 import {
   FLOOR_TEXTURES,
   LIGHTINGS,
@@ -15,6 +14,7 @@ import {
 } from "@/lib/types"
 import {
   PAINT_SURFACES,
+  SIDES,
   VOICE_ACTION_TYPES,
   colorDistance,
   hexOf,
@@ -39,7 +39,7 @@ const ACTION_FIELDS = {
   ref: nullable("string"),
   x: nullable("number"),
   z: nullable("number"),
-  wall: nullable("string", { enum: ["left", "right", null] }),
+  wall: nullable("string", { enum: [...SIDES, null] }),
   turns: nullable("number"),
   category: nullable("string"),
   query: nullable("string"),
@@ -81,6 +81,13 @@ const modelOutput = z.object({
   actions: z.array(z.unknown()).default([]),
 })
 
+const SEEN = [
+  ["left", "back"],
+  ["front", "left"],
+  ["right", "front"],
+  ["back", "right"],
+] as const
+
 function systemPrompt(scene: Scene) {
   const categories = [
     ...new Set([
@@ -88,33 +95,33 @@ function systemPrompt(scene: Scene) {
       ...IKEA.map((p) => p.category),
     ]),
   ]
-  return `You are the voice of Roomkit, an isometric room studio. The user speaks or types a request to edit the room they are looking at. Turn it into edit actions.
+  const [onLeft, onRight] = SEEN[scene.quarter]
+  return `You are the voice of Roomkit, a room studio with real IKEA furniture. The user speaks or types a request to edit the room they are looking at. Turn it into edit actions.
 
 Return JSON with:
 - transcript: exactly what the user said, in their language.
 - reply: one friendly sentence of at most 14 words saying what you did, in their language.
 - actions: the ordered edits. Every action carries every field; fields it does not use are null.
 
-GEOMETRY
-The room is ${scene.w} m along x and ${scene.d} m along z. The back corner is x=0, z=0.
-The LEFT wall is x=0 and runs along z. The RIGHT wall is z=0 and runs along x.
-The viewer looks in from the open front corner (x=${scene.w}, z=${scene.d}).
-On screen: "left" means larger z and smaller x; "right" means larger x and smaller z; "back" or "away" means smaller x and z; "forward", "front" or "closer" means larger x and z.
+GEOMETRY, all in centimetres
+The room is ${scene.w} cm along x and ${scene.d} cm along z.
+Walls: "back" is z=0, "front" is z=${scene.d}, "left" is x=0, "right" is x=${scene.w}.
+On the user's screen the wall on the left is "${onLeft}" and the wall on the right is "${onRight}"; the other two are cut away.
 The centre of the room is (${scene.w / 2}, ${scene.d / 2}).
-Each item lists the centre of its footprint (x, z) and its footprint size w (along x) and d (along z). "openings" lists the door and windows; keep the floor in front of the door clear.
-A piece whose "where" says it stands on another piece moves with that piece: to move a TV to another wall, move the TV and its stand follows.
+Each item lists the centre of its footprint (x, z), its size w (along x), d (along z) and h, and the wall it faces. "openings" lists doors and windows; keep the floor in front of a door clear.
+A piece whose "where" says it stands on another piece moves with that piece.
 
 ACTIONS
-- move: ref, x, z are the new footprint centre. To stand a piece against a wall set wall to "left" or "right" and give only the coordinate along that wall (z for left, x for right), or null to keep it. For "next to", "beside" or "in front of" another piece compute a centre that leaves a 0.1 m gap and does not overlap anything. Without a wall, give both x and z.
-- rotate: ref, turns (1 is a quarter turn clockwise, 2 turns it around).
+- move: ref, x, z are the new footprint centre. To stand a piece against a wall set wall and give only the coordinate along that wall (z for left and right, x for back and front), or null to keep it. For "next to", "beside" or "in front of" another piece compute a centre that leaves a 10 cm gap and does not overlap anything. Without a wall, give both x and z.
+- rotate: ref, turns (1 is a quarter turn, 2 turns it around).
 - remove: ref.
-- add: category (one of: ${categories.join(", ")}), query (a few words describing the product, such as "round oak coffee table"), color (hex, only when the user names a colour for the piece), and optionally x, z, wall as in move.
+- add: category (one of: ${categories.join(", ")}), query (a few words describing the product, such as "round oak coffee table"), color (hex, only when the user names a colour for the piece), and optionally x, z, wall as in move. Leave the position null when the user gives none: the studio finds the right spot.
 - replace: ref of the piece to swap out, plus category, query and color as in add.
 - tint: ref (or "all" for every piece), color as hex. A null color restores the original colour.
-- paint: surface (one of: ${PAINT_SURFACES.join(", ")}) and color as hex. "wall" is the wall paint, "floor" the floor colour, "trim" the baseboards and window frames.
+- paint: surface (one of: ${PAINT_SURFACES.join(", ")}) and color as hex.
 - texture: surface "floor" (one of: ${FLOOR_TEXTURES.join(", ")}) or surface "wall" (one of: ${WALL_TEXTURES.join(", ")}), with texture set to the finish. "plain" removes it. Wood floors are "planks" or "herringbone"; "carpet" is soft; wainscoting is "panelling".
 - lighting: lighting is one of ${LIGHTINGS.join(", ")}.
-- reset: put every piece back where the designer placed it.
+- reset: put every piece back where the studio first placed it.
 - undo: undo the previous change.
 
 RULES
@@ -128,7 +135,8 @@ If the request is unclear or is not about this room, return no actions and ask a
 function matchProduct(
   room: RoomType,
   action: VoiceAction,
-  taken: Set<string>
+  taken: Set<string>,
+  size: { w: number; d: number }
 ): Product | undefined {
   const outdoor = isOutdoorRoom(room)
   const query = (action.query ?? "").toLowerCase()
@@ -148,7 +156,7 @@ function matchProduct(
         ) * 3
       : 0
     const rating = p.rating ? (p.rating.value / 5) * 0.5 : 0
-    const height = (p.dims?.h ?? 0) / 200
+    const height = p.dims.h / 200
     const stature = /\b(tall|large|big|high)\b/.test(query)
       ? height * 2
       : /\b(small|little|low|short|tiny)\b/.test(query)
@@ -163,17 +171,12 @@ function matchProduct(
       (Boolean(p.outdoor) === outdoor ? 1 : -3)
     )
   }
-  const free = (p: Product) => !taken.has(p.id)
+  const free = (p: Product) => !taken.has(p.id) && fitsRoom(p, size)
   const inCategory = IKEA.filter(
     (p) => p.category === action.category && free(p)
   )
-  const pool = inCategory.length
+  const candidates = inCategory.length
     ? inCategory
-    : action.category
-      ? CATALOG.filter((p) => p.category === action.category && free(p))
-      : []
-  const candidates = pool.length
-    ? pool
     : tokens.length
       ? IKEA.filter(
           (p) =>
@@ -250,7 +253,7 @@ export async function interpret(input: {
   const products: Product[] = []
   for (const action of actions) {
     if (action.type !== "add" && action.type !== "replace") continue
-    const product = matchProduct(scene.room, action, taken)
+    const product = matchProduct(scene.room, action, taken, scene)
     if (!product) continue
     taken.add(product.id)
     products.push(product)

@@ -33,87 +33,13 @@ The centre of the seating group: books, drinks, board games and a plant.
 - Glass tops with small kids or pets when the brief mentions them.
 - Two coffee tables in one seating group.
 
-<!-- Everything below is generated from lib/catalog.ts and lib/layout.ts by `npm run guides`. Edit above this line. -->
+<!-- Everything below is generated from data/ikea/catalog.json by `npm run guides`. Edit above this line. -->
 
 ## At a glance
 
-- Rooms: living room.
-- Pieces in the catalog: 4.
-- Price range: $320 to $460.
-- Sizes: 80-132 cm wide, 80 cm deep, 46 cm high.
-- Styles covered: modern, scandinavian, industrial, japandi, classic.
-- Essential in: living room.
-- Can hold on top: Coffee Table Book Stack, Air Laptop.
-- Other pieces placed relative to it: rug or lamp ceiling.
-
-## Placement in the room
-
-- Stands in the open floor, away from the walls.
-- Centred in front of the sofa, about 30 cm from it; in front of the armchair when there is no sofa.
-- Kept away from windows when something is placed on it.
-- Placement order: 32 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
-
-## Budget
-
-- Lean: Arvo Square Table ($320).
-- Balanced: Arvo Oak Coffee Table ($380), Prism Square Table ($390).
-- Splurge: Prism Glass Coffee Table ($460).
-
-## Style match
-
-- Modern: Prism Glass Coffee Table, Prism Square Table.
-- Scandinavian: Arvo Oak Coffee Table, Arvo Square Table.
-- Industrial: Prism Glass Coffee Table, Prism Square Table.
-- Bohemian: no exact match, pick the most neutral piece.
-- Japandi: Arvo Oak Coffee Table, Arvo Square Table.
-- Classic: Arvo Oak Coffee Table.
-
-## Pieces
-
-### Arvo Oak Coffee Table
-
-- Id: `tableCoffee`
-- Maker: Nordvik
-- Rooms: living room
-- Price: $380
-- Styles: scandinavian, classic, japandi
-- Materials: solid oak
-- Size: 132 W x 80 D x 46 H cm
-- Placement: Stands in the open floor, away from the walls.
-- Rectangular solid-wood coffee table with soft edges. Warm natural grain for books, plants and board games.
-
-### Prism Glass Coffee Table
-
-- Id: `tableCoffeeGlass`
-- Maker: Forma
-- Rooms: living room
-- Price: $460 (most expensive)
-- Styles: modern, industrial
-- Materials: tempered glass, powder-coated steel
-- Size: 132 W x 80 D x 46 H cm
-- Placement: Stands in the open floor, away from the walls.
-- Glass top on a slim steel frame. Keeps small rooms feeling open and light.
-
-### Arvo Square Table
-
-- Id: `tableCoffeeSquare`
-- Maker: Nordvik
-- Rooms: living room
-- Price: $320 (cheapest)
-- Styles: scandinavian, japandi
-- Materials: solid oak
-- Size: 80 W x 80 D x 46 H cm
-- Placement: Stands in the open floor, away from the walls.
-- Compact square coffee table. Fits small living rooms and low seating.
-
-### Prism Square Table
-
-- Id: `tableCoffeeGlassSquare`
-- Maker: Forma
-- Rooms: living room
-- Price: $390
-- Styles: modern, industrial
-- Materials: glass, steel
-- Size: 80 W x 80 D x 46 H cm
-- Placement: Stands in the open floor, away from the walls.
-- Square glass and steel table with an airy, modern look.
+- 44 products in the catalog, $30 to 350.
+- Sizes in cm: 65 to 140 wide, 46 to 90 deep, 35 to 49 high.
+- Best known series: LACK, STOCKHOLM, VITTSJÖ, BORGEBY, FRÖTORP, HOLMERUD, TONSTAD, ÄMMARYD.
+- Styles: scandinavian 25, modern 15, industrial 10, classic 10, japandi 6, bohemian 3.
+- Every living gets one.
+- 41 have a 3D manual, 10 to 90 minutes to build.

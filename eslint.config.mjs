@@ -14,6 +14,10 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     ".open-next/**",
     ".ploy/**",
+    ".empryo/**",
+    ".cache/**",
+    "e2e/report/**",
+    "test-results/**",
   ]),
 ])
 

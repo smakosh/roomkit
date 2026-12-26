@@ -25,48 +25,13 @@ A mirrored wall cabinet that hides toiletries.
 
 - Storage hung where it blocks the mirror or the window.
 
-<!-- Everything below is generated from lib/catalog.ts and lib/layout.ts by `npm run guides`. Edit above this line. -->
+<!-- Everything below is generated from data/ikea/catalog.json by `npm run guides`. Edit above this line. -->
 
 ## At a glance
 
-- Rooms: bathroom.
-- Pieces in the catalog: 1.
-- Price range: $290.
-- Sizes: 46 cm wide, 26 cm deep, 78 cm high.
-- Styles covered: modern, scandinavian, japandi.
-- Optional: chosen only when the brief calls for it.
-
-## Placement in the room
-
-- Is mounted on the wall above or beside another piece.
-- Mounted at about 125 cm above the toilet, the bathtub or the washing machine (first one with space).
-- Goes on any free stretch of wall, close to the other furniture.
-- Sits on: toilet or vanity (first one with free space).
-- Placement order: 38 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
-
-## Budget
-
-- Only one option at $290, whatever the budget.
-
-## Style match
-
-- Modern: Mirrored Wall Cabinet.
-- Scandinavian: Mirrored Wall Cabinet.
-- Industrial: no exact match, pick the most neutral piece.
-- Bohemian: no exact match, pick the most neutral piece.
-- Japandi: Mirrored Wall Cabinet.
-- Classic: no exact match, pick the most neutral piece.
-
-## Pieces
-
-### Mirrored Wall Cabinet
-
-- Id: `bathroomCabinet`
-- Maker: Nordvik
-- Rooms: bathroom
-- Price: $290
-- Styles: scandinavian, japandi, modern
-- Materials: oak, mirror glass
-- Size: 46 W x 26 D x 78 H cm
-- Placement: Is mounted on the wall above or beside another piece. Sits on: toilet or vanity.
-- Wall-mounted cabinet with a mirrored door. Hides toiletries and keeps the floor clear.
+- 58 products in the catalog, $30 to 421.
+- Sizes in cm: 31 to 91 wide, 13 to 38 deep, 44 to 196 high.
+- Best known series: HEMNES, FAXÄLVEN, TÄNNFORSEN, ÄNGSJÖN, HAVBÄCK, ENHET, LETTAN, MOSSJÖN.
+- Styles: scandinavian 38, modern 26, classic 7, japandi 5, industrial 3.
+- Every bathroom gets one.
+- 58 have a 3D manual, 45 to 150 minutes to build.

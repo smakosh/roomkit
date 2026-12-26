@@ -5,6 +5,8 @@ kind: blog
 summary: "No 3D models from IKEA, no photos cut out by hand. Here is the pipeline that turns a product listing into an isometric sprite in four orientations."
 ---
 
+*Update, 26 December 2026: this is how the first version worked. Pieces are now rebuilt one by one from their photo and measurements, see [what changed](/changelog).*
+
 Every piece you see in a Roomkit room is a real product you can buy today. None of them came with a 3D model. This is how a product listing becomes a little isometric sprite.
 
 ## 1. Fetch the listings

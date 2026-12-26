@@ -1,4 +1,6 @@
-import { CATALOG, PRODUCTS, productsForRoom } from "@/lib/catalog"
+import { PRODUCTS } from "@/lib/catalog"
+
+import { CATALOG, productsForRoom } from "./catalog"
 import { briefOf } from "@/lib/options"
 import { BRIEFS } from "./briefs"
 import {

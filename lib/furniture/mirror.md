@@ -26,48 +26,13 @@ For getting ready; bounces light around the room.
 - A mirror with no vanity under it.
 - A mirror facing the toilet.
 
-<!-- Everything below is generated from lib/catalog.ts and lib/layout.ts by `npm run guides`. Edit above this line. -->
+<!-- Everything below is generated from data/ikea/catalog.json by `npm run guides`. Edit above this line. -->
 
 ## At a glance
 
-- Rooms: bathroom.
-- Pieces in the catalog: 1.
-- Price range: $210.
-- Sizes: 60 cm wide, 29 cm deep, 87 cm high.
-- Styles covered: modern, bohemian, classic.
-- Essential in: entryway (or a coat rack instead); walk-in closet (or a dresser instead).
-- Other pieces placed relative to it: lamp wall.
-
-## Placement in the room
-
-- Is mounted on the wall above or beside another piece.
-- Mounted just above the vanity, about 12 cm over its top.
-- Sits on: vanity (first one with free space).
-- Placement order: 37 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
-
-## Budget
-
-- Only one option at $210, whatever the budget.
-
-## Style match
-
-- Modern: Arched Mirror.
-- Scandinavian: no exact match, pick the most neutral piece.
-- Industrial: no exact match, pick the most neutral piece.
-- Bohemian: Arched Mirror.
-- Japandi: no exact match, pick the most neutral piece.
-- Classic: Arched Mirror.
-
-## Pieces
-
-### Arched Mirror
-
-- Id: `bathroomMirror`
-- Maker: Aqua Terra
-- Rooms: bathroom
-- Price: $210
-- Styles: classic, bohemian, modern
-- Materials: oak frame, glass
-- Size: 60 W x 29 D x 87 H cm
-- Placement: Is mounted on the wall above or beside another piece. Sits on: vanity.
-- Arched mirror for getting ready. Bounces light around the room.
+- 75 products in the catalog, $8 to 240.
+- Sizes in cm: 20 to 90 wide, 2 to 11 deep, 25 to 170 high.
+- Best known series: LINDBYN, NISSEDAL, NYPONBUSKE, HOVET, STOCKHOLM, DVÄRGSYREN, LETTAN, LILJETRÄD.
+- Styles: modern 42, scandinavian 36, industrial 19, japandi 10, classic 9, bohemian 6.
+- Every bathroom, entryway, closet gets one.
+- 67 have a 3D manual, 5 to 45 minutes to build.

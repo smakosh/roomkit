@@ -48,6 +48,19 @@ import tv from "./tv.md"
 import upperCabinet from "./upper-cabinet.md"
 import vanity from "./vanity.md"
 import wardrobe from "./wardrobe.md"
+import basket from "./basket.md"
+import cushion from "./cushion.md"
+import curtain from "./curtain.md"
+import parasol from "./parasol.md"
+import pantry from "./pantry.md"
+import wallShelf from "./wall-shelf.md"
+import wallArt from "./wall-art.md"
+import stool from "./stool.md"
+import cart from "./cart.md"
+import highChair from "./high-chair.md"
+import play from "./play.md"
+import grill from "./grill.md"
+import dressingTable from "./dressing-table.md"
 
 export const GUIDES: Record<Category, string> = {
   appliance,
@@ -98,6 +111,19 @@ export const GUIDES: Record<Category, string> = {
   "upper-cabinet": upperCabinet,
   vanity,
   wardrobe,
+  basket,
+  cushion,
+  curtain,
+  parasol,
+  pantry,
+  "wall-shelf": wallShelf,
+  "wall-art": wallArt,
+  stool,
+  cart,
+  "high-chair": highChair,
+  play,
+  grill,
+  "dressing-table": dressingTable,
 }
 
 export type GuideSection =

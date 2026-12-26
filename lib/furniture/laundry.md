@@ -28,60 +28,14 @@ Washing at home.
 - Laundry machines in a spa or relaxation brief.
 - A washer right beside the toilet in a tiny room.
 
-<!-- Everything below is generated from lib/catalog.ts and lib/layout.ts by `npm run guides`. Edit above this line. -->
+<!-- Everything below is generated from data/ikea/catalog.json by `npm run guides`. Edit above this line. -->
 
 ## At a glance
 
-- Rooms: kitchen, bathroom.
-- Pieces in the catalog: 2.
-- Price range: $790 to $1,890.
-- Sizes: 78 cm wide, 78 cm deep, 94-188 cm high.
-- Styles covered: modern, scandinavian.
-- Essential in: laundry room.
-- Other pieces placed relative to it: bath storage.
-
-## Placement in the room
-
-- Stands on the floor with its back against a wall.
-- Goes on any free stretch of wall, close to the other furniture.
-- Placement order: 21 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
-
-## Budget
-
-- Lean: Front-Load Washer ($790).
-- Splurge: Stacked Washer Dryer ($1,890).
-
-## Style match
-
-- Modern: Stacked Washer Dryer, Front-Load Washer.
-- Scandinavian: Front-Load Washer.
-- Industrial: no exact match, pick the most neutral piece.
-- Bohemian: no exact match, pick the most neutral piece.
-- Japandi: no exact match, pick the most neutral piece.
-- Classic: no exact match, pick the most neutral piece.
-
-## Pieces
-
-### Stacked Washer Dryer
-
-- Id: `washerDryerStacked`
-- Maker: Kairo
-- Rooms: bathroom
-- Price: $1,890 (most expensive)
-- Styles: modern
-- Materials: enamel steel
-- Size: 78 W x 78 D x 188 H cm
-- Placement: Stands on the floor with its back against a wall.
-- Washer and dryer stacked to save floor space. Laundry done at home.
-
-### Front-Load Washer
-
-- Id: `washer`
-- Maker: Kairo
-- Rooms: bathroom, kitchen
-- Price: $790 (cheapest)
-- Styles: modern, scandinavian
-- Materials: enamel steel
-- Size: 78 W x 78 D x 94 H cm
-- Placement: Stands on the floor with its back against a wall.
-- Quiet front-load washing machine.
+- 23 products in the catalog, $6 to 60.
+- Sizes in cm: 36 to 80 wide, 36 to 62 deep, 30 to 64 high.
+- Best known series: TORKIS, BOAXEL, JÄLL, SLIBB, PURRPINGLA, MULIG, KLUNKA, FYLLEN.
+- Styles: scandinavian 13, modern 9, bohemian 9, industrial 4, japandi 2.
+- Every laundry gets one.
+- A finishing touch in: bathroom.
+- 9 have a 3D manual, 2 to 5 minutes to build.

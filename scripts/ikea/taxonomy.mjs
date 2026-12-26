@@ -1,5 +1,60 @@
 const EXCLUDE =
-  /cover|\bleg|armrest|handle|knob|shade|^doors?$|^door,|^door for|^sliding door|^glass door|pair of|\blid\b|\bsection\b|set of|chair pad|cushion|pillow|sheet|duvet|throw|bedspread|towel|curtain|bulb|tabletop|countertop|insert|organizer|interior|\brail|hook|panel|fitting|plinth|cord|^shelf$|bracket|caster|accessor|slatted|mattress|guard|tent|canopy|wall shelf|pegboard|combination\/|and \d|\d chairs|\d armchairs|and chair|chair and|table and|\+|bundle|mitt|cabinet for|cab f|box for|top cab|base cab f|hoodie|dish|front for|bed tray|mirror door|oven mitt|underlay|holder for|storage for|herb/
+  /cover|\bleg|(?<!with )armrest|handle|knob|shade|^doors?$|^door,|^door for|^sliding door|^glass door|pair of|\blid\b|\bsection\b|\bmodules?\b|set of|chair pad|cushion|pillow|sheet|duvet|throw|bedspread|towel|curtain|bulb|tabletop|countertop|insert|organizer|interior|\brail|hook|panel|fitting|plinth|cord|^shelf$|bracket|caster|accessor|slatted|mattress|guard|tent|canopy|pegboard|combination\/|and \d|\d chairs|\d armchairs|and chair|chair and|table and|\+|bundle|mitt|cabinet for|cab f|box for|top cab|base cab f|hoodie|dish|front for|bed tray|mirror door|oven mitt|underlay|holder for|storage for|herb|frame only|seat shell|underframe for|and footstool|with ottoman|bc w/
+
+const EARLY = [
+  [
+    "wall-shelf",
+    /^wall shelf(?! wi?t?h? ?rail)|^picture ledge|^corner wall shelf|^wall-mounted shelving unit/,
+  ],
+  [
+    "wall-art",
+    /^wall clock|^clock$|^picture\b|^poster$|^frame with poster$|^collage frame|^wall decoration|^artificial wreath|^frame$|^frame for \d/,
+  ],
+  [
+    "curtain",
+    /curtains?(, 1 pair| with tie-backs)|^(black-out |sheer |double layered )?(roller|venetian|roman|cellular) blind|room darkening cellular blind/,
+  ],
+  ["cushion", /^cushion$|^cushion cover$|^throw pillow$|^cushion, outdoor$/],
+  [
+    "stool",
+    /^stool$|^stool, outdoor|^step stool$|^step stool with|^children's stool|^storage stool|^stool with storage|^folding stool/,
+  ],
+  [
+    "cart",
+    /^utility cart|^kitchen cart|^cart$|^serving cart|^trolley with|^computer cart/,
+  ],
+  [
+    "high-chair",
+    /^high chair with|^junior chair|^multi-functional child chair/,
+  ],
+  [
+    "parasol",
+    /^umbrella( with base|, hanging)?$|^hanging umbrella with base|^hammock with stand/,
+  ],
+  [
+    "play",
+    /^play kitchen|^mini-play kitchen|^kitchen for children|^children's tent|^easel|^play tunnel|^book display|^display shelf$|^toy storage with|^soft toy$|^children's picnic|^balance board|^doll/,
+  ],
+  [
+    "grill",
+    /^(charcoal|gas) grill|^grill$|^outdoor kitchen( island| w (gas|charcoal) grill)?$/,
+  ],
+  [
+    "basket",
+    /^basket$|^storage basket$|^basket with|^mesh basket$|^box$|^box with lid$|^storage box with lid$|^storage case$/,
+  ],
+  ["dressing-table", /^dressing table/],
+  [
+    "pantry",
+    /^high cabinet (with|for oven|for micro|for fridge)|^high cab(inet)? (f|w) |^hi cb |^hi cab /,
+  ],
+  ["appliance", /^built-in dishwasher|^true convection wall oven/],
+  ["hood", /^(under cabinet|wall mounted|ceiling-mounted) range hood/],
+  [
+    "stove",
+    /^range with|^(portable )?induction cooktop|^glass ceramic cooktop|^gas cooktop/,
+  ],
+]
 
 export const RULES = [
   [
@@ -14,9 +69,12 @@ export const RULES = [
   ],
   [
     "sofa",
-    /^sofa\b|^sofa with|-seat sofa|^loveseat|^modular loveseat|^sectional|sleeper sofa|mod sofa|^corner sofa|^sofa-bed/,
+    /^sofa\b|^sofa with|-seat sofa|^loveseat|^modular loveseat|^sectional|sleeper sofa|mod sofa|^corner sofa|^corner sectional|sofa-bed|^u-shaped sofa|^mod(ular)? corner sofa/,
   ],
-  ["armchair", /armchair|rocking chair|recliner|^easy chair|lounge chair/],
+  [
+    "armchair",
+    /armchair|rocking chair|recliner|easy chair|lounge chair|^wing chair/,
+  ],
   ["ottoman", /^ottoman|^pouf|^footstool/],
   ["coffee-table", /^coffee table/],
   ["nightstand", /nightstand|bedside table/],
@@ -29,7 +87,7 @@ export const RULES = [
   ["wardrobe", /wardrobe/],
   [
     "dresser",
-    /dresser|chest of drawers|-drawer chest|^chest of|changing table|^dressing table|^drawer unit|^chest with/,
+    /dresser|chest of drawers|-drawer chest|^chest of|changing table|^drawer unit|^chest with|^mini chest/,
   ],
   [
     "desk-chair",
@@ -56,7 +114,7 @@ export const RULES = [
     /pendant lamp|ceiling lamp|chandelier|ceiling light|ceiling spotlight/,
   ],
   ["lamp-wall", /wall lamp|wall light|wall spotlight|wall sconce/],
-  ["rug", /^rug\b|^rug,|^door mat|^doormat/],
+  ["rug", /^rug\b|^rug,|^door mat|^doormat|^runner|^bath mat|^sheepskin/],
   ["plant", /artificial potted plant|^potted plant|^plant pot|^plant stand/],
   [
     "decor",
@@ -74,9 +132,12 @@ export const RULES = [
   ["upper-cabinet", /^wall cabinet/],
   ["counter", /^base cabinet/],
   ["sink", /^sink$|^inset sink|^kitchen sink|single-bowl|double-bowl/],
-  ["fridge", /refrigerator|fridge|freezer/],
-  ["stove", /^range\b|^cooktop|^oven|electric range|induction/],
-  ["hood", /range hood|^hood|extractor/],
+  [
+    "fridge",
+    /^(top-freezer |bottom-freezer |french door |side-by-side |integrated )?(refrigerator|fridge|freezer)/,
+  ],
+  ["stove", /^range\b|^cooktop|^oven|^electric range|^induction/],
+  ["hood", /^range hood|^hood|^extractor/],
   ["appliance", /microwave/],
   [
     "bin",
@@ -88,7 +149,7 @@ export const RULES = [
   ],
   [
     "shelving",
-    /^bookcase|^shelf unit|^shelving unit|section shelving|^storage combination|^open storage|^display cabinet|^glass-door cabinet|^storage with sliding glass|^cabinet with|^cabinet$|^storage unit|^high cabinet|^utility cart|^kitchen cart|^bookshelf/,
+    /^bookcase|^shelf unit|^shelving unit|section shelving|^storage combination|^open storage|^display cabinet|^glass-door cabinet|^storage with sliding glass|^cabinet with|^cabinet$|^storage unit|^bookshelf|^open cabinet|^open shelf unit|^\d section shelving unit|^wall-mounted cabinet combination|^wall-mounted storage combination/,
   ],
 ]
 
@@ -97,9 +158,27 @@ export const isOutdoor = (p) =>
     `${p.typeName ?? ""} ${(p.path ?? []).join(" ")} ${p.business ?? ""}`
   )
 
+const PARTS =
+  /suction cup|bench pad|seat pad|armchair frame|recycling bag|pull-out frame|separator|chandelier candle|desk pad|desk divider|desk top$|bed pocket|^cvr /
+const CARCASS =
+  /^(BESTÅ|TROFAST|JONAXEL|PLATSA|PAX|KOMPLEMENT|BOAXEL|SEKTION|ENHET|NORDLI|SMÅSTAD|EKET)\b/
+
 export function classify(p) {
   const t = (p.typeName ?? "").toLowerCase()
-  if (!t || (EXCLUDE.test(t) && !/bed frame/.test(t))) return null
+  if (!t || /^cover|slipcover/.test(t) || PARTS.test(t)) return null
+  if (t === "frame" && CARCASS.test(p.name ?? "")) return null
+  for (const [cat, re] of EARLY)
+    if (re.test(t))
+      return cat === "pantry" && /bath/i.test(p.business ?? "")
+        ? "bath-storage"
+        : cat
+  if (
+    EXCLUDE.test(t) &&
+    !/^(upholstered |high |four-poster |loft |bunk |children's )?bed frame(?! with mattress)/.test(
+      t
+    )
+  )
+    return null
   if (
     /parasol|umbrella|gazebo|pergola|hammock|grill|barbecue|trampoline|pool|swing|canopy|awning|screen/.test(
       t
@@ -109,12 +188,6 @@ export function classify(p) {
   for (const [cat, re] of RULES)
     if (re.test(t)) {
       if (cat === "upper-cabinet" && /bath/i.test(p.business ?? ""))
-        return "bath-storage"
-      if (
-        cat === "shelving" &&
-        /high cabinet/.test(t) &&
-        /bath/i.test(p.business ?? "")
-      )
         return "bath-storage"
       return cat
     }

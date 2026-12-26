@@ -27,46 +27,13 @@ Directional light that frees up surfaces.
 - A sconce that lights the back of your head instead of the page.
 - Mounting it where a wardrobe door will hit it.
 
-<!-- Everything below is generated from lib/catalog.ts and lib/layout.ts by `npm run guides`. Edit above this line. -->
+<!-- Everything below is generated from data/ikea/catalog.json by `npm run guides`. Edit above this line. -->
 
 ## At a glance
 
-- Rooms: living room, bedroom, bathroom.
-- Pieces in the catalog: 1.
-- Price range: $140.
-- Sizes: 45 cm wide, 30 cm deep, 19 cm high.
-- Styles covered: modern, japandi, classic.
-- Optional: chosen only when the brief calls for it.
-
-## Placement in the room
-
-- Is mounted on the wall above or beside another piece.
-- Mounted at about 125 cm, right beside the bed, mirror, sofa or vanity (first one found); otherwise on a free stretch of back wall.
-- Placement order: 41 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
-
-## Budget
-
-- Only one option at $140, whatever the budget.
-
-## Style match
-
-- Modern: Arc Wall Sconce.
-- Scandinavian: no exact match, pick the most neutral piece.
-- Industrial: no exact match, pick the most neutral piece.
-- Bohemian: no exact match, pick the most neutral piece.
-- Japandi: Arc Wall Sconce.
-- Classic: Arc Wall Sconce.
-
-## Pieces
-
-### Arc Wall Sconce
-
-- Id: `lampWall`
-- Maker: Lumen & Co
-- Rooms: living room, bedroom, bathroom
-- Price: $140
-- Styles: modern, classic, japandi
-- Materials: brass, linen shade
-- Size: 45 W x 30 D x 19 H cm
-- Placement: Is mounted on the wall above or beside another piece.
-- Wall-mounted sconce that frees up surfaces. Soft directional light by the bed or mirror.
+- 36 products in the catalog, $18 to 100.
+- Sizes in cm: 6 to 61 wide, 6 to 33 deep, 6 to 51 high.
+- Best known series: UPPLYST, VARMBLIXT, GRÖNSPRÖT, FLASKPOST, FRIHULT, KORVSNÖRE, BARLAST, MUSIK.
+- Styles: modern 18, scandinavian 18, industrial 11, bohemian 2, japandi 2.
+- A finishing touch in: bathroom.
+- 30 have a 3D manual, 10 to 30 minutes to build.

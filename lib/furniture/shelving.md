@@ -31,74 +31,13 @@ Books, records, plants and collections. The piece that shows the room's personal
 - Overfilling: leave a third of each shelf for breathing room.
 - Tall shelving next to a tall wardrobe in a small room: it closes the room in.
 
-<!-- Everything below is generated from lib/catalog.ts and lib/layout.ts by `npm run guides`. Edit above this line. -->
+<!-- Everything below is generated from data/ikea/catalog.json by `npm run guides`. Edit above this line. -->
 
 ## At a glance
 
-- Rooms: living room, bedroom.
-- Pieces in the catalog: 3.
-- Price range: $190 to $880.
-- Sizes: 80-160 cm wide, 50 cm deep, 80-176 cm high.
-- Styles covered: scandinavian, industrial, bohemian, japandi, classic.
-- Essential in: kids room (or a dresser instead); laundry room (or a upper cabinet instead).
-- Can hold on top: Succulent Trio.
-
-## Placement in the room
-
-- Stands on the floor with its back against a wall.
-- Goes on any free stretch of wall, close to the other furniture.
-- Kept away from windows when something is placed on it.
-- Placement order: 20 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
-
-## Budget
-
-- Lean: Stack Low Shelf ($190).
-- Balanced: Stack Open Shelf ($290).
-- Splurge: Archive Wide Cabinet ($880).
-
-## Style match
-
-- Modern: no exact match, pick the most neutral piece.
-- Scandinavian: Stack Open Shelf, Stack Low Shelf.
-- Industrial: Stack Open Shelf.
-- Bohemian: Stack Open Shelf, Stack Low Shelf.
-- Japandi: Archive Wide Cabinet.
-- Classic: Archive Wide Cabinet.
-
-## Pieces
-
-### Stack Open Shelf
-
-- Id: `bookcaseOpen`
-- Maker: Atelier Mur
-- Rooms: living room, bedroom
-- Price: $290
-- Styles: industrial, bohemian, scandinavian
-- Materials: pine, steel brackets
-- Size: 80 W x 50 D x 176 H cm
-- Placement: Stands on the floor with its back against a wall.
-- Tall open shelving for books, plants and found objects. For readers and collectors.
-
-### Stack Low Shelf
-
-- Id: `bookcaseOpenLow`
-- Maker: Atelier Mur
-- Rooms: living room, bedroom
-- Price: $190 (cheapest)
-- Styles: scandinavian, bohemian
-- Materials: pine
-- Size: 80 W x 50 D x 80 H cm
-- Placement: Stands on the floor with its back against a wall.
-- Low open shelf. Records, books and a plant on top.
-
-### Archive Wide Cabinet
-
-- Id: `bookcaseClosedWide`
-- Maker: Casa Lume
-- Rooms: living room, bedroom
-- Price: $880 (most expensive)
-- Styles: classic, japandi
-- Materials: oak, cane doors
-- Size: 160 W x 50 D x 158 H cm
-- Placement: Stands on the floor with its back against a wall.
-- Wide cabinet with doors that hide clutter. Calm storage for a clean, ordered room.
+- 639 products in the catalog, $42 to 859.
+- Sizes in cm: 35 to 240 wide, 28 to 55 deep, 52 to 231 high.
+- Best known series: BILLY, KALLAX, BESTÅ, EKET, TONSTAD, IVAR, HAVSTA, TROFAST.
+- Styles: scandinavian 388, modern 180, industrial 112, classic 90, japandi 17, bohemian 10.
+- Every kids, laundry gets one.
+- 639 have a 3D manual, 40 to 240 minutes to build.

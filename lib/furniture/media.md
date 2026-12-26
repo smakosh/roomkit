@@ -32,62 +32,12 @@ The low unit under the TV that holds consoles, speakers and cables.
 - Open storage in a calm, minimal brief that asks for no visible clutter.
 - Placing it under a window, which causes glare on the screen.
 
-<!-- Everything below is generated from lib/catalog.ts and lib/layout.ts by `npm run guides`. Edit above this line. -->
+<!-- Everything below is generated from data/ikea/catalog.json by `npm run guides`. Edit above this line. -->
 
 ## At a glance
 
-- Rooms: living room.
-- Pieces in the catalog: 2.
-- Price range: $520 to $640.
-- Sizes: 160 cm wide, 50-52 cm deep, 62 cm high.
-- Styles covered: modern, industrial, japandi, classic.
-- Optional: chosen only when the brief calls for it.
-- Can hold on top: Vista 65" OLED TV, Retro Tube TV, Orb Table Lamp, Lantern Table Lamp, Succulent Trio, Wave Radio.
-
-## Placement in the room
-
-- Stands on the floor with its back against a wall.
-- With a TV and a sofa in the room, it is placed before the sofa, centred on the left back wall, so the sofa can face it.
-- Anchor piece: placed early and centred on the left back wall.
-- Kept away from windows when something is placed on it.
-- Placement order: 8 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
-
-## Budget
-
-- Lean: Linea Media Bench ($520).
-- Splurge: Linea Closed Media Unit ($640).
-
-## Style match
-
-- Modern: Linea Media Bench, Linea Closed Media Unit.
-- Scandinavian: no exact match, pick the most neutral piece.
-- Industrial: Linea Media Bench.
-- Bohemian: no exact match, pick the most neutral piece.
-- Japandi: Linea Media Bench, Linea Closed Media Unit.
-- Classic: Linea Closed Media Unit.
-
-## Pieces
-
-### Linea Media Bench
-
-- Id: `cabinetTelevision`
-- Maker: Forma
-- Rooms: living room
-- Price: $520 (cheapest)
-- Styles: modern, industrial, japandi
-- Materials: walnut veneer
-- Size: 160 W x 50 D x 62 H cm
-- Placement: Stands on the floor with its back against a wall.
-- Low, long media bench with open storage for consoles and speakers. Built for movie nights and gaming.
-
-### Linea Closed Media Unit
-
-- Id: `cabinetTelevisionDoors`
-- Maker: Forma
-- Rooms: living room
-- Price: $640 (most expensive)
-- Styles: modern, classic, japandi
-- Materials: walnut veneer, push-to-open doors
-- Size: 160 W x 52 D x 62 H cm
-- Placement: Stands on the floor with its back against a wall.
-- Media unit with doors that hide cables and clutter. A calm, tidy entertainment wall.
+- 168 products in the catalog, $80 to 1178.
+- Sizes in cm: 120 to 342 wide, 35 to 47 deep, 36 to 200 high.
+- Best known series: BESTÅ, BRIMNES, KALLAX, HEMNES, TONSTAD, SKRUVBY, LACK, HAVSTA.
+- Styles: scandinavian 93, modern 41, industrial 37, classic 25, japandi 11, bohemian 1.
+- 168 have a 3D manual, 60 to 360 minutes to build.
