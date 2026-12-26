@@ -433,7 +433,7 @@ export async function recommendInstant(
       .sort((x, y) => y.score - x.score)
       .slice(1, 4)
   )
-  const chosen = selectItems(answers.room, primary, fallback, MAX_ITEMS)
+  const chosen = selectItems(answers, primary, fallback, MAX_ITEMS)
   const palette = PALETTES[answers.palette] ?? PALETTES.oat
   const items: PickedItem[] = chosen.map((s) => ({
     productId: s.p.id,

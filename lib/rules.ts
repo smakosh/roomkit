@@ -1,4 +1,4 @@
-import type { Category, Product, RoomType } from "./types"
+import type { Answers, Category, Product, RoomType } from "./types"
 
 export const MAX_ITEMS = 6
 export const MIN_ITEMS = 4
@@ -345,6 +345,28 @@ export const REQUIRES: Partial<Record<Category, Category[]>> = {
   decor: ["coffee-table", "sideboard", "dining-table", "dresser", "shelving"],
 }
 
+const USES: [RegExp, Category[]][] = [
+  [/\b(work|working|homework|crafts|calls?|sketching)\b/, ["desk"]],
+  [/\b(movies?|gaming|tv)\b/, ["media"]],
+  [/\b(dinners?|meals|dining|eating|seats)\b/, ["dining-table"]],
+  [/\bbreakfasts?\b/, ["bar", "dining-table"]],
+  [/\bcoffee\b/, ["bar", "dining-table", "side-table", "cart"]],
+  [/\breading\b/, ["armchair", "lounger", "sofa"]],
+  [/\b(books?|files)\b/, ["shelving"]],
+  [/\b(laundry|folding|drying)\b/, ["laundry"]],
+  [/\b(playful|playing|toys?)\b/, ["play", "shelving"]],
+  [/\b(grill|barbecue)\b/, ["grill"]],
+  [/\bsunbathing\b/, ["lounger", "sofa"]],
+  [/\bfeeds?\b/, ["armchair"]],
+  [/\bshoes\b/, ["shoe-storage", "shelving"]],
+  [/\b(plants?|planting|herbs|greenery)\b/, ["plant"]],
+]
+
+export const needsOf = ({ room, focus }: Pick<Answers, "room" | "focus">) =>
+  USES.filter(([words]) => words.test(focus.toLowerCase()))
+    .map(([, cats]) => cats.filter((c) => ROOM_CATEGORIES[room].includes(c)))
+    .filter((cats) => cats.length)
+
 const COMPANION: Partial<Record<Category, Category>> = {
   bar: "bar-stool",
   "dining-table": "dining-chair",
@@ -352,7 +374,7 @@ const COMPANION: Partial<Record<Category, Category>> = {
 }
 
 export function selectItems<T extends { p: Product }>(
-  room: RoomType,
+  answers: Pick<Answers, "room" | "focus">,
   primary: T[],
   fallback: T[] = [],
   min = MAX_ITEMS
@@ -378,7 +400,12 @@ export function selectItems<T extends { p: Product }>(
     chosen.push(best)
     used.add(mate)
   }
-  for (const group of ESSENTIALS[room]) {
+  const essentials = ESSENTIALS[answers.room]
+  const needs = needsOf(answers)
+  const seated = needs.filter((cats) =>
+    cats.some((c) => essentials.some((e) => e.includes(COMPANION[c]!)))
+  )
+  for (const group of [...seated, ...essentials, ...needs]) {
     if (group.some((c) => used.has(c))) continue
     const best = [...primary, ...fallback].find(
       (e) => group.includes(e.p.category) && allowed(e)
