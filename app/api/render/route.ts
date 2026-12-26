@@ -3,7 +3,7 @@ import { getSession, unauthorized } from "@/lib/server/session"
 import { assertKey } from "@/lib/server/gateway"
 import { renderRoomImage } from "@/lib/server/render"
 
-export const maxDuration = 180
+export const maxDuration = 300
 
 export async function POST(req: Request) {
   if (!(await getSession())) return unauthorized()
