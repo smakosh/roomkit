@@ -17,7 +17,7 @@ import {
 
 const IMG = ".cache/ikea/img"
 const SPECS = "data/ikea/specs.json"
-const NOTES = ".cache/ikea/review.json"
+const NOTES = "data/ikea/review.json"
 const JUDGE = process.env.JUDGE ?? "claude-haiku-5-5"
 const FIXER = process.env.FIXER ?? "claude-sonnet-5-6"
 const SIZE = Number(process.env.POOL ?? 24)
@@ -94,7 +94,10 @@ async function grade(p: Item, jpg: Buffer) {
   const score = /"score"\s*:\s*(\d+(?:\.\d+)?)/.exec(answer)?.[1]
   if (!score) throw new Error(`no score in: ${answer.slice(0, 120)}`)
   const wrong = /"wrong"\s*:\s*"([\s\S]*?)"?\s*\}?[\s`]*$/.exec(answer)?.[1]
-  return { score: Number(score), wrong: wrong ?? "" }
+  return {
+    score: Number(score),
+    wrong: (wrong ?? "").replace(/["\s,}]*(<\/?\w*>?)?["\s:,}]*$/, ""),
+  }
 }
 
 async function fix(p: Item, entry: Entry, jpg: Buffer, wrong: string) {

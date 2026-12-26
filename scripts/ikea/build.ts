@@ -24,6 +24,7 @@ import {
   type Item,
   type Page,
 } from "./specs"
+import { plain } from "./words"
 
 type Listed = Item & {
   itemNo: string
@@ -304,7 +305,7 @@ for (const p of selected) {
   catalog.push({
     id: `ikea-${p.id}`,
     name: p.name,
-    type: p.typeName,
+    type: plain(p.typeName),
     maker: "IKEA",
     rooms: [],
     category,
