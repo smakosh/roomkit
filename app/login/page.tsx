@@ -7,7 +7,7 @@ import { demoRoom } from "@/lib/server/demo"
 import { getSession } from "@/lib/server/session"
 import { safePath } from "@/lib/site"
 
-export const metadata: Metadata = { title: "Sign in — Roomkit" }
+export const metadata: Metadata = { title: "Sign in, Roomkit" }
 
 export default async function LoginPage({
   searchParams,

@@ -3,8 +3,24 @@ import { existsSync } from "node:fs"
 import { initPloyForDev } from "@meetploy/nextjs"
 import type { NextConfig } from "next"
 
+const HEADERS = {
+  "Content-Security-Policy":
+    "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'",
+  "Permissions-Policy": "camera=(), geolocation=(), microphone=(self)",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "X-Content-Type-Options": "nosniff",
+}
+
 const nextConfig: NextConfig = {
   output: "standalone",
+  poweredByHeader: false,
+  logging: { serverFunctions: false },
+  headers: async () => [
+    {
+      source: "/(.*)",
+      headers: Object.entries(HEADERS).map(([key, value]) => ({ key, value })),
+    },
+  ],
   turbopack: {
     rules: {
       "*.md": { loaders: ["raw-loader"], as: "*.js" },

@@ -25,7 +25,7 @@ export const sizeSchema = z.object({
 export const answersSchema = z.object({
   room: z.enum(ROOM_TYPES),
   style: z.enum(STYLES),
-  palette: z.string().refine((p) => p in PALETTES),
+  palette: z.string().refine((p) => Object.hasOwn(PALETTES, p)),
   lighting: z.enum(LIGHTINGS),
   budget: z.enum(["lean", "balanced", "splurge"]),
   focus: z.string().min(1).max(120),

@@ -18,6 +18,8 @@ import {
   setPreview,
   upsertHome,
 } from "@/lib/server/homes"
+import { checkKey } from "@/lib/server/gateway"
+import { dropKey, storeKey } from "@/lib/server/key"
 import { getSession } from "@/lib/server/session"
 import type { Home } from "@/lib/types"
 
@@ -84,6 +86,31 @@ export async function deleteHome(id: string) {
   if (!session) return
   await removeHome(session.user.id, id)
   redirect("/homes")
+}
+
+const keyInput = z
+  .string()
+  .trim()
+  .regex(/^[\w-]{20,200}$/, "That doesn’t look like an LLM Gateway key.")
+
+export async function saveKey(value: string): Promise<{ error?: string }> {
+  const session = await getSession()
+  if (!session) return { error: "Sign in first" }
+  const key = keyInput.safeParse(value)
+  if (!key.success) return { error: key.error.issues[0].message }
+  const { state } = await checkKey(key.data)
+  if (state === "refused")
+    return { error: "LLM Gateway doesn’t know this key. Copy it again." }
+  if (state === "silent")
+    return { error: "LLM Gateway didn’t answer. Try again in a moment." }
+  await storeKey(session.user.id, key.data)
+  return {}
+}
+
+export async function removeKey() {
+  const session = await getSession()
+  if (session) await dropKey(session.user.id)
+  redirect("/key")
 }
 
 export async function setCountry(code: string) {

@@ -37,12 +37,7 @@ import type {
   Product,
   Category,
 } from "@/lib/types"
-import {
-  chatModel,
-  decide,
-  embeddingModel,
-  type DecisionQuestion,
-} from "./gateway"
+import { decide, type DecisionQuestion, type Gateway } from "./gateway"
 import { guideBody, guideSection, guideTitle } from "@/lib/furniture"
 import { finishing, shortlist } from "./ikea"
 
@@ -66,13 +61,17 @@ async function savedEmbeddings(model: string) {
   return job
 }
 
-async function catalogEmbeddings(model: string, products: Product[]) {
+async function catalogEmbeddings(
+  gateway: Gateway,
+  model: string,
+  products: Product[]
+) {
   const saved = await savedEmbeddings(model)
   const texts = products.map(productText)
   const missing = products.filter((p, i) => !saved.has(`${p.id}|${texts[i]}`))
   if (missing.length) {
     const { embeddings } = await embedMany({
-      model: embeddingModel(model),
+      model: gateway.embedding(model),
       values: missing.map(productText),
       maxParallelCalls: 4,
     })
@@ -131,6 +130,7 @@ function facetsOf(a: Answers) {
 }
 
 export async function recommendWithEmbeddings(
+  gateway: Gateway,
   answers: Answers,
   model: string
 ): Promise<Design> {
@@ -139,9 +139,9 @@ export async function recommendWithEmbeddings(
   const facets = facetsOf(answers)
   const keys = Object.keys(facets) as (keyof typeof facets)[]
   const [vectors, query] = await Promise.all([
-    catalogEmbeddings(model, pool),
+    catalogEmbeddings(gateway, model, pool),
     embedMany({
-      model: embeddingModel(model),
+      model: gateway.embedding(model),
       values: keys.map((k) => facets[k]),
     }),
   ])
@@ -163,7 +163,7 @@ export async function recommendWithEmbeddings(
     return { p, score, lead }
   })
   const chosen = selectItems(
-    answers.room,
+    answers,
     [...scored].sort((x, y) => y.score - x.score)
   )
   const palette = PALETTES[answers.palette] ?? PALETTES.oat
@@ -199,6 +199,7 @@ const chosenProducts = (items: PickedItem[]) =>
 const HEX = /^#[0-9a-fA-F]{6}$/
 
 export async function recommendWithLLM(
+  gateway: Gateway,
   answers: Answers,
   model: string
 ): Promise<Design> {
@@ -276,7 +277,7 @@ export async function recommendWithLLM(
   const prompt = `Brief: ${briefOf(answers)}\n\nMust include: ${essentials}.\nPick ${MAX_ITEMS} items total.\nStarting palette (adjust freely to suit the brief): ${JSON.stringify(preset.colors)}\n\nCategories available in this room:\n${menu}`
   const researchWith = (firstStep: "required" | "auto") =>
     generateText({
-      model: chatModel(model),
+      model: gateway.chat(model),
       tools,
       system: `${system} First call readCategoryGuide for every category you are considering, in parallel in one step, and follow each guide. When you have read enough, reply only with the word "ready". You will be asked for the final room next.`,
       prompt,
@@ -290,7 +291,7 @@ export async function recommendWithLLM(
     throw error
   })
   const { output, totalUsage } = await generateText({
-    model: chatModel(model),
+    model: gateway.chat(model),
     output: Output.object({ schema }),
     system: `${system} Choose only product ids listed in the guides below and follow each guide.`,
     prompt: `${prompt}\n\nCategory guides you fetched:\n\n${[...read].map(guideFor).join("\n\n---\n\n")}`,
@@ -313,7 +314,7 @@ export async function recommendWithLLM(
     }))
     .sort((x, y) => y.fit - x.fit)
   const items: PickedItem[] = selectItems(
-    answers.room,
+    answers,
     proposed,
     fallback,
     MIN_ITEMS
@@ -356,6 +357,7 @@ function byCategory(pool: Product[]) {
   return groups
 }
 export async function recommendWithDecisions(
+  gateway: Gateway,
   answers: Answers,
   model: string
 ): Promise<Design> {
@@ -397,11 +399,11 @@ export async function recommendWithDecisions(
         })),
       })
   }
-  const { answers: decided, usage } = await decide(
+  const { answers: decided, usage } = await decide(gateway, {
     model,
-    `Brief: ${brief}`,
-    questions
-  )
+    input: `Brief: ${brief}`,
+    questions,
+  })
   const answer = new Map(decided.map((a) => [a.name, a]))
   const probabilityOf = (name: string, value?: string) => {
     const a = answer.get(name)
@@ -432,7 +434,7 @@ export async function recommendWithDecisions(
   })
   const ranked = [...scored].sort((x, y) => y.want - x.want || y.pick - x.pick)
   const chosen = selectItems(
-    answers.room,
+    answers,
     ranked.filter((e) => e.want >= 0.5),
     ranked.filter((e) => e.want < 0.5),
     MIN_ITEMS

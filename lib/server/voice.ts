@@ -3,6 +3,7 @@ import "server-only"
 import { z } from "zod"
 
 import { ROOM_CATEGORIES } from "@/lib/rules"
+import type { Gateway } from "@/lib/server/gateway"
 import { IKEA, fitsRoom } from "@/lib/server/ikea"
 import {
   FLOOR_TEXTURES,
@@ -25,9 +26,6 @@ import {
 } from "@/lib/voice"
 
 export const VOICE_MODEL = "gemini-3.8-flash"
-
-const baseURL =
-  process.env.LLM_GATEWAY_BASE_URL ?? "https://api.llmgateway.io/v1"
 
 const nullable = (type: string, extra: object = {}) => ({
   type: [type, "null"],
@@ -191,12 +189,29 @@ function matchProduct(
     .sort((a, b) => b.s - a.s)[0]?.p
 }
 
-export async function interpret(input: {
-  audio?: string
-  text?: string
-  scene: Scene
-  history: { said: string; did: string }[]
-}): Promise<VoiceResponse> {
+const readJson = (raw: string): unknown => {
+  try {
+    return JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1))
+  } catch {
+    return null
+  }
+}
+
+const completion = z.object({
+  choices: z.array(
+    z.object({ message: z.object({ content: z.string().nullish() }) })
+  ),
+})
+
+export async function interpret(
+  gateway: Gateway,
+  input: {
+    audio?: string
+    text?: string
+    scene: Scene
+    history: { said: string; did: string }[]
+  }
+): Promise<VoiceResponse> {
   const started = Date.now()
   const { scene } = input
   const context = `Scene:\n${JSON.stringify(scene)}${
@@ -218,13 +233,8 @@ export async function interpret(input: {
         },
       ]
     : `${context}\n\nRequest: ${input.text}`
-  const res = await fetch(`${baseURL}/chat/completions`, {
-    method: "POST",
-    headers: {
-      authorization: `Bearer ${process.env.LLM_GATEWAY_API_KEY}`,
-      "content-type": "application/json",
-    },
-    body: JSON.stringify({
+  const body = completion.parse(
+    await gateway.post("/chat/completions", {
       model: VOICE_MODEL,
       temperature: 0.2,
       reasoning_effort: "low",
@@ -233,17 +243,10 @@ export async function interpret(input: {
         { role: "system", content: systemPrompt(scene) },
         { role: "user", content },
       ],
-    }),
-  })
-  const body = await res.json().catch(() => null)
-  if (!res.ok)
-    throw new Error(
-      body?.error?.message ?? `Voice request failed (${res.status})`
-    )
-  const raw = String(body?.choices?.[0]?.message?.content ?? "")
-  const parsed = modelOutput.safeParse(
-    JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1) || "{}")
+    })
   )
+  const raw = body.choices[0]?.message.content ?? ""
+  const parsed = modelOutput.safeParse(readJson(raw))
   if (!parsed.success) throw new Error("The model returned an unreadable edit")
   const actions = parsed.data.actions
     .map((a) => voiceActionSchema.safeParse(a))

@@ -7,7 +7,7 @@ import { demoRoom } from "@/lib/server/demo"
 import { getSession } from "@/lib/server/session"
 import { safePath } from "@/lib/site"
 
-export const metadata: Metadata = { title: "Create an account — Roomkit" }
+export const metadata: Metadata = { title: "Create an account, Roomkit" }
 
 export default async function SignupPage({
   searchParams,
@@ -21,9 +21,9 @@ export default async function SignupPage({
     <AuthShell
       room={demoRoom("bedroom")}
       title="Furnish your whole home"
-      description="Free account. Save every room, share a link, come back anytime."
+      description="Free account. You bring an LLM Gateway key for the AI, we keep every room."
     >
-      <AuthForm mode="signup" next={safeNext} />
+      <AuthForm mode="signup" next={safePath(next, "/key")} />
     </AuthShell>
   )
 }

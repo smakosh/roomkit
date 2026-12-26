@@ -7,7 +7,7 @@ import { PRODUCTS, sizeText } from "@/lib/catalog"
 import { roomLabel } from "@/lib/options"
 import { photoUrl } from "@/lib/scene/view"
 import type { Answers, Design, Finish, Product } from "@/lib/types"
-import { chatModel, llmgateway } from "./gateway"
+import type { Gateway } from "./gateway"
 import "./ikea"
 
 const CHECKER = "gpt-6.1-terra"
@@ -83,15 +83,18 @@ async function photoOf(p: Product): Promise<string | null> {
 const mass = (p: Product) => p.dims.w * p.dims.d + p.dims.w * p.dims.h
 const good = (list: PieceCheck[]) => list.filter((c) => c.ok).length
 
-export async function renderRoomImage(o: {
-  answers: Answers
-  design: Design
-  finish?: Finish
-  model: string
-  view: string
-  pieces: PieceInput[]
-  check: boolean
-}): Promise<PhotoResult> {
+export async function renderRoomImage(
+  gateway: Gateway,
+  o: {
+    answers: Answers
+    design: Design
+    finish?: Finish
+    model: string
+    view: string
+    pieces: PieceInput[]
+    check: boolean
+  }
+): Promise<PhotoResult> {
   const started = Date.now()
   const pieces = o.pieces.flatMap((x) => {
     const p = PRODUCTS.get(x.productId)
@@ -139,7 +142,7 @@ export async function renderRoomImage(o: {
   const left = () => DEADLINE - (Date.now() - started)
   const paint = async (text: string, images: string[]) => {
     const { image } = await generateImage({
-      model: llmgateway.image(o.model),
+      model: gateway.image(o.model),
       prompt: { text, images },
       ...(openai
         ? {
@@ -153,7 +156,7 @@ export async function renderRoomImage(o: {
   }
   const compare = async (base64: string, type: string, batch: Shot[]) => {
     const { output } = await generateText({
-      model: chatModel(CHECKER),
+      model: gateway.chat(CHECKER),
       output: Output.object({
         schema: z.object({
           pieces: z.array(

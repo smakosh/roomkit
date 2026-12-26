@@ -5,36 +5,111 @@ import {
   createOpenAICompatible,
   OpenAICompatibleEmbeddingModel,
 } from "@ai-sdk/openai-compatible"
+import { APICallError, RetryError } from "ai"
 import { z } from "zod"
 
-const apiKey = process.env.LLM_GATEWAY_API_KEY
 const baseURL =
   process.env.LLM_GATEWAY_BASE_URL ?? "https://api.llmgateway.io/v1"
 
-export const llmgateway = createLLMGateway({ apiKey, baseURL })
+class GatewayError extends Error {
+  constructor(
+    readonly status: number,
+    message: string
+  ) {
+    super(message)
+  }
+}
 
-const compatible = createOpenAICompatible({
-  name: "llmgateway",
-  baseURL,
-  apiKey,
-  supportsStructuredOutputs: true,
+export const missingKey = () =>
+  new GatewayError(428, "Add your LLM Gateway key first, under Account.")
+
+const ADVICE: Record<number, string> = {
+  401: "LLM Gateway refused your key. Put in a working one, under Account.",
+  402: "Your LLM Gateway credits are used up. Top up at llmgateway.io, then try again.",
+  429: "LLM Gateway is slowing your key down. Wait a moment, then try again.",
+}
+
+const statusOf = (e: unknown): number | undefined =>
+  RetryError.isInstance(e)
+    ? statusOf(e.lastError)
+    : APICallError.isInstance(e)
+      ? e.statusCode
+      : e instanceof GatewayError
+        ? e.status
+        : undefined
+
+export function explain(error: unknown) {
+  const status = statusOf(error) ?? 0
+  const advice = ADVICE[status]
+  return {
+    status: advice || status === 428 ? status : 502,
+    message:
+      advice ??
+      (error instanceof Error && !(error instanceof z.ZodError)
+        ? error.message
+        : "The answer from LLM Gateway couldn’t be read. Try again."),
+  }
+}
+
+export function gatewayFor(apiKey: string) {
+  const authorization = `Bearer ${apiKey}`
+  const native = createLLMGateway({ apiKey, baseURL })
+  const compatible = createOpenAICompatible({
+    name: "llmgateway",
+    baseURL,
+    apiKey,
+    supportsStructuredOutputs: true,
+  })
+  return {
+    image: (id: string) => native.image(id),
+    chat: (id: string) => compatible.chatModel(id),
+    embedding: (id: string) =>
+      new OpenAICompatibleEmbeddingModel(id, {
+        provider: "llmgateway.embedding",
+        url: ({ path }) => `${baseURL}${path}`,
+        headers: () => ({ Authorization: authorization }),
+        maxEmbeddingsPerCall: 100,
+      }),
+    async post(path: string, body: unknown): Promise<unknown> {
+      const res = await fetch(`${baseURL}${path}`, {
+        method: "POST",
+        headers: { authorization, "content-type": "application/json" },
+        body: JSON.stringify(body),
+      })
+      const data = await res.json().catch(() => null)
+      if (!res.ok)
+        throw new GatewayError(
+          res.status,
+          data?.error?.message ?? `LLM Gateway answered ${res.status}`
+        )
+      return data
+    },
+  }
+}
+
+export type Gateway = ReturnType<typeof gatewayFor>
+
+const keyInfo = z.object({
+  data: z.object({
+    usage: z.coerce.number().catch(0),
+    limit: z.coerce.number().positive().nullable().catch(null),
+  }),
 })
 
-export const chatModel = (id: string) => compatible.chatModel(id)
+export type KeyState =
+  | { state: "ok"; used: number; limit: number | null }
+  | { state: "refused" | "silent" }
 
-export const embeddingModel = (id: string) =>
-  new OpenAICompatibleEmbeddingModel(id, {
-    provider: "llmgateway.embedding",
-    url: ({ path }) => `${baseURL}${path}`,
-    headers: () => ({ Authorization: `Bearer ${apiKey}` }),
-    maxEmbeddingsPerCall: 100,
-  })
-
-export function assertKey() {
-  if (!apiKey)
-    throw new Error(
-      "LLM_GATEWAY_API_KEY is not set. Add it to .dev.vars or .env.local."
-    )
+export async function checkKey(apiKey: string): Promise<KeyState> {
+  const res = await fetch(`${baseURL}/key`, {
+    headers: { authorization: `Bearer ${apiKey}` },
+    signal: AbortSignal.timeout(10_000),
+  }).catch(() => null)
+  if (res?.status === 401 || res?.status === 403) return { state: "refused" }
+  const info = keyInfo.safeParse(res?.ok ? await res.json() : null)
+  return info.success
+    ? { state: "ok", used: info.data.data.usage, limit: info.data.data.limit }
+    : { state: "silent" }
 }
 
 export type DecisionQuestion =
@@ -70,23 +145,7 @@ const decisionResponse = z.object({
     .optional(),
 })
 
-export async function decide(
-  model: string,
-  input: string,
-  questions: DecisionQuestion[]
-) {
-  const res = await fetch(`${baseURL}/decisions`, {
-    method: "POST",
-    headers: {
-      authorization: `Bearer ${apiKey}`,
-      "content-type": "application/json",
-    },
-    body: JSON.stringify({ model, input, questions }),
-  })
-  const body = await res.json().catch(() => null)
-  if (!res.ok)
-    throw new Error(
-      body?.error?.message ?? `Decision request failed (${res.status})`
-    )
-  return decisionResponse.parse(body)
-}
+export const decide = async (
+  gateway: Gateway,
+  body: { model: string; input: string; questions: DecisionQuestion[] }
+) => decisionResponse.parse(await gateway.post("/decisions", body))
