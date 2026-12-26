@@ -77,6 +77,7 @@ import {
 import { IMAGE_MODELS, LIGHTING_OPTIONS } from "@/lib/options"
 import type { Quarter } from "@/lib/scene"
 import type { Answers, Design, Home, Lighting, Product } from "@/lib/types"
+import { cn } from "@/lib/utils"
 import { AskBar } from "./ask-bar"
 import { CatalogDialog } from "./catalog-dialog"
 import { PhotoPanel } from "./photo-panel"
@@ -135,15 +136,17 @@ function describePieces(c: Composition, inView: string[]) {
 }
 
 export function Studio({
+  id,
   initialHome,
   user,
   country: initialCountry,
 }: {
+  id: string
   initialHome: Home | null
   user: HeaderUser | null
   country: string
 }) {
-  const s = useStudio(initialHome, initialCountry)
+  const s = useStudio(id, initialHome, initialCountry)
   const { meta, rooms, floorId, activeId } = s
   const country = meta.country
   const [view, setView] = React.useState<ViewMode>("drawing")
@@ -165,11 +168,11 @@ export function Studio({
   const [building, setBuilding] = React.useState<Product | null>(null)
   const [list, setList] = React.useState(false)
   const [model, setModel] = React.useState<string>(IMAGE_MODELS[0].id)
-  const [shooting, setShooting] = React.useState<{
+  const [shooting, setShooting] = React.useState<Record<string, number>>({})
+  const [photoError, setPhotoError] = React.useState<{
     room: string
-    at: number
+    text: string
   } | null>(null)
-  const [photoError, setPhotoError] = React.useState<string | null>(null)
   const [draft, setDraft] = React.useState<{
     id: string
     composition: Composition
@@ -403,12 +406,13 @@ export function Studio({
     if (!taken) return
     const pieces = describePieces(room.composition, taken.keys)
     if (!pieces.length) {
-      setPhotoError(
-        "There’s no furniture in the frame. Turn the room a little."
-      )
+      setPhotoError({
+        room: room.id,
+        text: "There’s no furniture in the frame. Turn the room a little.",
+      })
       return
     }
-    setShooting({ room: room.id, at: Date.now() })
+    setShooting((now) => ({ ...now, [room.id]: Date.now() }))
     try {
       const { products, ...design } = room.design
       void products
@@ -437,14 +441,25 @@ export function Studio({
         false
       )
     } catch (e) {
-      setPhotoError(
-        e instanceof Error ? e.message : "The photo didn’t develop. Try again."
-      )
+      setPhotoError({
+        room: room.id,
+        text:
+          e instanceof Error
+            ? e.message
+            : "The photo didn’t develop. Try again.",
+      })
     } finally {
-      setShooting(null)
+      setShooting(({ [room.id]: _, ...others }) => {
+        void _
+        return others
+      })
     }
   }
 
+  const pickCountry = (code: string) => {
+    s.setMeta((m) => ({ ...m, country: code }))
+    void setCountry(code)
+  }
   const openRoom = (id: string) => {
     s.setActiveId(id)
     setSelected(null)
@@ -479,16 +494,25 @@ export function Studio({
           className="h-9 w-28 min-w-0 shrink rounded-lg border-[1.5px] border-transparent bg-transparent px-2 text-base font-extrabold tracking-tight outline-none hover:border-border focus:border-foreground sm:w-44"
         />
         <span
-          className="hidden shrink-0 text-muted-foreground sm:block"
+          className={cn(
+            "shrink-0 text-muted-foreground",
+            s.saving !== "failed" && "max-sm:hidden"
+          )}
           aria-live="polite"
         >
           {s.saving === "saving" ? (
             <Loader2Icon className="size-4 animate-spin" aria-label="Saving" />
           ) : s.saving === "failed" ? (
-            <CloudAlertIcon
-              className="size-4 text-destructive"
-              aria-label="Not saved"
-            />
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Not saved. Try again"
+              title="Not saved. Try again"
+              onClick={s.retry}
+              className="text-destructive"
+            >
+              <CloudAlertIcon />
+            </Button>
           ) : s.saving === "saved" ? (
             <CheckIcon className="size-4" aria-label="Saved" />
           ) : null}
@@ -548,13 +572,7 @@ export function Studio({
           <Undo2Icon />
         </Button>
         <div className="hidden md:block">
-          <CountryPicker
-            value={country}
-            onChange={(code) => {
-              s.setMeta((m) => ({ ...m, country: code }))
-              void setCountry(code)
-            }}
-          />
+          <CountryPicker value={country} onChange={pickCountry} />
         </div>
         <span className="hidden sm:block">
           <ThemeButton />
@@ -810,43 +828,54 @@ export function Studio({
             </div>
           )}
 
-          {chosen && chosenProduct && view !== "walk" && !whole && (
-            <div className="rise-in absolute bottom-[8.4rem] left-1/2 flex -translate-x-1/2 items-center gap-0.5 rounded-full border-[1.5px] border-foreground bg-background p-1 sm:bottom-[9.2rem]">
-              <span className="caps max-w-32 truncate pr-2 pl-3 text-xs">
-                {chosenProduct.name}
-              </span>
-              {(
-                [
-                  ["Turn", RotateCwIcon, () => actions.onRotate(chosen.key)],
-                  ["Swap", RefreshCwIcon, () => actions.onSwap(chosenProduct)],
-                  ...(chosenProduct.manual
-                    ? [
-                        [
-                          "Build",
-                          HammerIcon,
-                          () => setBuilding(chosenProduct),
-                        ] as const,
-                      ]
-                    : []),
-                  ["Remove", Trash2Icon, () => actions.onRemoveOne(chosen.key)],
-                ] as const
-              ).map(([label, Icon, run]) => (
-                <button
-                  key={label}
-                  type="button"
-                  aria-label={label}
-                  title={label}
-                  onClick={run}
-                  className="grid size-9 place-items-center rounded-full transition-colors hover:bg-foreground hover:text-background"
-                >
-                  <Icon className="size-4" />
-                </button>
-              ))}
-            </div>
-          )}
-
           {onFloor.length > 0 && (
             <div className="pointer-events-none absolute inset-x-3 bottom-3 flex flex-col items-center gap-2.5 sm:bottom-5">
+              {chosen && chosenProduct && view !== "walk" && !whole && (
+                <div className="rise-in pointer-events-auto flex max-w-full items-center gap-0.5 rounded-full border-[1.5px] border-foreground bg-background p-1 max-sm:order-last">
+                  <span className="caps max-w-32 truncate pr-2 pl-3 text-xs">
+                    {chosenProduct.name}
+                  </span>
+                  {(
+                    [
+                      [
+                        "Turn",
+                        RotateCwIcon,
+                        () => actions.onRotate(chosen.key),
+                      ],
+                      [
+                        "Swap",
+                        RefreshCwIcon,
+                        () => actions.onSwap(chosenProduct),
+                      ],
+                      ...(chosenProduct.manual
+                        ? [
+                            [
+                              "Build",
+                              HammerIcon,
+                              () => setBuilding(chosenProduct),
+                            ] as const,
+                          ]
+                        : []),
+                      [
+                        "Remove",
+                        Trash2Icon,
+                        () => actions.onRemoveOne(chosen.key),
+                      ],
+                    ] as const
+                  ).map(([label, Icon, run]) => (
+                    <button
+                      key={label}
+                      type="button"
+                      aria-label={label}
+                      title={label}
+                      onClick={run}
+                      className="grid size-9 place-items-center rounded-full transition-colors hover:bg-foreground hover:text-background"
+                    >
+                      <Icon className="size-4" />
+                    </button>
+                  ))}
+                </div>
+              )}
               <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-2">
                 <div
                   role="group"
@@ -887,11 +916,18 @@ export function Studio({
               </div>
               {edit && room && view !== "walk" && !whole && tab !== "photo" && (
                 <AskBar
-                  edit={edit}
+                  key={room.id}
+                  read={() => s.read(room.id)}
                   quarter={room.quarter}
                   onEdit={change}
-                  onUndo={() => void s.undo()}
-                  className="pointer-events-auto"
+                  onUndo={() => {
+                    setDraft(null)
+                    return s.undo() && s.read(room.id)
+                  }}
+                  className={cn(
+                    "pointer-events-auto",
+                    chosen && "max-sm:hidden"
+                  )}
                 />
               )}
             </div>
@@ -953,9 +989,9 @@ export function Studio({
               {tab === "photo" && (
                 <PhotoPanel
                   shots={room.photos}
-                  pending={shooting?.room === room.id}
-                  started={shooting?.at ?? 0}
-                  error={photoError}
+                  pending={room.id in shooting}
+                  started={shooting[room.id] ?? 0}
+                  error={photoError?.room === room.id ? photoError.text : null}
                   model={model}
                   onModel={setModel}
                   onShoot={() => void shoot()}
@@ -998,6 +1034,8 @@ export function Studio({
         rooms={rooms}
         nameOf={nameOf}
         local={local}
+        country={country}
+        onCountry={pickCountry}
         open={list}
         onOpenChange={setList}
       />

@@ -12,13 +12,13 @@ import {
   nextFloorName,
   saveLayout,
   sizeOfRoom,
-  uid,
 } from "@/lib/home"
 import { compose, type Composition } from "@/lib/layout"
 import { drawPreview } from "@/lib/preview"
 import { bestQuarter, type Quarter } from "@/lib/scene"
 import type { PhotoResult } from "@/lib/server/render"
 import type { Answers, Design, Floor, Home, RoomDesign } from "@/lib/types"
+import { uid } from "@/lib/utils"
 
 export interface Shot extends PhotoResult {
   id: string
@@ -70,8 +70,8 @@ const strip = (r: RoomState) => {
   return { ...rest, design: slim, ...(layout ? { layout } : {}) }
 }
 
-export function useStudio(initial: Home | null, country: string) {
-  const [first] = React.useState(() => initial ?? newHome(country))
+export function useStudio(id: string, initial: Home | null, country: string) {
+  const [first] = React.useState(() => initial ?? newHome(id, country))
   const [meta, setMeta] = React.useState<Meta>(() => ({
     id: first.id,
     title: first.title,
@@ -105,11 +105,12 @@ export function useStudio(initial: Home | null, country: string) {
 
   const undo = React.useCallback(() => {
     const back = past.current.pop()
-    if (!back) return false
+    if (!back) return null
+    latest.current = back
     setRooms(back.rooms)
     setMeta(back.meta)
     setUndoable(past.current.length > 0)
-    return true
+    return back
   }, [])
 
   const payload = React.useMemo(
@@ -132,8 +133,11 @@ export function useStudio(initial: Home | null, country: string) {
         : stored || rooms.length
           ? "saving"
           : "new"
+  const hurry = React.useRef(false)
   React.useEffect(() => {
     if (saving !== "saving") return
+    const wait = hurry.current ? 0 : 900
+    hurry.current = false
     const timer = setTimeout(async () => {
       const result = await saveHome(JSON.parse(payload)).catch(() => null)
       if (result?.ok) {
@@ -147,9 +151,32 @@ export function useStudio(initial: Home | null, country: string) {
           m.slug === result.home.slug ? m : { ...m, slug: result.home.slug }
         )
       } else setFailed(payload)
-    }, 900)
+    }, wait)
     return () => clearTimeout(timer)
   }, [payload, saving])
+  const retry = React.useCallback(() => {
+    hurry.current = true
+    setFailed("")
+  }, [])
+  React.useEffect(() => {
+    if (saving !== "failed") return
+    const timer = setTimeout(retry, 20_000)
+    window.addEventListener("online", retry)
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener("online", retry)
+    }
+  }, [saving, retry])
+  const unsaved = React.useRef("")
+  React.useEffect(() => {
+    unsaved.current = saving === "saving" ? payload : ""
+  }, [saving, payload])
+  React.useEffect(
+    () => () => {
+      if (unsaved.current) void saveHome(JSON.parse(unsaved.current))
+    },
+    []
+  )
 
   const picture = React.useCallback(async () => {
     const { rooms, meta } = latest.current
@@ -188,6 +215,11 @@ export function useStudio(initial: Home | null, country: string) {
     composition: r.composition,
     ...(r.finish ? { finish: r.finish } : {}),
   })
+
+  const read = (id: string) => {
+    const r = latest.current.rooms.find((q) => q.id === id)
+    return r ? editOf(r) : null
+  }
 
   const update = React.useCallback(
     (id: string, patch: Partial<RoomState>, record = true) => {
@@ -291,6 +323,7 @@ export function useStudio(initial: Home | null, country: string) {
     activeId,
     setActiveId,
     saving,
+    retry,
     stored: Boolean(stored),
     undoable,
     undo,
@@ -298,6 +331,7 @@ export function useStudio(initial: Home | null, country: string) {
     update,
     apply,
     editOf,
+    read,
     addRoom,
     removeRoom,
     addFloor,

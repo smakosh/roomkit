@@ -37,16 +37,16 @@ const HINTS = [
 ]
 
 export function AskBar({
-  edit,
+  read,
   quarter,
   onEdit,
   onUndo,
   className,
 }: {
-  edit: RoomEdit
+  read: () => RoomEdit | null
   quarter: Quarter
   onEdit: (next: RoomEdit) => void
-  onUndo: () => void
+  onUndo: () => RoomEdit | null
   className?: string
 }) {
   const [draft, setDraft] = React.useState("")
@@ -54,20 +54,18 @@ export function AskBar({
   const [turn, setTurn] = React.useState<Turn | null>(null)
   const [hint, setHint] = React.useState(0)
   const history = React.useRef<{ said: string; did: string }[]>([])
-  const latest = React.useRef(edit)
-  React.useEffect(() => {
-    latest.current = edit
-  })
   React.useEffect(() => {
     const t = setInterval(() => setHint((h) => (h + 1) % HINTS.length), 4200)
     return () => clearInterval(t)
   }, [])
 
   const run = async (input: { text?: string; audio?: string }) => {
+    const seen = read()
+    if (!seen) return
     setThinking(true)
     setTurn(null)
     try {
-      const { scene } = describeScene(latest.current, quarter)
+      const { scene } = describeScene(seen, quarter)
       const res = await fetch("/api/voice", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -80,20 +78,30 @@ export function AskBar({
       const data = (await res.json()) as VoiceResponse & { error?: string }
       if (!res.ok) throw new Error(data.error ?? "That didn’t work. Try again.")
       registerProducts(data.products)
-      let next = latest.current
+      let from = read()
+      if (!from) return
+      let next = from
       const outcomes: Outcome[] = []
       for (const action of data.actions) {
         if (action.type === "undo") {
-          onUndo()
-          outcomes.push({ ok: true, text: "Went one step back" })
-          next = latest.current
+          if (next !== from) {
+            next = from
+            outcomes.push({ ok: true, text: "Left that out again" })
+            continue
+          }
+          const back = onUndo()
+          if (back) from = next = back
+          outcomes.push({
+            ok: Boolean(back),
+            text: back ? "Went one step back" : "There is nothing to undo",
+          })
           continue
         }
         const step = applyVoiceAction(next, action, data.products)
         next = step.edit
         outcomes.push(step.outcome)
       }
-      if (next !== latest.current && outcomes.some((o) => o.ok)) onEdit(next)
+      if (next !== from && outcomes.some((o) => o.ok)) onEdit(next)
       history.current.push({
         said: data.transcript.slice(0, 400),
         did: outcomes

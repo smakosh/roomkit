@@ -44,6 +44,7 @@ export function HomeViewer({ home, owner }: { home: Home; owner: boolean }) {
   const sheet = React.useRef<HTMLDivElement>(null)
   const [building, setBuilding] = React.useState<Product | null>(null)
   const [list, setList] = React.useState(false)
+  const [country, setCountry] = React.useState(home.country)
   const rooms = React.useMemo(
     () => home.data.rooms.filter((r) => r.floorId === floorId),
     [home, floorId]
@@ -60,7 +61,7 @@ export function HomeViewer({ home, owner }: { home: Home; owner: boolean }) {
     [home]
   )
   const { get: local } = useLocalized(
-    home.country,
+    country,
     React.useMemo(
       () => [
         ...new Set(
@@ -99,7 +100,7 @@ export function HomeViewer({ home, owner }: { home: Home; owner: boolean }) {
           <p className="mt-3 text-muted-foreground">
             {home.data.rooms.length}{" "}
             {home.data.rooms.length === 1 ? "room" : "rooms"} of IKEA furniture,{" "}
-            {countryOf(home.country).label}
+            {countryOf(country).label}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -171,6 +172,7 @@ export function HomeViewer({ home, owner }: { home: Home; owner: boolean }) {
           </div>
         ) : (
           <SpaceView
+            inPage
             rooms={flat}
             mode={mode}
             lighting={lighting}
@@ -291,6 +293,8 @@ export function HomeViewer({ home, owner }: { home: Home; owner: boolean }) {
         rooms={states}
         nameOf={(r) => nameOf(r as unknown as RoomDesign)}
         local={local}
+        country={country}
+        onCountry={setCountry}
         open={list}
         onOpenChange={setList}
       />

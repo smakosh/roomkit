@@ -133,8 +133,12 @@ export function useRecorder({
         lastVoice = now
       }
       if (spoke && now - lastVoice > SILENCE_MS) finish(true)
-      else if (!spoke && now - began > IDLE_MS) finish(false)
-      else if (now - began > MAX_MS) finish(spoke)
+      else if (!spoke && now - began > IDLE_MS) {
+        finish(false)
+        handlers.current.onError(
+          "I didn’t hear anything. Say it again, or type."
+        )
+      } else if (now - began > MAX_MS) finish(spoke)
     }, 60)
     const current: Session = { stream, ctx, recorder, timer, send: false }
     session.current = current

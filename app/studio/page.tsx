@@ -6,6 +6,7 @@ import { Studio } from "@/components/studio"
 import { COUNTRY_CODES, COUNTRY_COOKIE, DEFAULT_COUNTRY } from "@/lib/countries"
 import { getOwnHome, listHomes } from "@/lib/server/homes"
 import { headerUser, withProducts } from "@/lib/server/hydrate"
+import { hasKey } from "@/lib/server/key"
 import { getSession } from "@/lib/server/session"
 
 export const metadata: Metadata = { title: "Studio, Roomkit" }
@@ -18,6 +19,10 @@ export default async function StudioPage({
   const session = await getSession()
   if (!session) redirect("/login?next=/studio")
   const { home: homeId, new: fresh } = await searchParams
+  if (!(await hasKey(session.user.id))) {
+    const here = homeId ? `?home=${homeId}` : fresh ? "?new=1" : ""
+    redirect(`/key?next=${encodeURIComponent(`/studio${here}`)}`)
+  }
   const cookieCountry = (await cookies()).get(COUNTRY_COOKIE)?.value
   const country =
     cookieCountry && COUNTRY_CODES.includes(cookieCountry)
@@ -31,10 +36,9 @@ export default async function StudioPage({
   }
   return (
     <Studio
-      key={homeId ?? (fresh ? "new" : "latest")}
-      initialHome={home ? withProducts(home) : null}
+      home={home ? withProducts(home) : null}
       user={headerUser(session)}
-      country={home?.country ?? country}
+      country={country}
     />
   )
 }

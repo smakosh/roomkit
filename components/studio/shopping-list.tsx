@@ -9,6 +9,7 @@ import {
 } from "lucide-react"
 
 import { Price, Sprite } from "@/components/brand"
+import { CountryPicker } from "@/components/country-picker"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -25,12 +26,16 @@ export function ShoppingList({
   rooms,
   nameOf,
   local,
+  country,
+  onCountry,
   open,
   onOpenChange,
 }: {
   rooms: RoomState[]
   nameOf: (r: RoomState) => string
   local: (id: string) => LocalizedProduct | undefined
+  country: string
+  onCountry: (code: string) => void
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
@@ -80,9 +85,12 @@ export function ShoppingList({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-[92svh] max-w-[min(44rem,calc(100%-1.5rem))]! flex-col gap-4 p-0">
         <div className="px-5 pt-6 sm:px-7">
-          <DialogTitle className="text-3xl font-extrabold tracking-tight">
-            Shopping list
-          </DialogTitle>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pr-10">
+            <DialogTitle className="text-3xl font-extrabold tracking-tight">
+              Shopping list
+            </DialogTitle>
+            <CountryPicker value={country} onChange={onCountry} />
+          </div>
           <DialogDescription className="mt-1">
             {pieces} {pieces === 1 ? "piece" : "pieces"} for {groups.length}{" "}
             {groups.length === 1 ? "room" : "rooms"}. Prices from ikea.com,
