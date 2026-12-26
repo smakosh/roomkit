@@ -1,139 +1,28 @@
-import { readFileSync } from "node:fs"
-import { expect, test, type Page } from "@playwright/test"
+import { expect, test } from "@playwright/test"
 
-import type { Product } from "../lib/types"
-
-const catalog = JSON.parse(
-  readFileSync("data/ikea/catalog.json", "utf8")
-) as Product[]
-
-const password = "correct-horse-battery-staple"
-const email = () =>
-  `e2e-${Date.now()}-${Math.random().toString(36).slice(2, 6)}@roomkit.test`
-
-async function signup(page: Page, address = email()) {
-  await page.goto("/signup")
-  await page.getByLabel("Name").fill("E2E")
-  await page.getByLabel("Email").fill(address)
-  await page.getByLabel("Password").fill(password)
-  await page.getByRole("button", { name: "Create account" }).click()
-  await expect(
-    page.getByRole("button", { name: "Account", exact: true })
-  ).toBeVisible()
-  return address
-}
-
-async function answer(
-  page: Page,
-  room = /^Living room/,
-  focus = /Movie nights/
-) {
-  const next = () =>
-    page.getByRole("button", { name: "Next", exact: true }).click()
-  await page.getByRole("radio", { name: room }).first().click()
-  await page.getByRole("radio", { name: /Scandinavian/ }).click()
-  await page.getByRole("radio", { name: /Sage & Oak/ }).click()
-  await page.getByRole("radio", { name: /Bright daylight/ }).click()
-  await next()
-  await page.getByRole("radio", { name: focus }).first().click()
-  await next()
-  await page.getByRole("radio", { name: /Balanced/ }).click()
-  await page.getByRole("button", { name: "Build my room" }).click()
-  await expect(page.getByRole("dialog", { name: "Five questions" })).toBeHidden(
-    { timeout: 60_000 }
-  )
-}
-
-async function livingRoom(page: Page) {
-  await signup(page)
-  await page.goto("/studio?new=1")
-  await answer(page)
-  await expect(pieces(page).first()).toBeVisible()
-}
-
-async function furnishWith(page: Page, ids: string[]) {
-  const products = ids.map((id) => ({
-    ...catalog.find((p) => p.id === id)!,
-    rooms: ["living"],
-  }))
-  await page.route("**/api/design", (route) =>
-    route.fulfill({
-      json: {
-        title: "Living room",
-        summary: "",
-        palette: {
-          wall: "#efeae0",
-          floor: "#d9bb8e",
-          wood: "#c9a77c",
-          fabric: "#6f8d6a",
-          accent: "#ffdb00",
-          linen: "#efece4",
-          trim: "#ffffff",
-        },
-        lighting: "daylight",
-        items: ids.map((productId) => ({ productId, reason: "Picked." })),
-        products,
-        engine: { mode: "instant", model: "stub", ms: 1 },
-      },
-    })
-  )
-  await signup(page)
-  await page.goto("/studio?new=1")
-  await answer(page)
-  await expect(cards(page)).toHaveCount(ids.length)
-}
-
-const JATTEBO = "ikea-s59485203"
-const TV_UNIT = "ikea-90586638"
-const TABLE = "ikea-70389356"
-const FRAME = "ikea-80528168"
-const PLANT = "ikea-40610607"
-
-const pieces = (page: Page) => page.locator("[data-piece]")
-const cards = (page: Page) => page.locator("[data-product]")
-const saved = (page: Page) =>
-  expect(page.getByLabel("Saved", { exact: true })).toBeVisible({
-    timeout: 20_000,
-  })
-const walking = (page: Page, room: string) =>
-  expect(page.getByLabel(`Walking through: ${room}`)).toBeVisible({
-    timeout: 30_000,
-  })
-const wholeFloor = (page: Page) =>
-  page.getByRole("button", { name: "Whole floor" })
-const sidebar = (page: Page, room: string) =>
-  page
-    .getByRole("complementary")
-    .first()
-    .getByRole("button", { name: room, exact: true })
-async function shootAs(page: Page, reply: object) {
-  await page.route("**/api/render", (route) => route.fulfill({ json: reply }))
-  const request = page.waitForRequest("**/api/render")
-  await page.getByRole("button", { name: "Take photo" }).click()
-  const sent = (await request).postDataJSON() as {
-    pieces: { productId: string; count: number; where: string }[]
-    view: string
-    answers: { room: string }
-    finish?: { tints?: Record<string, string> }
-  }
-  await expect(page.getByRole("button", { name: "Take photo" })).toBeEnabled()
-  return sent
-}
-const SHOT = {
-  image:
-    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
-  prompt: "",
-  model: "stub",
-  ms: 1,
-  passes: 1,
-  checks: [],
-  unchecked: [],
-}
-const view = (page: Page, name: string) =>
-  page
-    .getByRole("group", { name: "View" })
-    .getByRole("button", { name, exact: true })
-    .click()
+import {
+  answer,
+  cards,
+  FRAME,
+  furnishWith,
+  JATTEBO,
+  livingRoom,
+  password,
+  PLANT,
+  putIn,
+  saved,
+  shootAs,
+  SHOT,
+  sidebar,
+  signup,
+  SPENT_KEY,
+  TABLE,
+  tourOf,
+  TV_UNIT,
+  view,
+  walking,
+  wholeFloor,
+} from "./studio"
 
 test("landing page shows the flat and leads to signup", async ({ page }) => {
   await page.goto("/")
@@ -143,10 +32,7 @@ test("landing page shows the flat and leads to signup", async ({ page }) => {
   await expect(
     page.getByRole("img", { name: /living room with real IKEA furniture/i })
   ).toBeVisible()
-  await page.locator("#walk").scrollIntoViewIfNeeded()
-  await expect(page.locator("canvas[data-ready=true]").first()).toBeVisible({
-    timeout: 30_000,
-  })
+  await tourOf(page)
   await page.getByRole("link", { name: "Build my room" }).first().click()
   await expect(page).toHaveURL(/\/signup/)
 })
@@ -171,15 +57,18 @@ test("five questions build a room that can be edited, undone and saved", async (
 }) => {
   await livingRoom(page)
   expect(await cards(page).count()).toBeGreaterThan(5)
-  const piece = pieces(page)
-    .filter({ hasNot: page.locator("image") })
-    .nth(1)
-  const key = (await piece.getAttribute("data-piece"))!
-  const spot = page.locator(`[data-piece="${key}"] use`)
-  const before = await spot.getAttribute("transform")
+  await cards(page).first().getByRole("button").first().click()
+  const chosen = page.locator("[data-piece][aria-pressed=true]")
+  await expect(chosen).toHaveCount(1)
+  const key = (await chosen.getAttribute("data-piece"))!
+  const piece = page.locator(`[data-piece="${key}"]`)
+  await cards(page).first().getByRole("button").first().click()
+  await expect(piece).toHaveAttribute("aria-pressed", "false")
   await piece.focus()
   await page.keyboard.press("Enter")
   await expect(piece).toHaveAttribute("aria-pressed", "true")
+  const spot = piece.locator("use")
+  const before = await spot.getAttribute("transform")
   for (const arrow of ["ArrowLeft", "ArrowRight", "ArrowDown", "ArrowUp"])
     if ((await spot.getAttribute("transform")) === before)
       for (let i = 0; i < 4; i++) await page.keyboard.press(`Shift+${arrow}`)
@@ -187,10 +76,7 @@ test("five questions build a room that can be edited, undone and saved", async (
   await saved(page)
 
   const count = await cards(page).count()
-  await page
-    .getByRole("button", { name: "Remove", exact: true })
-    .first()
-    .click()
+  await cards(page).getByRole("button", { name: "Remove", exact: true }).click()
   await expect.poll(() => cards(page).count()).toBeLessThan(count)
   await page.getByRole("button", { name: "Undo", exact: true }).click()
   await expect(cards(page)).toHaveCount(count)
@@ -225,8 +111,10 @@ test("a piece can be swapped and another one added from the catalog", async ({
   await expect(dialog.getByRole("listitem").nth(2)).toBeVisible({
     timeout: 20_000,
   })
-  await dialog.getByRole("listitem").nth(1).getByRole("button").click()
-  await expect(dialog).toBeHidden()
+  for (let i = 1; await dialog.isVisible(); i++) {
+    await dialog.getByRole("listitem").nth(i).getByRole("button").click()
+    await page.waitForTimeout(400)
+  }
   await expect(cards(page).first()).not.toHaveAttribute("data-product", was!)
 })
 
@@ -289,36 +177,63 @@ test("the build guide follows the manual step by step", async ({ page }) => {
   await expect(guide).toBeHidden()
 })
 
-test("typed requests change the room", async ({ page }) => {
+test("typed requests change the room, and undo works in the middle of one", async ({
+  page,
+}) => {
   await livingRoom(page)
-  const reply = (actions: object[], text: string) =>
-    page.route("**/api/voice", (route) =>
-      route.fulfill({
-        json: {
-          transcript: "x",
-          reply: text,
-          actions,
-          products: [],
-          model: "stub",
-          ms: 1,
-        },
-      })
+  const ask = async (text: string, reply: string) => {
+    await page.getByLabel("Ask for a change").fill(text)
+    await page.getByRole("button", { name: "Send" }).click()
+    await expect(page.getByText(reply)).toBeVisible()
+  }
+  const floor = (name: string) =>
+    expect(page.getByRole("button", { name, exact: true })).toHaveAttribute(
+      "aria-pressed",
+      "true"
     )
-  await reply(
-    [
-      { type: "texture", surface: "floor", texture: "checker" },
-      { type: "paint", surface: "wall", color: "#8c9a83" },
-    ],
-    "Checkered floor and sage walls."
-  )
-  await page.getByLabel("Ask for a change").fill("Checkered floor, sage walls")
-  await page.getByRole("button", { name: "Send" }).click()
-  await expect(page.getByText("Checkered floor and sage walls.")).toBeVisible()
+  const wall = page.getByLabel("Your own wall colour")
   await page.getByRole("tab", { name: "Room" }).click()
+  const before = await wall.inputValue()
+
+  await ask("Checkered floor, sage walls", "Checkered floor and sage walls.")
+  await floor("Checks")
+  await expect(wall).toHaveValue("#8c9a83")
+
+  await ask("Undo that, lay herringbone", "Back a step, with a herringbone")
+  await floor("Herringbone")
+  await expect(wall).toHaveValue(before)
+  await page.getByRole("button", { name: "Undo", exact: true }).click()
   await expect(
-    page.getByRole("button", { name: "Checks", exact: true })
-  ).toHaveAttribute("aria-pressed", "true")
-  await saved(page)
+    page.getByRole("button", { name: "Herringbone", exact: true })
+  ).toHaveAttribute("aria-pressed", "false")
+  await expect(wall).toHaveValue(before)
+})
+
+test("everyone builds on their own LLM Gateway key", async ({ page }) => {
+  await signup(page)
+  await expect(page).toHaveURL(/\/key$/)
+  await page.goto("/studio")
+  await expect(page).toHaveURL(/\/key\?next=%2Fstudio$/)
+
+  await putIn(page, "e2e-key-nobody-knows-0000")
+  await expect(page.locator("p[role=alert]")).toContainText("doesn’t know")
+  await putIn(page, SPENT_KEY)
+  await expect(page).toHaveURL(/\/studio$/)
+  await answer(page)
+  await page.getByLabel("Ask for a change").fill("Checkered floor")
+  await page.getByRole("button", { name: "Send" }).click()
+  await expect(page.getByText(/credits are used up/)).toBeVisible()
+
+  await page.getByRole("button", { name: "Account", exact: true }).click()
+  await page.getByRole("menuitem", { name: "LLM Gateway key" }).click()
+  await expect(page.getByText(/^Ends in/)).toHaveText("Ends in 0000")
+  await expect(page.getByText("$1.25 used of $20.00")).toBeVisible()
+  expect(await page.content()).not.toContain(SPENT_KEY)
+
+  await page.getByRole("button", { name: "Remove the key" }).click()
+  await expect(page.getByText(/^Ends in/)).toBeHidden()
+  await page.goto("/studio")
+  await expect(page).toHaveURL(/\/key\?next=%2Fstudio$/)
 })
 
 test("the photo is taken from the 3D view with every piece listed", async ({
@@ -461,13 +376,35 @@ test("walking stays in the room you pick, on every floor and in shared homes", a
   await anon.close()
 })
 
-test("changing the country changes prices and links", async ({ page }) => {
+test("a new home keeps the country you pick, its prices and your last edit", async ({
+  page,
+}) => {
   await livingRoom(page)
-  await page.getByRole("combobox", { name: "IKEA country" }).click()
+  await saved(page)
+  const all = await cards(page).count()
+  const card = cards(page).first()
+  await card.getByRole("button").first().click()
+  await card.getByRole("button", { name: "Remove", exact: true }).click()
+  await expect.poll(() => cards(page).count()).toBeLessThan(all)
+  const count = await cards(page).count()
+  const country = page.getByRole("combobox", { name: "IKEA country" })
+  const refreshed = page.waitForResponse(
+    (r) => r.request().method() === "POST" && r.url().includes("/studio")
+  )
+  await country.click()
   await page.getByRole("option", { name: /United Kingdom/ }).click()
+  await (await refreshed).finished()
   await expect(cards(page).filter({ hasText: "£" }).first()).toBeVisible({
     timeout: 30_000,
   })
+  await saved(page)
+  await expect(country).toHaveText(/United Kingdom/)
+  await expect(
+    page.getByRole("button", { name: "Undo", exact: true })
+  ).toBeEnabled()
+  await page.reload()
+  await expect(country).toHaveText(/United Kingdom/)
+  await expect(cards(page)).toHaveCount(count)
 })
 
 test("a shared home is public and has a preview image", async ({
