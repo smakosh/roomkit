@@ -88,6 +88,7 @@ export function FlatTour({ rooms }: { rooms: RoomDesign[] }) {
       ) : (
         seen && (
           <SpaceView
+            inPage
             rooms={flat}
             mode={mode}
             lighting={lighting}

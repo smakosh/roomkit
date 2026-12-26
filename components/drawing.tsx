@@ -115,10 +115,14 @@ export function Drawing({
     unturn(composition.spec, quarter, unproject(...point(e), height))
 
   const hand = React.useRef<{ slide: (e: At) => void; drop: () => void }>(null)
-  const follow = () => {
-    const move = (e: PointerEvent) =>
-      e.buttons ? hand.current?.slide(e) : release()
-    const release = () => {
+  const follow = (id: number) => {
+    const move = (e: PointerEvent) => {
+      if (e.pointerId !== id) return
+      if (e.buttons) hand.current?.slide(e)
+      else release(e)
+    }
+    const release = (e: PointerEvent) => {
+      if (e.pointerId !== id) return
       window.removeEventListener("pointermove", move)
       window.removeEventListener("pointerup", release)
       window.removeEventListener("pointercancel", release)
@@ -131,10 +135,11 @@ export function Drawing({
   const press = (e: React.PointerEvent, key: string) => {
     if (e.button > 0) return
     e.stopPropagation()
+    if (drag.current && !e.isPrimary) return
     onSelect?.(key)
     if (!onMove) return
     const p = composition.placed.find((q) => q.key === key)!
-    follow()
+    follow(e.pointerId)
     drag.current = {
       key,
       start: floorAt(e, p.y),
@@ -233,8 +238,12 @@ export function Drawing({
       viewBox={[x, y, w, h].map((v) => Math.round(v * 10) / 10).join(" ")}
       role={active ? "group" : "img"}
       aria-label={label ?? "Room drawn to scale"}
-      className={cn("block h-auto w-full select-none", className)}
-      onPointerDown={() => onSelect?.(null)}
+      className={cn(
+        "block h-auto w-full select-none",
+        onMove && "touch-pinch-zoom",
+        className
+      )}
+      onPointerDown={() => !drag.current && onSelect?.(null)}
     >
       <defs
         suppressHydrationWarning

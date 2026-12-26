@@ -62,7 +62,8 @@ export interface Look {
   action: "open" | "close" | "on" | "off" | null
 }
 
-export interface SpaceEvents {
+export interface SpaceOptions {
+  inPage?: boolean
   onSelect?: (roomId: string, key: string | null) => void
   onMove?: (roomId: string, key: string, x: number, z: number) => void
   onMoveEnd?: () => void
@@ -136,6 +137,16 @@ interface Block {
   z1: number
 }
 
+interface Press {
+  id: number
+  from: [x: number, y: number]
+  x: number
+  y: number
+  at: number
+  tap: boolean
+  look: boolean
+}
+
 export class Space {
   readonly renderer: THREE.WebGLRenderer
   readonly scene = new THREE.Scene()
@@ -182,8 +193,7 @@ export class Space {
     offset: THREE.Vector3
     moved: boolean
   } | null = null
-  private down: { x: number; y: number; at: number; look: boolean } | null =
-    null
+  private down: Press | null = null
   private lookAt = 0
   private lastLook = ""
   private here: string | null | undefined = undefined
@@ -197,7 +207,7 @@ export class Space {
 
   constructor(
     readonly canvas: HTMLCanvasElement,
-    readonly events: SpaceEvents = {}
+    readonly events: SpaceOptions = {}
   ) {
     this.renderer = new THREE.WebGLRenderer({
       canvas,
@@ -229,6 +239,7 @@ export class Space {
     this.controls.minDistance = 1.2
     this.controls.zoomToCursor = true
     this.controls.addEventListener("change", () => (this.dirty = true))
+    this.touch()
     this.outline = new THREE.LineSegments(
       new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)),
       new THREE.LineBasicMaterial({
@@ -266,14 +277,13 @@ export class Space {
 
   private listen() {
     const c = this.canvas
+    this.on(window, "pointerdown", (e: PointerEvent) => this.pinch(e), {
+      capture: true,
+    })
     this.on(c, "pointerdown", (e: PointerEvent) => this.press(e))
     this.on(window, "pointermove", (e: PointerEvent) => this.move(e))
     this.on(window, "pointerup", (e: PointerEvent) => this.release(e))
-    this.on(window, "pointercancel", () => {
-      this.down = null
-      this.drag = null
-      this.controls.enabled = this.mode === "orbit"
-    })
+    this.on(window, "pointercancel", (e: PointerEvent) => this.release(e, true))
     this.on(window, "keydown", (e: KeyboardEvent) => {
       if (this.mode !== "walk") return
       const el = e.target as HTMLElement | null
@@ -856,7 +866,10 @@ export class Space {
 
   setMode(mode: SpaceMode, focus?: string, instant = false) {
     if (mode === this.mode) return
+    this.letGo()
+    this.stick = { x: 0, y: 0 }
     this.mode = mode
+    this.touch()
     this.arriving = mode === "walk" && !instant && !this.calm
     this.keys.clear()
     this.speed.set(0, 0, 0)
@@ -992,12 +1005,30 @@ export class Space {
     return null
   }
 
+  private touch() {
+    this.canvas.style.touchAction =
+      this.events.inPage && this.mode === "orbit" ? "pan-y" : "none"
+  }
+
+  private pinch(e: PointerEvent) {
+    if (!this.down || e.isPrimary || e.target !== this.canvas) return
+    this.down.tap = false
+    if (!this.drag || this.drag.moved) return
+    this.drag = null
+    this.controls.enabled = true
+  }
+
   private press(e: PointerEvent) {
     if (e.button > 0) return
+    if (this.down && this.down.id !== e.pointerId && !e.isPrimary) return
+    this.letGo()
     this.down = {
+      id: e.pointerId,
+      from: [e.clientX, e.clientY],
       x: e.clientX,
       y: e.clientY,
       at: performance.now(),
+      tap: true,
       look: this.mode === "walk",
     }
     if (this.mode === "walk") return
@@ -1027,63 +1058,68 @@ export class Space {
   }
 
   private move(e: PointerEvent) {
+    const { down, drag } = this
+    if (down) {
+      if (down.id !== e.pointerId) return
+      down.tap = tapped(down, e)
+    }
     if (this.mode === "walk") {
-      const locked = document.pointerLockElement === this.canvas
-      if (!locked && !this.down?.look) return
-      const k = locked ? 0.0021 : 0.0042
-      const dx = locked ? e.movementX : e.clientX - (this.down?.x ?? e.clientX)
-      const dy = locked ? e.movementY : e.clientY - (this.down?.y ?? e.clientY)
-      if (!locked && this.down) {
-        this.down.x = e.clientX
-        this.down.y = e.clientY
-      }
-      this.yaw -= dx * k * (locked ? 1 : -1)
-      this.pitch = Math.min(
-        1.35,
-        Math.max(-1.35, this.pitch - dy * k * (locked ? 1 : -1))
+      if (
+        e.pointerType === "mouse" &&
+        document.pointerLockElement === this.canvas
       )
-      this.dirty = true
+        return this.turn(e.movementX * 0.0021, e.movementY * 0.0021)
+      if (!down?.look) return
+      this.turn((down.x - e.clientX) * 0.0042, (down.y - e.clientY) * 0.0042)
+      down.x = e.clientX
+      down.y = e.clientY
       return
     }
-    if (this.drag && !e.buttons) return this.release(e)
-    const d = this.drag
-    if (!d) {
-      if (!this.down && e.target === this.canvas && e.pointerType === "mouse") {
+    if (!drag) {
+      if (!down && e.target === this.canvas && e.pointerType === "mouse") {
         const hit = this.hit(this.pointer(e))
         this.canvas.style.cursor = hit?.key ? "pointer" : "grab"
       }
       return
     }
+    if (!e.buttons) return this.release(e)
+    if (down?.tap) return
     this.ray.setFromCamera(this.pointer(e), this.camera)
-    const at = this.ray.ray.intersectPlane(d.plane, new THREE.Vector3())
+    const at = this.ray.ray.intersectPlane(drag.plane, new THREE.Vector3())
     if (!at) return
-    at.add(d.offset)
-    const room = this.rooms.get(d.roomId)!
+    at.add(drag.offset)
+    const room = this.rooms.get(drag.roomId)!
     room.root.worldToLocal(at)
-    d.moved = true
-    this.events.onMove?.(d.roomId, d.key, at.x / M, at.z / M)
+    drag.moved = true
+    this.events.onMove?.(drag.roomId, drag.key, at.x / M, at.z / M)
   }
 
-  private release(e: PointerEvent) {
-    const start = this.down
+  private turn(x: number, y: number) {
+    if (this.flight) return
+    this.yaw -= x
+    this.pitch = Math.min(1.35, Math.max(-1.35, this.pitch - y))
+    this.dirty = true
+  }
+
+  private letGo() {
+    const { drag } = this
     this.down = null
-    if (this.drag) {
-      const moved = this.drag.moved
-      this.drag = null
-      this.controls.enabled = this.mode === "orbit"
-      if (moved) {
-        this.events.onMoveEnd?.()
-        return
-      }
-    }
-    if (!start) return
-    const still = Math.hypot(e.clientX - start.x, e.clientY - start.y) < 6
-    const quick = performance.now() - start.at < 450
+    this.drag = null
+    if (!drag) return false
+    this.controls.enabled = this.mode === "orbit"
+    if (drag.moved) this.events.onMoveEnd?.()
+    return drag.moved
+  }
+
+  private release(e: PointerEvent, cancelled = false) {
+    const { down } = this
+    if (down?.id !== e.pointerId) return
+    if (this.letGo() || cancelled || !tapped(down, e)) return
+    if (performance.now() - down.at > 450) return
     if (this.mode === "walk") {
-      if (quick && still) this.interact()
+      this.interact()
       return
     }
-    if (!still || !quick) return
     const hit = this.hit(this.pointer(e))
     this.events.onSelect?.(hit?.roomId ?? "", hit?.key ?? null)
   }
@@ -1456,6 +1492,9 @@ export class Space {
     this.renderer.dispose()
   }
 }
+
+const tapped = ({ tap, from: [x, y] }: Press, e: PointerEvent) =>
+  tap && Math.hypot(e.clientX - x, e.clientY - y) < 6
 
 function showWall({ node }: WallObject, shown: boolean) {
   if (node.visible === shown) return false

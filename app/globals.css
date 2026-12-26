@@ -198,7 +198,6 @@
   .piece {
     cursor: grab;
     outline: none;
-    touch-action: none;
   }
   .piece:active {
     cursor: grabbing;

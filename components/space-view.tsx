@@ -23,7 +23,7 @@ import type {
   SpaceRoom,
 } from "@/lib/three/space"
 import type { Finish, Lighting, Palette } from "@/lib/types"
-import { cn } from "@/lib/utils"
+import { cn, scrollPast } from "@/lib/utils"
 
 export interface SpaceInput {
   id: string
@@ -53,9 +53,9 @@ const VERB = {
 
 function Stick({ onChange }: { onChange: (x: number, y: number) => void }) {
   const [at, setAt] = React.useState<[number, number] | null>(null)
-  const base = React.useRef<HTMLDivElement>(null)
+  const thumb = React.useRef<number | null>(null)
   const read = (e: React.PointerEvent) => {
-    const b = base.current!.getBoundingClientRect()
+    const b = e.currentTarget.getBoundingClientRect()
     const r = b.width / 2
     let [x, y] = [(e.clientX - b.left - r) / r, (e.clientY - b.top - r) / r]
     const l = Math.hypot(x, y)
@@ -63,21 +63,24 @@ function Stick({ onChange }: { onChange: (x: number, y: number) => void }) {
     setAt([x, y])
     onChange(x, y)
   }
-  const end = () => {
+  const end = (e: React.PointerEvent) => {
+    if (e.pointerId !== thumb.current) return
+    thumb.current = null
     setAt(null)
     onChange(0, 0)
   }
   return (
     <div
-      ref={base}
       role="application"
       aria-label="Walk"
       className="relative size-32 touch-none rounded-full border-[1.5px] border-white/80 bg-black/25 pointer-fine:hidden"
       onPointerDown={(e) => {
+        if (thumb.current !== null) return
+        thumb.current = e.pointerId
         e.currentTarget.setPointerCapture(e.pointerId)
         read(e)
       }}
-      onPointerMove={(e) => at && read(e)}
+      onPointerMove={(e) => e.pointerId === thumb.current && read(e)}
       onPointerUp={end}
       onPointerCancel={end}
     >
@@ -161,6 +164,7 @@ export function SpaceView({
   className,
   controls = true,
   photo = null,
+  inPage = false,
 }: {
   rooms: SpaceInput[]
   mode: SpaceMode
@@ -176,6 +180,7 @@ export function SpaceView({
   className?: string
   controls?: boolean
   photo?: Viewfinder | null
+  inPage?: boolean
 }) {
   const canvas = React.useRef<HTMLCanvasElement>(null)
   const [space, setSpace] = React.useState<Space | null>(null)
@@ -207,6 +212,7 @@ export function SpaceView({
       .then(({ Space }) => {
         if (gone || !canvas.current) return
         live = new Space(canvas.current, {
+          inPage,
           onSelect: (room, key) => events.current.onSelect?.(room, key),
           onMove: (room, key, x, z) => events.current.onMove?.(room, key, x, z),
           onMoveEnd: () => events.current.onMoveEnd?.(),
@@ -225,7 +231,7 @@ export function SpaceView({
       live?.dispose()
       setSpace(null)
     }
-  }, [])
+  }, [inPage])
 
   const framed = React.useRef("")
   const aim = React.useRef<Viewfinder | null>(null)
@@ -293,6 +299,7 @@ export function SpaceView({
         className
       )}
       data-space={mode}
+      onWheelCapture={inPage ? scrollPast : undefined}
     >
       <canvas
         ref={canvas}

@@ -8,6 +8,7 @@ import {
   type Composition,
 } from "./layout"
 import { roomLabel } from "./options"
+import { uid } from "./utils"
 import type {
   Floor,
   Home,
@@ -26,15 +27,10 @@ export const FLOOR_NAMES = [
   "Outside",
 ]
 
-export const uid = () =>
-  typeof crypto !== "undefined" && "randomUUID" in crypto
-    ? crypto.randomUUID()
-    : Math.random().toString(36).slice(2) + Date.now().toString(36)
-
-export function newHome(country = DEFAULT_COUNTRY): Home {
+export function newHome(id = uid(), country = DEFAULT_COUNTRY): Home {
   const now = new Date().toISOString()
   return {
-    id: uid(),
+    id,
     title: "My home",
     country,
     public: false,

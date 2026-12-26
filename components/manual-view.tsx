@@ -20,7 +20,7 @@ import type { Manual } from "@/lib/assembly/types"
 import { modelOf } from "@/lib/scene/pieces"
 import type { AssemblyStage } from "@/lib/three/assembly"
 import type { Product } from "@/lib/types"
-import { cn } from "@/lib/utils"
+import { cn, scrollPast } from "@/lib/utils"
 
 export type SavedManual = Manual & { books: string[] }
 
@@ -152,6 +152,7 @@ export function ManualView({
             )
           },
         })
+        if (inline) canvas.current.style.touchAction = "pan-y"
         live.load(modelOf(product, product.dims, undefined, true), manual)
         stage.current = live
         setReady(true)
@@ -164,7 +165,7 @@ export function ManualView({
       stage.current = null
       setReady(false)
     }
-  }, [manual, product])
+  }, [manual, product, inline])
 
   React.useEffect(() => {
     autoRef.current = auto
@@ -288,6 +289,7 @@ export function ManualView({
         <div className="relative min-h-0">
           <canvas
             ref={canvas}
+            onWheelCapture={inline ? scrollPast : undefined}
             aria-label={step ? step.title : "Assembly"}
             className="absolute inset-0 h-full w-full touch-none"
           />
