@@ -5,21 +5,16 @@ import Link from "next/link"
 
 import { Price } from "@/components/brand"
 import { Drawing } from "@/components/drawing"
+import { useMounted } from "@/hooks/use-mounted"
 import { registerProducts } from "@/lib/catalog"
 import { countryOf } from "@/lib/countries"
 import { composeDesign, homeTotal } from "@/lib/home"
 import type { Home } from "@/lib/types"
 
-const subscribe = () => () => {}
-
 export function HomeCard({ home, href }: { home: Home; href: string }) {
   const box = React.useRef<HTMLDivElement>(null)
   const [seen, setSeen] = React.useState(false)
-  const ready = React.useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false
-  )
+  const ready = useMounted()
   const [first] = home.data.rooms
   const count = home.data.rooms.length
   const view = React.useMemo(() => {

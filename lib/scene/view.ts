@@ -69,6 +69,27 @@ export function viewFrom(c: Composition, q: Quarter): Composition {
   return out
 }
 
+export function bestQuarter(c: Composition): Quarter {
+  const score = (q: Quarter) =>
+    viewFrom(c, q).placed.reduce((s, p) => {
+      const mass = Math.min(4, (Math.max(p.w, p.d) * p.h) / 9000)
+      if (p.mount === "rug" || p.mount === "ceiling") return s
+      const front = p.turn === 0 || p.turn === 1 ? 1 : -0.7
+      const tall = p.h > 110 && front < 0 ? -1.4 : 0
+      return s + mass * (front + tall)
+    }, 0)
+  let best: Quarter = 0
+  let top = score(0) + 1.2
+  for (const q of [1, 2, 3] as Quarter[]) {
+    const v = score(q)
+    if (v > top) {
+      top = v
+      best = q
+    }
+  }
+  return best
+}
+
 export function unturn(
   spec: { w: number; d: number },
   q: Quarter,

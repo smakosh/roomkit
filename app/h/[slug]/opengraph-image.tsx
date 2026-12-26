@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og"
 
 import { composeDesign } from "@/lib/home"
-import { sceneSvg } from "@/lib/scene"
+import { bestQuarter, sceneSvg } from "@/lib/scene"
 import { getHomeBySlug } from "@/lib/server/homes"
 import { withProducts } from "@/lib/server/hydrate"
 import { getSession } from "@/lib/server/session"
@@ -21,12 +21,15 @@ export default async function OpenGraphImage({
   const home = found ? withProducts(found.home) : null
   const rooms = home?.data.rooms ?? []
   const [first] = rooms
-  const scene = first
-    ? sceneSvg(composeDesign(first).composition, {
+  const composition = first && composeDesign(first).composition
+  const scene = composition
+    ? sceneSvg(composition, {
         palette: first.design.palette,
         lighting: first.design.lighting,
+        quarter: bestQuarter(composition),
         ...(first.finish ? { finish: first.finish } : {}),
         photos: false,
+        px: 180,
       })
     : null
   const src = scene

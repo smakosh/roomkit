@@ -3,11 +3,13 @@
 import * as React from "react"
 import { BoxIcon, FootprintsIcon, PencilRulerIcon } from "lucide-react"
 
-import { bestQuarter, Drawing } from "@/components/drawing"
+import { Drawing } from "@/components/drawing"
 import { SpaceView } from "@/components/space-view"
+import { useMounted } from "@/hooks/use-mounted"
 import { registerProducts } from "@/lib/catalog"
 import { composeDesign } from "@/lib/home"
 import { LIGHTING_OPTIONS, roomLabel } from "@/lib/options"
+import { bestQuarter } from "@/lib/scene"
 import type { Lighting, RoomDesign } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -38,9 +40,11 @@ export function useFlat(rooms: RoomDesign[]) {
 
 export function HeroRoom({ room }: { room: RoomDesign }) {
   const [flat] = useFlat(React.useMemo(() => [room], [room]))
+  const mounted = useMounted()
+  const { composition } = flat
   return (
     <Drawing
-      composition={flat.composition}
+      composition={mounted ? composition : { ...composition, placed: [] }}
       palette={flat.palette}
       {...(room.finish ? { finish: room.finish } : {})}
       animate

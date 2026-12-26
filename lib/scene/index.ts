@@ -35,13 +35,14 @@ export function sceneOf(
     lighting?: Lighting
     finish?: Finish
     quarter?: Quarter
+    px?: number
   }
 ): Scene {
   const view = viewFrom(composition, o.quarter ?? 0)
   const behind = (p: Placed) => p.mount === "wall" && p.turn > 1
   const pieces = view.placed
     .filter((p) => !behind(p))
-    .map((p) => pieceOf(p, o.finish))
+    .map((p) => pieceOf(p, o.finish, o.px))
     .filter((p): p is Piece => Boolean(p))
   const rugs = pieces.filter((p) => p.placed.mount === "rug")
   const byPlaced = new Map(pieces.map((p) => [p.placed, p]))
@@ -190,6 +191,7 @@ export function sceneSvg(
     uid?: string
     photos?: boolean
     background?: string
+    px?: number
   }
 ) {
   const uid = o.uid ?? "r"

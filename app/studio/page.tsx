@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
 
-import { Studio } from "@/components/studio/studio"
+import { Studio } from "@/components/studio"
 import { COUNTRY_CODES, COUNTRY_COOKIE, DEFAULT_COUNTRY } from "@/lib/countries"
 import { getOwnHome, listHomes } from "@/lib/server/homes"
 import { headerUser, withProducts } from "@/lib/server/hydrate"

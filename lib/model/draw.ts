@@ -127,6 +127,10 @@ interface Box {
   h: number
 }
 
+const EDGE = 1e-5
+let depthPool = new Float32Array(0)
+let idPool = new Int32Array(0)
+
 function raster(
   polys: Poly[],
   use: ArrayLike<number>,
@@ -137,8 +141,13 @@ function raster(
   const W = Math.ceil(box.w * res) + 2
   const H = Math.ceil(box.h * res) + 2
   const size = W * H
-  const depth = new Float32Array(size * layers).fill(-1e9)
-  const ids = new Int32Array(size * layers).fill(-1)
+  const need = size * layers
+  if (depthPool.length < need) {
+    depthPool = new Float32Array(need)
+    idPool = new Int32Array(need)
+  }
+  const depth = depthPool.fill(-1e9, 0, need)
+  const ids = idPool.fill(-1, 0, need)
   for (let u = 0; u < use.length; u++) {
     const id = use[u]
     const poly = polys[id]
@@ -154,16 +163,32 @@ function raster(
       const low = Math.min(H - 1, Math.ceil(Math.max(y0, y1, y2)))
       const left = Math.max(0, Math.floor(Math.min(x0, x1, x2)))
       const right = Math.min(W - 1, Math.ceil(Math.max(x0, x1, x2)))
-      for (let y = top; y <= low; y++)
-        for (let x = left; x <= right; x++) {
-          const cx = x + 0.5
-          const cy = y + 0.5
-          const a = ((x1 - cx) * (y2 - cy) - (x2 - cx) * (y1 - cy)) / area
-          const b = ((x2 - cx) * (y0 - cy) - (x0 - cx) * (y2 - cy)) / area
-          const c = 1 - a - b
-          if (a < -1e-5 || b < -1e-5 || c < -1e-5) continue
-          const z = a * z0 + b * z1 + c * z2
-          const at = (y * W + x) * layers
+      const da = (y1 - y2) / area
+      const db = (y2 - y0) / area
+      const dc = -da - db
+      const cx = left + 0.5
+      for (let y = top; y <= low; y++) {
+        const cy = y + 0.5
+        const a0 = ((x1 - cx) * (y2 - cy) - (x2 - cx) * (y1 - cy)) / area
+        const b0 = ((x2 - cx) * (y0 - cy) - (x0 - cx) * (y2 - cy)) / area
+        const c0 = 1 - a0 - b0
+        let from = 0
+        let to = right - left
+        if (da > 0) from = Math.max(from, Math.ceil((-EDGE - a0) / da))
+        else if (da < 0) to = Math.min(to, Math.floor((-EDGE - a0) / da))
+        else if (a0 < -EDGE) continue
+        if (db > 0) from = Math.max(from, Math.ceil((-EDGE - b0) / db))
+        else if (db < 0) to = Math.min(to, Math.floor((-EDGE - b0) / db))
+        else if (b0 < -EDGE) continue
+        if (dc > 0) from = Math.max(from, Math.ceil((-EDGE - c0) / dc))
+        else if (dc < 0) to = Math.min(to, Math.floor((-EDGE - c0) / dc))
+        else if (c0 < -EDGE) continue
+        const row = (y * W + left) * layers
+        for (let s = from; s <= to; s++) {
+          const a = a0 + s * da
+          const b = b0 + s * db
+          const z = a * z0 + b * z1 + (1 - a - b) * z2
+          const at = row + s * layers
           let slot = 0
           while (slot < layers && depth[at + slot] >= z) slot++
           if (slot >= layers) continue
@@ -174,6 +199,7 @@ function raster(
           depth[at + slot] = z
           ids[at + slot] = id
         }
+      }
     }
   }
   return { depth, ids, size, W, H }
@@ -235,23 +261,30 @@ function order(
   polys: Poly[],
   rims: Rim[],
   clear: (p: Poly) => boolean,
-  box: Box
+  box: Box,
+  px: number
 ) {
-  const res = Math.min(9, 460 / Math.max(box.w, box.h))
+  const res = Math.min(9, px / Math.max(box.w, box.h))
   const all = polys.map((_, i) => i)
   const first = raster(polys, all, box, res, 5)
+  const solid = polys.map((p) => !clear(p))
   const seen = new Set<number>()
+  let last = -1
   for (let p = 0; p < first.size; p++)
     for (let l = 0; l < 5; l++) {
       const id = first.ids[p * 5 + l]
       if (id < 0) break
-      seen.add(id)
-      if (!clear(polys[id])) break
+      if (id !== last) seen.add(id)
+      last = id
+      if (solid[id]) break
     }
   const visible = [...seen]
   const second = raster(polys, visible, box, res, 6)
   const edges = new Map<number, number>()
   const key = (a: number, b: number) => a * 65536 + b
+  const runs = Array.from({ length: 5 }, () => ({ k: -1, n: 0 }))
+  const flush = (run: { k: number; n: number }) =>
+    run.n && edges.set(run.k, (edges.get(run.k) ?? 0) + run.n)
   for (let p = 0; p < second.size; p++)
     for (let l = 0; l < 5; l++) {
       const up = second.ids[p * 6 + l]
@@ -260,8 +293,15 @@ function order(
       if (up === down) continue
       if (second.depth[p * 6 + l] - second.depth[p * 6 + l + 1] < 0.02) continue
       const k = key(down, up)
-      edges.set(k, (edges.get(k) ?? 0) + 1)
+      const run = runs[l]
+      if (run.k !== k) {
+        flush(run)
+        run.k = k
+        run.n = 0
+      }
+      run.n++
     }
+  runs.forEach(flush)
   const out = new Map<number, number[]>(visible.map((i) => [i, []]))
   const waits = new Map<number, number>(visible.map((i) => [i, 0]))
   for (const [k, n] of edges) {
@@ -298,7 +338,7 @@ function order(
   }
   return {
     list: result,
-    rims: visibleRims(rims, second, (id) => !clear(polys[id]), box, res, 6),
+    rims: visibleRims(rims, second, (id) => solid[id], box, res, 6),
   }
 }
 
@@ -353,7 +393,7 @@ function ink(rims: Rim[], grid: number) {
 export function draw(
   model: Model,
   turn: Turn,
-  options: { flat?: boolean } = {}
+  options: { flat?: boolean; px?: number } = {}
 ): Drawing {
   const { polys, rims } = polygons(model, TURNS[turn])
   let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity]
@@ -384,7 +424,13 @@ export function draw(
   const clear = (p: Poly) => Boolean(OPACITY[model.mats[p.mat]?.k])
   const classes = new Set<string>()
   const runs: { look: string; d: string }[] = []
-  const { list, rims: lines } = order(polys, rims, clear, box)
+  const { list, rims: lines } = order(
+    polys,
+    rims,
+    clear,
+    box,
+    options.px ?? 460
+  )
   for (const id of list) {
     const p = polys[id]
     const mat = model.mats[p.mat] ?? { c: "#cccccc", k: "paint" as Kind }

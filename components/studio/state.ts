@@ -4,7 +4,6 @@ import * as React from "react"
 import { toast } from "sonner"
 
 import { saveHome, shareHome } from "@/app/actions"
-import { bestQuarter } from "@/components/drawing"
 import { registerProducts } from "@/lib/catalog"
 import type { RoomEdit } from "@/lib/edit"
 import {
@@ -16,7 +15,7 @@ import {
   uid,
 } from "@/lib/home"
 import { compose, type Composition } from "@/lib/layout"
-import type { Quarter } from "@/lib/scene"
+import { bestQuarter, type Quarter } from "@/lib/scene"
 import type { PhotoResult } from "@/lib/server/render"
 import type { Answers, Design, Floor, Home, RoomDesign } from "@/lib/types"
 
