@@ -31,96 +31,13 @@ Small finishing touches: cushions, books, succulents, a plush toy.
 - Spending a slot on decor when the room still lacks a lamp, rug or storage.
 - Decor that repeats a colour the palette doesn't have.
 
-<!-- Everything below is generated from lib/catalog.ts and lib/layout.ts by `npm run guides`. Edit above this line. -->
+<!-- Everything below is generated from data/ikea/catalog.json by `npm run guides`. Edit above this line. -->
 
 ## At a glance
 
-- Rooms: living room, bedroom, kitchen, bathroom.
-- Pieces in the catalog: 5.
-- Price range: $35 to $60.
-- Sizes: 19-103 cm wide, 18-50 cm deep, 21-90 cm high.
-- Styles covered: modern, scandinavian, bohemian, classic.
-- Optional: chosen only when the brief calls for it.
-
-## Placement in the room
-
-- Sits on top of another piece.
-- Sits on: side table, nightstand, counter, sink, vanity, desk, media, shelving, coffee table, sofa, bed or bench (first one with free space).
-- Placement order: 46 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
-
-## Budget
-
-- Lean: Succulent Trio ($35).
-- Balanced: Plush Bear ($40), Lumbar Cushion ($45), Accent Bolster ($55).
-- Splurge: Coffee Table Book Stack ($60).
-
-## Style match
-
-- Modern: Succulent Trio, Accent Bolster.
-- Scandinavian: Succulent Trio, Coffee Table Book Stack, Lumbar Cushion.
-- Industrial: no exact match, pick the most neutral piece.
-- Bohemian: Succulent Trio, Coffee Table Book Stack, Lumbar Cushion, Plush Bear, Accent Bolster.
-- Japandi: no exact match, pick the most neutral piece.
-- Classic: Coffee Table Book Stack, Plush Bear.
-
-## Pieces
-
-### Succulent Trio
-
-- Id: `plantSmall2`
-- Maker: Greenhaus
-- Rooms: living room, bedroom, kitchen, bathroom
-- Price: $35 (cheapest)
-- Styles: bohemian, modern, scandinavian
-- Materials: ceramic, live plants
-- Size: 19 W x 19 D x 28 H cm
-- Placement: Sits on top of another piece. Sits on: side table, nightstand, counter, sink, vanity, desk, media or shelving.
-- Small potted succulents for shelves and counters.
-
-### Coffee Table Book Stack
-
-- Id: `books`
-- Maker: Atelier Mur
-- Rooms: living room, bedroom
-- Price: $60 (most expensive)
-- Styles: bohemian, classic, scandinavian
-- Materials: paper
-- Size: 30 W x 19 D x 21 H cm
-- Placement: Sits on top of another piece. Sits on: coffee table, side table, nightstand or desk.
-- A curated stack of art and design books.
-
-### Lumbar Cushion
-
-- Id: `pillowLong`
-- Maker: Casa Lume
-- Rooms: living room, bedroom
-- Price: $45
-- Styles: bohemian, scandinavian
-- Materials: linen
-- Size: 77 W x 18 D x 44 H cm
-- Placement: Sits on top of another piece. Sits on: sofa or bed.
-- Long lumbar cushion in the accent fabric.
-
-### Plush Bear
-
-- Id: `bear`
-- Maker: Casa Lume
-- Rooms: bedroom
-- Price: $40
-- Styles: bohemian, classic
-- Materials: cotton plush
-- Size: 78 W x 50 D x 90 H cm
-- Placement: Sits on top of another piece. Sits on: bed or bench.
-- Oversized plush bear. Playful accent for kids' rooms.
-
-### Accent Bolster
-
-- Id: `pillowBlueLong`
-- Maker: Casa Lume
-- Rooms: bedroom
-- Price: $55
-- Styles: bohemian, modern
-- Materials: velvet
-- Size: 103 W x 18 D x 44 H cm
-- Placement: Sits on top of another piece. Sits on: bed or sofa.
-- Long accent bolster in a contrasting color.
+- 136 products in the catalog, $3 to 40.
+- Sizes in cm: 7 to 28 wide, 6 to 29 deep, 7 to 45 high.
+- Best known series: VINTERFINT, STILREN, BERÄKNA, KONSTRUNDA, BORRBY, FRÖVÄXT, IKEA, RÄFFELBJÖRK.
+- Styles: modern 79, scandinavian 57, bohemian 38, industrial 23, classic 17, japandi 8.
+- Needs one of: coffee-table, sideboard, dining-table, dresser, shelving.
+- 12 have a 3D manual, 3 to 10 minutes to build.

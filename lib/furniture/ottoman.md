@@ -29,46 +29,12 @@ A soft, movable piece that works as a footrest, a spare seat or a tray table.
 - Using an ottoman and a large coffee table together in a tight room.
 - A soft ottoman as the only surface for drinks without a tray.
 
-<!-- Everything below is generated from lib/catalog.ts and lib/layout.ts by `npm run guides`. Edit above this line. -->
+<!-- Everything below is generated from data/ikea/catalog.json by `npm run guides`. Edit above this line. -->
 
 ## At a glance
 
-- Rooms: living room.
-- Pieces in the catalog: 1.
-- Price range: $220.
-- Sizes: 88 cm wide, 90 cm deep, 46 cm high.
-- Styles covered: scandinavian, bohemian.
-- Optional: chosen only when the brief calls for it.
-
-## Placement in the room
-
-- Stands in the open floor, away from the walls.
-- In front of the sofa or armchair, about 140 cm out, where it doubles as a footrest or spare seat.
-- Placement order: 33 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
-
-## Budget
-
-- Only one option at $220, whatever the budget.
-
-## Style match
-
-- Modern: no exact match, pick the most neutral piece.
-- Scandinavian: Puff Ottoman.
-- Industrial: no exact match, pick the most neutral piece.
-- Bohemian: Puff Ottoman.
-- Japandi: no exact match, pick the most neutral piece.
-- Classic: no exact match, pick the most neutral piece.
-
-## Pieces
-
-### Puff Ottoman
-
-- Id: `loungeSofaOttoman`
-- Maker: Nordvik
-- Rooms: living room
-- Price: $220
-- Styles: scandinavian, bohemian
-- Materials: boucle
-- Size: 88 W x 90 D x 46 H cm
-- Placement: Stands in the open floor, away from the walls.
-- Soft upholstered ottoman that works as footrest, extra seat or side table with a tray.
+- 71 products in the catalog, $30 to 349.
+- Sizes in cm: 42 to 98 wide, 38 to 80 deep, 33 to 47 high.
+- Best known series: STRANDMON, KIVIK, KJUGE, OSKARSHAMN, UPPLAND, FÖRLUNDA, MÖRTFORS, POÄNG.
+- Styles: modern 35, scandinavian 28, classic 21, industrial 20, bohemian 12, japandi 9.
+- 69 have a 3D manual, 5 to 30 minutes to build.

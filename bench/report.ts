@@ -1,7 +1,9 @@
 import fs from "node:fs"
 import path from "node:path"
 
-import { PRODUCTS, productsForRoom } from "@/lib/catalog"
+import { PRODUCTS } from "@/lib/catalog"
+
+import { productsForRoom } from "./catalog"
 import { roomLabel, styleLabel } from "@/lib/options"
 import type { Product, RoomType } from "@/lib/types"
 import { BRIEFS, REPEAT_BRIEFS, type Brief } from "./briefs"

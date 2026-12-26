@@ -13,7 +13,7 @@ import {
 } from "ai"
 import { z } from "zod"
 
-import { productText, dimensionsCm } from "@/lib/catalog"
+import { PRODUCTS, productText, sizeText } from "@/lib/catalog"
 import {
   briefOf,
   LIGHTING_OPTIONS,
@@ -44,7 +44,7 @@ import {
   type DecisionQuestion,
 } from "./gateway"
 import { guideBody, guideSection, guideTitle } from "@/lib/furniture"
-import { shortlist } from "./ikea"
+import { finishing, shortlist } from "./ikea"
 
 const CACHE_DIR = join(process.cwd(), ".cache", "embeddings")
 const memory = new Map<string, Promise<Map<string, number[]>>>()
@@ -181,7 +181,7 @@ export async function recommendWithEmbeddings(
     summary: `Nearest-neighbour picks from ${pool.length} ${roomLabel(answers.room).toLowerCase()} pieces. Your brief is embedded as three facets (use, style, mood) and each product is ranked by weighted cosine similarity, then filtered so every piece fills a different role.`,
     palette: palette.colors,
     lighting: answers.lighting,
-    items,
+    items: [...items, ...finishing(answers, chosenProducts(items))],
     engine: {
       mode: "embedding",
       model,
@@ -190,6 +190,11 @@ export async function recommendWithEmbeddings(
     },
   }
 }
+
+const chosenProducts = (items: PickedItem[]) =>
+  items
+    .map((i) => PRODUCTS.get(i.productId))
+    .filter((p): p is Product => Boolean(p))
 
 const HEX = /^#[0-9a-fA-F]{6}$/
 
@@ -219,7 +224,7 @@ export async function recommendWithLLM(
         linen: hex.describe("bedding / light textiles"),
         trim: hex.describe("baseboards and window frames"),
       })
-      .describe("Material colors used to tint the 3D furniture sprites"),
+      .describe("Colours of the room itself, chosen around the furniture"),
     items: z
       .array(
         z.object({
@@ -250,7 +255,7 @@ export async function recommendWithLLM(
       .get(category)!
       .map(
         (p) =>
-          `- \`${p.id}\` | ${p.name}${p.type ? ` ${p.type}` : ""} | ${p.styles.join(", ")} | ${p.price} | ${sizeText(p)} | ${p.description}`
+          `- \`${p.id}\` | ${p.name}${p.type ? ` ${p.type}` : ""} | ${p.styles.join(", ")} | ${p.price} | ${sizeText(p.dims)} | ${p.description}`
       )
       .join("\n")
     return `${guideBody(category)}\n\n## In stock for the ${roomLabel(answers.room).toLowerCase()}\n\nOnly these ids can be picked in this room (id | name | styles | price | size | description):\n${lines}`
@@ -267,7 +272,7 @@ export async function recommendWithLLM(
     }),
   }
   const system =
-    "You are an interior designer composing a room from a fixed catalog of 3D furniture sprites. Every item must be a different category. Respect 'needs' dependencies by also choosing a host item. Never pick both a bathtub and a shower. Prefer pieces whose styles match the brief, balance the budget, and pick a harmonious palette."
+    "You are an interior designer furnishing a room from the real IKEA catalog. Every item must be a different category. Respect 'needs' dependencies by also choosing a host item. Prefer pieces whose styles match the brief, balance the budget, and pick a harmonious palette."
   const prompt = `Brief: ${briefOf(answers)}\n\nMust include: ${essentials}.\nPick ${MAX_ITEMS} items total.\nStarting palette (adjust freely to suit the brief): ${JSON.stringify(preset.colors)}\n\nCategories available in this room:\n${menu}`
   const researchWith = (firstStep: "required" | "auto") =>
     generateText({
@@ -327,7 +332,7 @@ export async function recommendWithLLM(
     summary: output.summary,
     palette,
     lighting: answers.lighting,
-    items,
+    items: [...items, ...finishing(answers, chosenProducts(items))],
     engine: {
       mode: "llm",
       model,
@@ -388,7 +393,7 @@ export async function recommendWithDecisions(
         instructions: `Category guide for ${label(c)}:\n${guideSection(c, "How to choose")}\n\nWhich ${label(c)} best fits the brief, its style and its budget?`,
         choices: products.map((p) => ({
           value: p.id,
-          description: `${p.name}. ${p.styles.join(", ")}. $${p.price}. ${sizeText(p)}. ${p.description}`,
+          description: `${p.name}. ${p.styles.join(", ")}. $${p.price}. ${sizeText(p.dims)}. ${p.description}`,
         })),
       })
   }
@@ -456,7 +461,7 @@ export async function recommendWithDecisions(
     summary: `${questions.length} typed questions, written from ${categories.length} category guides, answered with calibrated probabilities. Each category is kept or dropped by how likely the room wants it, and each slot takes its most likely piece.`,
     palette: palette.colors,
     lighting: answers.lighting,
-    items,
+    items: [...items, ...finishing(answers, chosenProducts(items))],
     engine: {
       mode: "decision",
       model,
@@ -468,8 +473,4 @@ export async function recommendWithDecisions(
       },
     },
   }
-}
-function sizeText(p: Product) {
-  const d = dimensionsCm(p)
-  return `${d.w} x ${d.d} x ${d.h} cm`
 }

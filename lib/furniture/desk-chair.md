@@ -27,48 +27,14 @@ An ergonomic seat for long work and gaming sessions.
 - A dining chair at a desk for full-day work.
 - A chair with nowhere to roll back.
 
-<!-- Everything below is generated from lib/catalog.ts and lib/layout.ts by `npm run guides`. Edit above this line. -->
+<!-- Everything below is generated from data/ikea/catalog.json by `npm run guides`. Edit above this line. -->
 
 ## At a glance
 
-- Rooms: living room, bedroom.
-- Pieces in the catalog: 1.
-- Price range: $320.
-- Sizes: 67 cm wide, 63 cm deep, 122 cm high.
-- Styles covered: modern, industrial.
-- Essential in: home office.
-- Needs one of these in the room first: desk.
-
-## Placement in the room
-
-- Stands in front of the piece it is used with.
-- Pulled up to the front of the desk.
-- Sits on: desk (first one with free space).
-- Placement order: 34 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
-
-## Budget
-
-- Only one option at $320, whatever the budget.
-
-## Style match
-
-- Modern: Flex Task Chair.
-- Scandinavian: no exact match, pick the most neutral piece.
-- Industrial: Flex Task Chair.
-- Bohemian: no exact match, pick the most neutral piece.
-- Japandi: no exact match, pick the most neutral piece.
-- Classic: no exact match, pick the most neutral piece.
-
-## Pieces
-
-### Flex Task Chair
-
-- Id: `chairDesk`
-- Maker: Kairo
-- Rooms: bedroom, living room
-- Price: $320
-- Styles: modern, industrial
-- Materials: mesh, aluminium
-- Size: 67 W x 63 D x 122 H cm
-- Placement: Stands in front of the piece it is used with. Sits on: desk.
-- Ergonomic swivel chair for long work and gaming sessions.
+- 83 products in the catalog, $60 to 500.
+- Sizes in cm: 55 to 71 wide, 53 to 75 deep, 71 to 140 high.
+- Best known series: LÅNGFJÄLL, ÖRFJÄLL, MARKUS, FLINTAN, LOBERGET, DYVLINGE, GRÖNFJÄLL, HATTEFJÄLL.
+- Styles: modern 67, scandinavian 34, industrial 27, bohemian 6, classic 3.
+- Every office gets one.
+- Needs one of: desk.
+- 81 have a 3D manual, 10 to 45 minutes to build.

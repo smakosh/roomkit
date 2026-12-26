@@ -27,3 +27,14 @@ Keeps shoes off the floor by the door, often with a top for keys and mail.
 ## Avoid
 
 - Deep cabinets that block a narrow hallway.
+
+<!-- Everything below is generated from data/ikea/catalog.json by `npm run guides`. Edit above this line. -->
+
+## At a glance
+
+- 35 products in the catalog, $5 to 180.
+- Sizes in cm: 49 to 108 wide, 17 to 38 deep, 17 to 190 high.
+- Best known series: TJUSIG, BISSA, STÄLL, GULLABERG, BRUSALI, GREJIG, MACKAPÄR, NIPÅSEN.
+- Styles: scandinavian 18, industrial 15, modern 12, classic 5, japandi 3.
+- Every entryway gets one.
+- 35 have a 3D manual, 2 to 120 minutes to build.

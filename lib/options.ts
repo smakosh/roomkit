@@ -10,85 +10,85 @@ export const ROOM_OPTIONS: {
     value: "living",
     label: "Living room",
     blurb: "Lounge, host, unwind",
-    icon: "loungeSofa-z",
+    icon: "ikea-s39440593",
   },
   {
     value: "bedroom",
     label: "Bedroom",
     blurb: "Sleep, read, recharge",
-    icon: "bedDouble-z",
+    icon: "ikea-s09574367",
   },
   {
     value: "kitchen",
     label: "Kitchen",
     blurb: "Cook, gather, sip",
-    icon: "kitchenStove-z",
+    icon: "ikea-70537757",
   },
   {
     value: "bathroom",
     label: "Bathroom",
     blurb: "Soak, refresh, reset",
-    icon: "bathtub-z",
+    icon: "ikea-10535346",
   },
   {
     value: "dining",
     label: "Dining room",
     blurb: "Feast, linger, gather",
-    icon: "tableCross-z",
+    icon: "ikea-90423887",
   },
   {
     value: "office",
     label: "Home office",
     blurb: "Focus, call, create",
-    icon: "desk-z",
+    icon: "ikea-80213074",
   },
   {
     value: "kids",
     label: "Kids room",
     blurb: "Play, learn, sleep",
-    icon: "bedBunk-z",
+    icon: "ikea-70299285",
   },
   {
     value: "nursery",
     label: "Nursery",
     blurb: "Soothe, feed, nap",
-    icon: "bedSingle-z",
+    icon: "ikea-50248541",
   },
   {
     value: "entryway",
     label: "Entryway",
     blurb: "Arrive, drop, go",
-    icon: "coatRackStanding-z",
+    icon: "ikea-60179434",
   },
   {
     value: "laundry",
     label: "Laundry room",
     blurb: "Wash, fold, store",
-    icon: "washerDryerStacked-z",
+    icon: "ikea-60522049",
   },
   {
     value: "studio",
     label: "Studio apartment",
     blurb: "Live, sleep, work in one",
-    icon: "loungeSofaLong-z",
+    icon: "ikea-s29449706",
   },
   {
     value: "closet",
     label: "Walk-in closet",
     blurb: "Dress, store, display",
-    icon: "bookcaseClosedWide-z",
+    icon: "ikea-s99556397",
   },
   {
     value: "balcony",
     label: "Balcony",
     blurb: "Sit out, sip, grow herbs",
-    icon: "loungeChairRelax-z",
+    icon: "ikea-50510301",
   },
   {
     value: "garden",
     label: "Garden",
     blurb: "Lounge, dine, plant",
-    icon: "tree_oak-z",
+    icon: "ikea-80468857",
   },
 ]
 
@@ -323,14 +323,15 @@ export const INSTANT_MODELS = [
 ] as const
 
 export const TEXT_MODELS = [
-  { id: "claude-opus-5-5", label: "Claude Opus 5.5", note: "Flagship" },
-  { id: "claude-fable-5-1", label: "Claude Fable 5.1", note: "Flagship" },
-  { id: "gpt-5.5", label: "GPT-5.5", note: "Flagship" },
-  { id: "gemini-3.1-pro-preview", label: "Gemini 3.1 Pro", note: "Flagship" },
-  { id: "gpt-6.1-sol", label: "GPT-6.1 Sol", note: "Flagship" },
-  { id: "claude-sonnet-5-5", label: "Claude Sonnet 5.5", note: "Fast" },
-  { id: "gpt-5.4-mini", label: "GPT-5.4 mini", note: "Fast" },
-  { id: "gemini-3.8-flash", label: "Gemini 3.8 Flash", note: "Cheap" },
+  { id: "claude-opus-5-6", label: "Claude Opus 5.6", note: "Flagship" },
+  { id: "claude-fable-5-2", label: "Claude Fable 5.2", note: "Flagship" },
+  { id: "gpt-6.3-astra", label: "GPT-6.3 Astra", note: "Flagship" },
+  { id: "gpt-6.2-sol", label: "GPT-6.2 Sol", note: "Flagship" },
+  { id: "gemini-4-argon", label: "Gemini 4 Argon", note: "Flagship" },
+  { id: "claude-sonnet-5-6", label: "Claude Sonnet 5.6", note: "Fast" },
+  { id: "gpt-6.1-terra", label: "GPT-6.1 Terra", note: "Fast" },
+  { id: "gemini-4-hydrogen", label: "Gemini 4 Hydrogen", note: "Fast" },
+  { id: "claude-haiku-5-5", label: "Claude Haiku 5.5", note: "Cheap" },
   { id: "glm-5.3-flash", label: "GLM-5.3 Flash", note: "Cheap" },
   { id: "deepseek-v4.1-flash", label: "DeepSeek V4.1 Flash", note: "Cheap" },
 ] as const
@@ -344,24 +345,21 @@ export const EMBEDDING_MODELS = [
 
 export const DECISION_MODELS = [
   { id: "gpt-6-luna-decisions", label: "GPT-6 Luna", note: "OpenAI" },
+  { id: "gemini-decision-2", label: "Gemini Decision 2", note: "Google" },
   { id: "microsoft-decision-1", label: "Decision-1", note: "Microsoft" },
-  { id: "jev-1.13.0", label: "Jev 1.13", note: "TypeSafe" },
+  { id: "jev-1.16.0", label: "Jev 1.16", note: "TypeSafe" },
 ] as const
 
 export const IMAGE_MODELS = [
   {
-    id: "gpt-image-2.5-sunburst",
-    label: "GPT Image 2.5 Sunburst",
-    reference: true,
+    id: "gpt-image-2.6-sunburst",
+    label: "GPT Image 2.6 Sunburst",
+    note: "Most exact",
   },
-  { id: "gpt-image-2.5-flare", label: "GPT Image 2.5 Flare", reference: true },
-  { id: "gpt-image-2", label: "GPT Image 2", reference: true },
-  { id: "gemini-3-pro-image", label: "Gemini 3 Pro Image", reference: true },
-  { id: "gemini-nano-banana-2.1", label: "Nano Banana 2.1", reference: true },
-  { id: "seedream-5-0-pro", label: "Seedream 5.0 Pro", reference: true },
-  { id: "qwen-image-3.0-pro", label: "Qwen Image 3.0 Pro", reference: false },
-  { id: "grok-imagine-image-2-0", label: "Grok Imagine 2.0", reference: false },
-  { id: "muse-image-1.0", label: "Muse Image 1.0", reference: false },
+  { id: "gpt-image-2.6-flare", label: "GPT Image 2.6 Flare", note: "Faster" },
+  { id: "gemini-nano-banana-3", label: "Nano Banana 3", note: "Google" },
+  { id: "gemini-3-pro-image", label: "Gemini 3 Pro Image", note: "Google" },
+  { id: "seedream-5-5", label: "Seedream 5.5", note: "ByteDance" },
 ] as const
 
 export const INSTANT_MODEL_IDS = INSTANT_MODELS.map((m) => m.id) as string[]

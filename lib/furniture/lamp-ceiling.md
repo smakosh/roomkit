@@ -30,59 +30,13 @@ Overhead light for the whole room.
 - A pendant hung in the middle of a room when the table sits off-centre.
 - A ceiling fan in a cold climate brief.
 
-<!-- Everything below is generated from lib/catalog.ts and lib/layout.ts by `npm run guides`. Edit above this line. -->
+<!-- Everything below is generated from data/ikea/catalog.json by `npm run guides`. Edit above this line. -->
 
 ## At a glance
 
-- Rooms: living room, bedroom, kitchen, bathroom.
-- Pieces in the catalog: 2.
-- Price range: $160 to $340.
-- Sizes: 24-91 cm wide, 24-105 cm deep, 27-46 cm high.
-- Styles covered: modern, industrial, bohemian, japandi, classic.
-- Optional: chosen only when the brief calls for it.
-
-## Placement in the room
-
-- Hangs from the ceiling.
-- Centred over the dining table, bar, coffee table or bed (first one found), otherwise the middle of the room. Pendants hang at about 180 cm; the fan sits flush with the ceiling.
-- Placement order: 47 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
-
-## Budget
-
-- Lean: Cube Pendant ($160).
-- Splurge: Breeze Ceiling Fan ($340).
-
-## Style match
-
-- Modern: Cube Pendant.
-- Scandinavian: no exact match, pick the most neutral piece.
-- Industrial: Cube Pendant, Breeze Ceiling Fan.
-- Bohemian: Breeze Ceiling Fan.
-- Japandi: Cube Pendant.
-- Classic: Breeze Ceiling Fan.
-
-## Pieces
-
-### Cube Pendant
-
-- Id: `lampSquareCeiling`
-- Maker: Lumen & Co
-- Rooms: living room, bedroom, kitchen, bathroom
-- Price: $160 (cheapest)
-- Styles: modern, industrial, japandi
-- Materials: frosted glass, steel
-- Size: 24 W x 24 D x 46 H cm
-- Placement: Hangs from the ceiling.
-- Minimal cube pendant. Even overhead light for cooking, getting ready or gathering.
-
-### Breeze Ceiling Fan
-
-- Id: `ceilingFan`
-- Maker: Kairo
-- Rooms: living room, bedroom
-- Price: $340 (most expensive)
-- Styles: bohemian, classic, industrial
-- Materials: teak blades, brushed nickel
-- Size: 91 W x 105 D x 27 H cm
-- Placement: Hangs from the ceiling.
-- Three-blade teak ceiling fan with integrated light. Keeps warm rooms cool and breezy.
+- 107 products in the catalog, $10 to 170.
+- Sizes in cm: 15 to 97 wide, 8 to 71 deep, 10 to 120 high.
+- Best known series: NYMÅNE, IKEA, HEKTAR, STOCKHOLM, KAPPELAND, FELSISK, SINNERLIG, SOLKLINT.
+- Styles: modern 54, scandinavian 48, industrial 25, bohemian 15, japandi 3, classic 2.
+- A finishing touch in: living, bedroom, kitchen, dining, kids, nursery, entryway, laundry, closet.
+- 103 have a 3D manual, 20 to 45 minutes to build.

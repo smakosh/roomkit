@@ -30,84 +30,12 @@ The kitchen's cold storage.
 - Putting the fridge right next to the stove.
 - A French-door fridge in a tiny studio kitchen.
 
-<!-- Everything below is generated from lib/catalog.ts and lib/layout.ts by `npm run guides`. Edit above this line. -->
+<!-- Everything below is generated from data/ikea/catalog.json by `npm run guides`. Edit above this line. -->
 
 ## At a glance
 
-- Rooms: kitchen.
-- Pieces in the catalog: 4.
-- Price range: $690 to $2,190.
-- Sizes: 86-104 cm wide, 58-90 cm deep, 120-184 cm high.
-- Styles covered: modern, scandinavian, industrial, bohemian, japandi, classic.
-- Essential in: kitchen.
-
-## Placement in the room
-
-- Stands on the floor with its back against a wall.
-- Lined up with the stove, fridge and counter in one continuous kitchen run.
-- Placement order: 12 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
-
-## Budget
-
-- Lean: Compact Fridge ($690).
-- Balanced: Polar Tall Fridge ($1,290), Integrated Fridge Column ($1,890).
-- Splurge: Polar French-Door Fridge ($2,190).
-
-## Style match
-
-- Modern: Polar French-Door Fridge, Polar Tall Fridge, Compact Fridge.
-- Scandinavian: Polar Tall Fridge, Integrated Fridge Column.
-- Industrial: Polar French-Door Fridge.
-- Bohemian: Compact Fridge.
-- Japandi: Integrated Fridge Column.
-- Classic: Polar Tall Fridge, Integrated Fridge Column.
-
-## Pieces
-
-### Polar French-Door Fridge
-
-- Id: `kitchenFridgeLarge`
-- Maker: Kairo
-- Rooms: kitchen
-- Price: $2,190 (most expensive)
-- Styles: modern, industrial
-- Materials: stainless steel
-- Size: 104 W x 81 D x 184 H cm
-- Placement: Stands on the floor with its back against a wall.
-- Large double-door refrigerator for families who cook and host often.
-
-### Polar Tall Fridge
-
-- Id: `kitchenFridge`
-- Maker: Kairo
-- Rooms: kitchen
-- Price: $1,290
-- Styles: modern, scandinavian, classic
-- Materials: white enamel
-- Size: 86 W x 58 D x 184 H cm
-- Placement: Stands on the floor with its back against a wall.
-- Tall fridge freezer. Plenty of space in a slim footprint.
-
-### Integrated Fridge Column
-
-- Id: `kitchenFridgeBuiltIn`
-- Maker: Nordvik
-- Rooms: kitchen
-- Price: $1,890
-- Styles: japandi, scandinavian, classic
-- Materials: oak fronts
-- Size: 86 W x 90 D x 174 H cm
-- Placement: Stands on the floor with its back against a wall.
-- Fridge hidden behind wood cabinet fronts. Seamless, calm kitchen wall.
-
-### Compact Fridge
-
-- Id: `kitchenFridgeSmall`
-- Maker: Kairo
-- Rooms: kitchen
-- Price: $690 (cheapest)
-- Styles: modern, bohemian
-- Materials: white enamel
-- Size: 86 W x 58 D x 120 H cm
-- Placement: Stands on the floor with its back against a wall.
-- Small fridge for compact kitchens, studios and singles.
+- 7 products in the catalog, $140 to 1399.
+- Sizes in cm: 48 to 75 wide, 54 to 83 deep, 80 to 177 high.
+- Best known series: LAGAN, VÄLGRUNDAD, ÖVERSKÅDLIG, TILLREDA, BERGSNÄS, OLOFSFORS.
+- Styles: industrial 4, scandinavian 3, modern 2.
+- 7 have a 3D manual, 30 to 45 minutes to build.

@@ -27,46 +27,13 @@ A stand for jackets, bags and hats.
 - A coat stand in the middle of a walkway.
 - A coat stand in a room that already has a wardrobe and little floor.
 
-<!-- Everything below is generated from lib/catalog.ts and lib/layout.ts by `npm run guides`. Edit above this line. -->
+<!-- Everything below is generated from data/ikea/catalog.json by `npm run guides`. Edit above this line. -->
 
 ## At a glance
 
-- Rooms: living room, bedroom.
-- Pieces in the catalog: 1.
-- Price range: $120.
-- Sizes: 55 cm wide, 55 cm deep, 154 cm high.
-- Styles covered: scandinavian, industrial, bohemian.
-- Essential in: entryway (or a mirror instead).
-
-## Placement in the room
-
-- Stands on the floor, tucked into a corner.
-- Goes into a free corner.
-- Placement order: 28 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
-
-## Budget
-
-- Only one option at $120, whatever the budget.
-
-## Style match
-
-- Modern: no exact match, pick the most neutral piece.
-- Scandinavian: Branch Coat Stand.
-- Industrial: Branch Coat Stand.
-- Bohemian: Branch Coat Stand.
-- Japandi: no exact match, pick the most neutral piece.
-- Classic: no exact match, pick the most neutral piece.
-
-## Pieces
-
-### Branch Coat Stand
-
-- Id: `coatRackStanding`
-- Maker: Atelier Mur
-- Rooms: bedroom, living room
-- Price: $120
-- Styles: scandinavian, bohemian, industrial
-- Materials: beech
-- Size: 55 W x 55 D x 154 H cm
-- Placement: Stands on the floor, tucked into a corner.
-- Sculptural coat stand for jackets, bags and hats.
+- 9 products in the catalog, $10 to 50.
+- Sizes in cm: 33 to 111 wide, 21 to 60 deep, 90 to 175 high.
+- Best known series: RIGGA, MULIG, EKRAR, TURBO, BONDSKÄRET, ÄLGANÄS, NIPÅSEN, GREJSIMOJS.
+- Styles: modern 4, scandinavian 4, industrial 4, bohemian 1.
+- Every entryway gets one.
+- 9 have a 3D manual, 15 to 25 minutes to build.

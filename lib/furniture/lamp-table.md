@@ -29,60 +29,14 @@ A small pool of warm light on a surface.
 - A table lamp with nothing to stand on.
 - A lamp taller than the headboard beside a low bed.
 
-<!-- Everything below is generated from lib/catalog.ts and lib/layout.ts by `npm run guides`. Edit above this line. -->
+<!-- Everything below is generated from data/ikea/catalog.json by `npm run guides`. Edit above this line. -->
 
 ## At a glance
 
-- Rooms: living room, bedroom.
-- Pieces in the catalog: 2.
-- Price range: $95 to $120.
-- Sizes: 24-30 cm wide, 24-35 cm deep, 58-63 cm high.
-- Styles covered: modern, scandinavian, bohemian, japandi, classic.
-- Optional: chosen only when the brief calls for it.
-- Needs one of these in the room first: nightstand, side table, desk or media.
-
-## Placement in the room
-
-- Sits on top of another piece.
-- Sits on: nightstand, side table, desk or media (first one with free space).
-- Placement order: 44 of 48 (big anchor pieces go first, things that sit on or hang above others go last).
-
-## Budget
-
-- Lean: Lantern Table Lamp ($95).
-- Splurge: Orb Table Lamp ($120).
-
-## Style match
-
-- Modern: Orb Table Lamp.
-- Scandinavian: Orb Table Lamp.
-- Industrial: no exact match, pick the most neutral piece.
-- Bohemian: Lantern Table Lamp.
-- Japandi: Lantern Table Lamp.
-- Classic: Lantern Table Lamp.
-
-## Pieces
-
-### Orb Table Lamp
-
-- Id: `lampRoundTable`
-- Maker: Lumen & Co
-- Rooms: living room, bedroom
-- Price: $120 (most expensive)
-- Styles: modern, scandinavian
-- Materials: opal glass, brass
-- Size: 30 W x 35 D x 63 H cm
-- Placement: Sits on top of another piece. Sits on: nightstand, side table, desk or media.
-- Small orb lamp for a nightstand or console. Warm pool of light for reading.
-
-### Lantern Table Lamp
-
-- Id: `lampSquareTable`
-- Maker: Lumen & Co
-- Rooms: living room, bedroom
-- Price: $95 (cheapest)
-- Styles: japandi, classic, bohemian
-- Materials: rice paper, oak
-- Size: 24 W x 24 D x 58 H cm
-- Placement: Sits on top of another piece. Sits on: nightstand, side table, desk or media.
-- Paper lantern table lamp with a soft, candle-like glow.
+- 90 products in the catalog, $10 to 90.
+- Sizes in cm: 10 to 35 wide, 10 to 35 deep, 18 to 56 high.
+- Best known series: NÄVLINGE, TÄRNABY, SPETSBOJ, NYMÅNE, IKEA, SOLVINDEN, STOCKHOLM, ÅRSTID.
+- Styles: scandinavian 56, modern 50, industrial 16, bohemian 15, japandi 4, classic 2.
+- A finishing touch in: bedroom, office.
+- Needs one of: nightstand, side-table, desk, media, sideboard, dresser, shoe-storage.
+- 90 have a 3D manual, 2 to 15 minutes to build.

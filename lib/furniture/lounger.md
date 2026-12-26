@@ -31,3 +31,14 @@ The outdoor equivalent of an armchair: a reclining seat for sunbathing, reading 
 - Two loungers on a balcony under 5 square metres.
 - A lounger blocking the door out to the space.
 - Dark fabrics in full sun: they get too hot to sit on.
+
+<!-- Everything below is generated from data/ikea/catalog.json by `npm run guides`. Edit above this line. -->
+
+## At a glance
+
+- 5 products in the catalog, $90 to 230.
+- Sizes in cm: 59 to 80 wide, 120 deep, 86 to 107 high.
+- Best known series: NÄMMARÖ, KLÖVEN.
+- Styles: scandinavian 3, classic 3, industrial 1.
+- Every balcony, garden gets one.
+- 5 have a 3D manual, 45 minutes to build.

@@ -28,3 +28,13 @@ Low, long storage for plates, glassware and linens, with a top for lamps, bowls 
 ## Avoid
 
 - A sideboard deeper than 50 cm in a narrow dining room.
+
+<!-- Everything below is generated from data/ikea/catalog.json by `npm run guides`. Edit above this line. -->
+
+## At a glance
+
+- 21 products in the catalog, $199 to 599.
+- Sizes in cm: 111 to 161 wide, 38 to 50 deep, 75 to 95 high.
+- Best known series: HAVSTA, TONSTAD, SKRUVBY, HAUGA, VIHALS, IDANÄS, FJÄLLBO, BAGGEBO.
+- Styles: scandinavian 14, modern 5, industrial 5, classic 3.
+- 21 have a 3D manual, 150 to 180 minutes to build.
