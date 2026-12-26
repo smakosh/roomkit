@@ -10,6 +10,7 @@ import { Page, type HeaderUser } from "@/components/site-header"
 import { Button } from "@/components/ui/button"
 import { COUNTRIES } from "@/lib/countries"
 import stats from "@/lib/ikea-stats.json"
+import { SOURCE } from "@/lib/source"
 import type { Home, Product, RoomDesign } from "@/lib/types"
 
 const n = (v: number) => v.toLocaleString("en-US")
@@ -64,6 +65,18 @@ export function Landing({
               <a href="#walk">Walk around first</a>
             </Button>
           </div>
+          <p className="mt-5 max-w-md text-sm text-muted-foreground">
+            Free and{" "}
+            <a
+              href={SOURCE}
+              target="_blank"
+              rel="noreferrer"
+              className="font-bold text-foreground underline underline-offset-4"
+            >
+              open source
+            </a>
+            . You bring your own LLM Gateway key.
+          </p>
         </div>
         <HeroRoom room={flat[0]} />
       </section>

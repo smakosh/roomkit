@@ -5,13 +5,14 @@ import { usePathname, useRouter } from "next/navigation"
 import {
   HammerIcon,
   HouseIcon,
+  KeyRoundIcon,
   LogOutIcon,
   MoonIcon,
   SunIcon,
   UserIcon,
 } from "lucide-react"
 
-import { Wordmark } from "@/components/brand"
+import { GitHubMark, Wordmark } from "@/components/brand"
 import { useTheme } from "@/components/theme-provider"
 import { Button } from "@/components/ui/button"
 import {
@@ -23,6 +24,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { authClient } from "@/lib/auth-client"
+import { SOURCE } from "@/lib/source"
 import { cn } from "@/lib/utils"
 
 export interface HeaderUser {
@@ -96,6 +98,12 @@ export function AccountMenu({ user }: { user: HeaderUser | null }) {
             Studio
           </Link>
         </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/key">
+            <KeyRoundIcon />
+            LLM Gateway key
+          </Link>
+        </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
           onSelect={async () => {
@@ -144,6 +152,16 @@ export function SiteHeader({
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-1.5">
+          <Button asChild variant="ghost" size="icon-sm">
+            <a
+              href={SOURCE}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Source on GitHub"
+            >
+              <GitHubMark className="size-5" />
+            </a>
+          </Button>
           <ThemeButton />
           {user && (
             <Button asChild size="sm" className="hidden sm:inline-flex">
@@ -180,11 +198,31 @@ export function SiteFooter() {
             B.V. Prices, sizes and manuals come from ikea.com. Check the product
             page before you buy.
           </p>
+          <p className="text-sm text-muted-foreground">
+            Open source under the{" "}
+            <a
+              href={`${SOURCE}/blob/main/LICENSE`}
+              target="_blank"
+              rel="noreferrer"
+              className="font-bold text-foreground underline underline-offset-4"
+            >
+              MIT license
+            </a>
+            .
+          </p>
         </div>
         <nav className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-bold">
           <Link href="/studio" className="hover:underline">
             Studio
           </Link>
+          <a
+            href={SOURCE}
+            target="_blank"
+            rel="noreferrer"
+            className="hover:underline"
+          >
+            GitHub
+          </a>
           {LINKS.map(([href, label]) => (
             <Link key={href} href={href} className="hover:underline">
               {label}

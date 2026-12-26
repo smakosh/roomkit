@@ -1,6 +1,7 @@
 import matter from "gray-matter"
 import { marked } from "marked"
 
+import openSource from "./posts/2026-12-27-open-source.md"
 import walkThrough from "./posts/2026-12-26-walk-through-it.md"
 import voiceStudio from "./posts/2026-11-14-voice-studio.md"
 import wholeHomes from "./posts/2026-10-18-whole-homes.md"
@@ -24,6 +25,7 @@ export interface Post {
 }
 
 const RAW: [string, string][] = [
+  ["open-source", openSource],
   ["walk-through-it", walkThrough],
   ["voice-studio", voiceStudio],
   ["whole-homes-rotation-countries-accounts", wholeHomes],
