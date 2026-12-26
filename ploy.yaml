@@ -3,3 +3,5 @@ build: npm run build
 out: .next
 db:
   DB: default
+assets:
+  run_worker_first: false

@@ -19,6 +19,8 @@ Instead of exporting them, any of these can live in a git-ignored `.dev.vars` fi
 
 The database is Ploy's SQLite (binding `DB` in `ploy.yaml`). Schema lives in `lib/db/schema.ts`; after changing it run `npm run db:generate` and commit the new file in `migrations/`. Ploy applies pending migrations on production deploys from the default branch.
 
+`ploy.yaml` serves static files before the worker (`assets.run_worker_first: false`). Without it the build stops: OpenNext 1.20.16 and newer refuse the asset settings Ploy generates when the worker runs first.
+
 Optional:
 
 - `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` switch on Cloudflare Turnstile for signup and login.
