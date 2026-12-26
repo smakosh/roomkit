@@ -1,0 +1,8 @@
+data/ikea/*.json linguist-generated -diff
+public/manuals/*.json linguist-generated -diff
+public/sprites/*.svg linguist-generated -diff
+.github/assets/readme/*.svg linguist-generated -diff
+bench/results/*.json linguist-generated -diff
+bench/report.html linguist-generated
+docs/*.html linguist-documentation
+package-lock.json linguist-generated

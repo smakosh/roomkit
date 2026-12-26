@@ -50,3 +50,6 @@ open-next.config.ts
 # playwright
 /e2e/report
 /test-results
+
+# examples are for everyone
+!.dev.vars.example

@@ -1,0 +1,23 @@
+# Copy to .dev.vars. Everything here is optional on your own machine.
+
+# Signs sessions and locks the stored LLM Gateway keys. Required when you deploy.
+# openssl rand -base64 32
+BETTER_AUTH_SECRET=
+
+# The public address. Needed when you deploy or change the port.
+BETTER_AUTH_URL=http://localhost:3000
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+
+# Cloudflare Turnstile on signup and login. Both or neither.
+NEXT_PUBLIC_TURNSTILE_SITE_KEY=
+TURNSTILE_SECRET_KEY=
+
+# Refuse signups from these domains, comma separated.
+BLOCKED_SIGNUP_EMAIL_DOMAINS=
+
+# Preview deployments on changing hosts, for example *.example.app
+BETTER_AUTH_ALLOWED_HOSTS=
+
+# Only for the scripts in scripts/ikea that call a model, and for the benchmark.
+# The app never reads it: everyone adds their own key after signing up.
+LLM_GATEWAY_API_KEY=

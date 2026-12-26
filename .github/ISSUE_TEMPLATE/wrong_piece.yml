@@ -1,0 +1,28 @@
+name: A piece looks wrong
+description: The drawing, the size or the build guide does not match the real product.
+labels: ["piece"]
+body:
+  - type: input
+    id: product
+    attributes:
+      label: Link to the product on ikea.com
+      placeholder: https://www.ikea.com/us/en/p/kallax-shelf-unit-white-80275887/
+    validations:
+      required: true
+  - type: checkboxes
+    id: part
+    attributes:
+      label: What is off?
+      options:
+        - label: The shape
+        - label: The colour or material
+        - label: The size
+        - label: The build guide
+        - label: Where Roomkit places it
+  - type: textarea
+    id: detail
+    attributes:
+      label: How should it be?
+      placeholder: The real one has three drawers and round legs.
+    validations:
+      required: true

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/smakosh/roomkit/security/advisories/new
+    about: Privately, please. Never as a public issue.
+  - name: Try Roomkit
+    url: https://roomkit-206.meetploy.app
+    about: The live app. Bring your own LLM Gateway key.
