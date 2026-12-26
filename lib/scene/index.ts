@@ -35,14 +35,13 @@ export function sceneOf(
     lighting?: Lighting
     finish?: Finish
     quarter?: Quarter
-    px?: number
   }
 ): Scene {
   const view = viewFrom(composition, o.quarter ?? 0)
   const behind = (p: Placed) => p.mount === "wall" && p.turn > 1
   const pieces = view.placed
     .filter((p) => !behind(p))
-    .map((p) => pieceOf(p, o.finish, o.px))
+    .map((p) => pieceOf(p, o.finish))
     .filter((p): p is Piece => Boolean(p))
   const rugs = pieces.filter((p) => p.placed.mount === "rug")
   const byPlaced = new Map(pieces.map((p) => [p.placed, p]))
@@ -191,7 +190,6 @@ export function sceneSvg(
     uid?: string
     photos?: boolean
     background?: string
-    px?: number
   }
 ) {
   const uid = o.uid ?? "r"
@@ -201,18 +199,16 @@ export function sceneSvg(
   const light = glows(scene, lighting, uid)
   const wash = WASH[lighting]
   const photos = o.photos !== false
-  const under = (p: Placed) =>
-    o.px ? shadow(p, uid).replace(/ filter="[^"]*"/, "") : shadow(p, uid)
   const body = [
     scene.shell.back,
     ...scene.rugs.map((p) => pieceSvg(p, uid, photos)),
     scene.shell.front,
     ...scene.items
       .filter((p) => p.placed.mount === "floor")
-      .map((p) => under(p.placed)),
+      .map((p) => shadow(p.placed, uid)),
     ...scene.items.map(
       (p) =>
-        `${p.placed.mount === "surface" ? under(p.placed) : ""}${pieceSvg(p, uid, photos)}`
+        `${p.placed.mount === "surface" ? shadow(p.placed, uid) : ""}${pieceSvg(p, uid, photos)}`
     ),
   ].join("")
   return {

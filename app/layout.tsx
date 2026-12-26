@@ -21,6 +21,8 @@ export const metadata: Metadata = {
   description:
     "Answer five questions and get a room of real IKEA furniture, placed to the centimetre. Walk through it in 3D, then build every piece step by step.",
   icons: { icon: "/favicon.ico" },
+  openGraph: { images: ["/landing/preview.jpg"] },
+  twitter: { card: "summary_large_image" },
 }
 
 export const viewport: Viewport = {

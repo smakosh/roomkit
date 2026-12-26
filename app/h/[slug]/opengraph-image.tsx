@@ -1,5 +1,5 @@
 import { PREVIEW } from "@/lib/preview"
-import { getHomeBySlug, getPreview } from "@/lib/server/homes"
+import { getPreview } from "@/lib/server/homes"
 import { getSession } from "@/lib/server/session"
 
 export const alt = "Roomkit home"
@@ -12,15 +12,16 @@ export default async function OpenGraphImage({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
-  const viewer = (await getSession())?.user.id
-  const saved = await getPreview(slug, viewer)
-  if (saved)
-    return new Response(Buffer.from(saved.split(",")[1], "base64"), {
-      headers: {
-        "content-type": contentType,
-        "cache-control": "public, max-age=300",
-      },
+  const saved = await getPreview(slug, (await getSession())?.user.id)
+  if (!saved)
+    return new Response(null, {
+      status: 302,
+      headers: { location: "/landing/preview.jpg" },
     })
-  const { previewCard } = await import("@/lib/server/preview")
-  return previewCard((await getHomeBySlug(slug, viewer))?.home ?? null)
+  return new Response(Buffer.from(saved.split(",")[1], "base64"), {
+    headers: {
+      "content-type": contentType,
+      "cache-control": "public, max-age=300",
+    },
+  })
 }

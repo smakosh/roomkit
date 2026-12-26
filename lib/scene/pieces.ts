@@ -46,19 +46,14 @@ export interface Piece {
 export const symbolId = (p: Placed, tint = "") =>
   `s-${p.productId}-${p.turn}-${Math.round(p.w)}-${Math.round(p.d)}-${Math.round(p.h)}${tint.replace("#", "-")}`
 
-export function pieceOf(
-  placed: Placed,
-  finish?: Finish,
-  px = 460
-): Piece | null {
+export function pieceOf(placed: Placed, finish?: Finish): Piece | null {
   const product = PRODUCTS.get(placed.productId)
   if (!product) return null
   const tint = finish?.tints?.[placed.productId]
   const id = symbolId(placed, tint)
-  const drawing = keep(drawings, `${id}|${px}`, () =>
+  const drawing = keep(drawings, id, () =>
     draw(modelOf(product, sizeOfPlaced(placed), tint), VIEWS[placed.turn], {
       flat: true,
-      px,
     })
   )
   return { id, placed, product, drawing }

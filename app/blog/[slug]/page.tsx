@@ -24,6 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: post.title,
       description: post.summary,
       type: "article",
+      images: ["/landing/preview.jpg"],
     },
   }
 }

@@ -261,10 +261,9 @@ function order(
   polys: Poly[],
   rims: Rim[],
   clear: (p: Poly) => boolean,
-  box: Box,
-  px: number
+  box: Box
 ) {
-  const res = Math.min(9, px / Math.max(box.w, box.h))
+  const res = Math.min(9, 460 / Math.max(box.w, box.h))
   const all = polys.map((_, i) => i)
   const first = raster(polys, all, box, res, 5)
   const solid = polys.map((p) => !clear(p))
@@ -393,7 +392,7 @@ function ink(rims: Rim[], grid: number) {
 export function draw(
   model: Model,
   turn: Turn,
-  options: { flat?: boolean; px?: number } = {}
+  options: { flat?: boolean } = {}
 ): Drawing {
   const { polys, rims } = polygons(model, TURNS[turn])
   let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity]
@@ -424,13 +423,7 @@ export function draw(
   const clear = (p: Poly) => Boolean(OPACITY[model.mats[p.mat]?.k])
   const classes = new Set<string>()
   const runs: { look: string; d: string }[] = []
-  const { list, rims: lines } = order(
-    polys,
-    rims,
-    clear,
-    box,
-    options.px ?? 460
-  )
+  const { list, rims: lines } = order(polys, rims, clear, box)
   for (const id of list) {
     const p = polys[id]
     const mat = model.mats[p.mat] ?? { c: "#cccccc", k: "paint" as Kind }
