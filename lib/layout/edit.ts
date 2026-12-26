@@ -1,5 +1,5 @@
 import type { Category, Product, RoomType, Turn } from "../types"
-import { Composer } from "./composer"
+import { Composer, type Dress } from "./composer"
 import {
   bar,
   ceiling,
@@ -7,6 +7,7 @@ import {
   cushions,
   dine,
   ends,
+  isBlind,
   lounge,
   rugs,
   sleep,
@@ -83,8 +84,55 @@ const bumps = (a: Placed, b: Placed) => {
     (TUCKS.includes(q) && TABLES.includes(p))
   )
     return false
-  if (p === "curtain" || q === "curtain") return false
   return overlaps(boxOf(a), boxOf(b), 1.5)
+}
+
+function beforeCurtains(item: Placed, all: Placed[]) {
+  let p = item
+  for (const q of all) {
+    if (categoryOf(q) !== "curtain" || !overlaps(boxOf(p), boxOf(q), 1.5))
+      continue
+    if (q.turn === 0) p = { ...p, z: q.z + q.d }
+    if (q.turn === 1) p = { ...p, x: q.x + q.w }
+    if (q.turn === 2) p = { ...p, z: q.z - p.d }
+    if (q.turn === 3) p = { ...p, x: q.x - p.w }
+  }
+  return p
+}
+
+function push(
+  c: Composition,
+  p: Placed,
+  by: readonly [x: number, z: number],
+  depth = 2
+): Composition | null {
+  const next = { ...p, x: p.x + by[0], z: p.z + by[1] }
+  if (
+    next.x < 0 ||
+    next.z < 0 ||
+    next.x + next.w > c.spec.w ||
+    next.z + next.d > c.spec.d ||
+    (blocksDoor(next, c) && !blocksDoor(p, c))
+  )
+    return null
+  const carried = carriedBy(p, c.placed)
+  let now: Composition | null = c
+  for (const q of clashes(next, c, [p, ...carried])) {
+    now = depth && q.mount === "floor" ? push(now, q, by, depth - 1) : null
+    if (!now) return null
+  }
+  return replace(now, next, carried, p)
+}
+
+export function clearCurtains(c: Composition): Composition {
+  let now = c
+  for (const { key } of c.placed) {
+    const p = now.placed.find((q) => q.key === key)!
+    if (p.mount !== "floor") continue
+    const next = beforeCurtains(p, now.placed)
+    if (next !== p) now = push(now, p, [next.x - p.x, next.z - p.z]) ?? now
+  }
+  return now
 }
 
 export function clashes(item: Placed, c: Composition, ignore: Placed[] = []) {
@@ -284,11 +332,12 @@ export function movePiece(
     else if (z + p.d > D - SNAP) z = D - p.d - 1
     else z = Math.round(z / GRID) * GRID
   }
-  const next: Placed = {
+  const at: Placed = {
     ...p,
     x: clamp(x, 0, W - p.w),
     z: clamp(z, 0, D - p.d),
   }
+  const next = from.mount === "floor" ? beforeCurtains(at, c.placed) : at
   const carried = carriedBy(from, c.placed)
   if (from.mount !== "floor")
     return {
@@ -348,6 +397,12 @@ export function dropPiece(c: Composition, key: string): Composition {
   return { ...c, placed: c.placed.filter((p) => !gone.has(p.key)) }
 }
 
+const dressing = (p: Placed): Dress[] => {
+  const product = productOf(p)
+  if (product?.category !== "curtain") return []
+  return [isBlind(product) ? "blind" : "curtain"]
+}
+
 const STEPS = [
   sleep,
   lounge,
@@ -373,6 +428,7 @@ export function placeProduct(
   const composer = new Composer(room, c.spec)
   composer.placed = [...c.placed]
   composer.seed(c.placed)
+  for (const kind of new Set(c.placed.flatMap(dressing))) composer.dress(kind)
   const before = new Set(c.placed.map((p) => p.key))
   const picks: Picks = new Map([[product.category, [product]]])
   for (const step of STEPS) if (picks.size) step(composer, picks)

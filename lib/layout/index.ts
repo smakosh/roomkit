@@ -8,6 +8,7 @@ import type {
   RoomType,
 } from "../types"
 import { Composer } from "./composer"
+import { clearCurtains } from "./edit"
 import {
   bar,
   ceiling,
@@ -15,6 +16,7 @@ import {
   cushions,
   dine,
   ends,
+  isBlind,
   kitchen,
   lounge,
   rugs,
@@ -46,7 +48,7 @@ const PLANS: Partial<Record<RoomType, Group[]>> = {
   kids: [sleep, storage, work, dine, lounge],
   nursery: [sleep, storage, lounge],
   studio: [sleep, lounge, kitchen, storage, dine, work],
-  balcony: [lounge, dine, storage],
+  balcony: [dine, lounge, storage],
   garden: [dine, lounge, bar, storage],
 }
 const ANY: Group[] = [sleep, storage, lounge, kitchen, work, dine, bar]
@@ -66,6 +68,9 @@ export function compose(
     seen.add(productId)
     byCat.set(p.category, [...(byCat.get(p.category) ?? []), p])
   }
+  const dressing = byCat.get("curtain")?.map(isBlind)
+  if (dressing?.includes(false)) c.dress("curtain")
+  if (dressing?.includes(true)) c.dress("blind")
   const plan = PLANS[room] ?? []
   for (const step of [
     ...plan,
@@ -102,7 +107,7 @@ export function applyLayout(
     if (!product || o.gone) continue
     placed.push(extra(product, o))
   }
-  return { ...composition, placed }
+  return clearCurtains({ ...composition, placed })
 }
 
 function extra(product: Product, o: PlacedOverride): Placed {
@@ -173,6 +178,7 @@ export interface Report {
   blockedDoor: string[]
   coveredWindows: string[]
   floating: string[]
+  intoCurtains: string[]
   walkable: number
 }
 
@@ -193,6 +199,7 @@ export function inspect(composition: Composition): Report {
     blockedDoor: [],
     coveredWindows: [],
     floating: [],
+    intoCurtains: [],
     walkable: 1,
   }
   const cat = (p: Placed) => PRODUCTS.get(p.productId)?.category
@@ -221,7 +228,13 @@ export function inspect(composition: Composition): Report {
             "coffee-table",
           ].includes(k!)
         )
-      const soft = pair.includes("cushion") || pair.includes("curtain")
+      if (pair.includes("curtain")) {
+        report.intoCurtains.push(
+          cat(a) === "curtain" ? b.productId : a.productId
+        )
+        continue
+      }
+      const soft = pair.includes("cushion")
       const on = (p: Placed, host: Placed) => {
         const top = PRODUCTS.get(host.productId)?.top?.y
         return (

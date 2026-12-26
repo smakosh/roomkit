@@ -1,8 +1,8 @@
 import { PRODUCTS } from "../catalog"
 import type { SofaSpec } from "../model/sofa"
 import type { Category, Product, Size, Turn } from "../types"
-import type { Composer, WallWish } from "./composer"
-import { lengthOf, WALL, type Side } from "./room"
+import { DRESS, type Composer, type WallWish } from "./composer"
+import { lengthOf, WALL, type Opening, type Side } from "./room"
 import {
   boxOf,
   centre,
@@ -839,10 +839,11 @@ export function storage(c: Composer, picks: Picks) {
       const mounted = s.family === "case" && s.base?.type === "wall"
       if (mounted && cat !== "vanity") {
         const y = p.dims.h > 150 ? 20 : cat === "shelving" ? 95 : 34
-        const wish = wishes[cat]!
-        const [slot] = c.slots(p, { ...wish, front: 40 })
+        const low = Math.min(y, WALL - p.dims.h - 8)
+        const slot = c
+          .slots(p, { ...wishes[cat]!, front: 40, lift: low })
+          .find((s) => !c.covers(s.side, s.at, s.at + p.dims.w, low + p.dims.h))
         if (slot) {
-          const low = Math.min(y, WALL - p.dims.h - 8)
           c.put(
             p,
             low < 60 ? "floor" : "wall",
@@ -1210,15 +1211,38 @@ export function rugs(c: Composer, picks: Picks) {
   }
 }
 
+export const isBlind = ({ spec }: Product) =>
+  spec.family === "soft" && spec.kind !== "curtain"
+
 export function walls(c: Composer, picks: Picks) {
+  const drop = (o: Opening) => {
+    const taken = c.placed.filter((p) => p.mount === "wall")
+    const widths = [1, 0.7, 0.4, 0.1].map(
+      (k) => o.w + DRESS.curtain.side * 2 * k
+    )
+    return (
+      widths.find((w) => {
+        const wall = c.strip(o.side, o.at - w / 2, o.at + w / 2, 12)
+        return !taken.some((p) => overlaps(boxOf(p), wall))
+      }) ?? widths[0]
+    )
+  }
   for (const p of take(picks, "curtain")) {
-    const blind = p.spec.family === "soft" && p.spec.kind !== "curtain"
+    const blind = isBlind(p)
     const panes = c.windows()
     let done = 0
     for (const o of panes) {
       const size: Size = blind
-        ? { w: Math.min(o.w + 6, 300), d: 7, h: Math.min(o.h + 12, p.dims.h) }
-        : { w: o.w + 56, d: 12, h: Math.min(p.dims.h, WALL - 6) }
+        ? {
+            w: Math.min(o.w + DRESS.blind.side * 2, 300),
+            d: DRESS.blind.depth,
+            h: Math.min(o.h + 12, p.dims.h),
+          }
+        : {
+            w: drop(o),
+            d: DRESS.curtain.depth,
+            h: Math.min(p.dims.h, WALL - 6),
+          }
       const top = blind ? o.sill + o.h + 8 : WALL - 6
       const h = blind ? size.h : top - 3
       if (

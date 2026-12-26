@@ -1,6 +1,7 @@
 import { PRODUCTS } from "./catalog"
 import {
   carriedBy,
+  clearCurtains,
   compose,
   dropPiece,
   placeProduct,
@@ -44,10 +45,10 @@ export function addProduct(
   return {
     ...edit,
     original: baseOf(edit, items),
-    composition: {
+    composition: clearCurtains({
       ...edit.composition,
       placed: [...edit.composition.placed, ...added],
-    },
+    }),
     design: {
       ...edit.design,
       items,

@@ -45,6 +45,12 @@ const LIGHTS: Partial<Record<Category, LightKind>> = {
   "lamp-wall": "wall",
 }
 
+export const DRESS = {
+  curtain: { side: 28, depth: 12 },
+  blind: { side: 3, depth: 7 },
+}
+export type Dress = keyof typeof DRESS
+
 const STEP = 5
 const clamp = (v: number, lo: number, hi: number) =>
   Math.min(Math.max(lo, hi), Math.max(lo, v))
@@ -63,6 +69,7 @@ export interface WallWish {
   near?: { to: Placed; gap: number; pull: number }[]
   target?: { side?: Side; at: number; pull: number }
   gap?: number
+  lift?: number
   extra?: (slot: Slot) => number
 }
 
@@ -85,6 +92,31 @@ export class Composer {
         hard: true,
       })
     }
+  }
+
+  dress(kind: Dress) {
+    for (const o of this.windows())
+      this.zones.push({
+        ...this.strip(o.side, ...this.dressed(o, kind), DRESS[kind].depth),
+        ...(kind === "blind" ? { y0: o.sill - 4 } : {}),
+        owner: kind,
+        hard: true,
+      })
+  }
+
+  dressed(o: Opening, kind: Dress): [number, number] {
+    const w = o.w + DRESS[kind].side * 2
+    const from = clamp(o.at - w / 2, 2, lengthOf(this.spec, o.side) - w - 2)
+    return [from, from + w]
+  }
+
+  private offWall(side: Side, from: number, to: number, top: number) {
+    const b = { ...this.strip(side, from, to, 3), y1: top }
+    let gap = 0
+    for (const kind of Object.keys(DRESS) as Dress[])
+      if (this.zones.some((z) => z.owner === kind && overlaps(z, b)))
+        gap = Math.max(gap, DRESS[kind].depth)
+    return gap
   }
 
   seed(placed: Placed[]) {
@@ -156,13 +188,15 @@ export class Composer {
   }
 
   covers(side: Side, from: number, to: number, top: number) {
+    const draped = this.zones.some((z) => z.owner === "curtain")
     let hidden = 0
     for (const o of this.spec.openings) {
       if (o.side !== side || top <= o.sill + 4) continue
-      hidden += Math.max(
-        0,
-        Math.min(to, o.at + o.w / 2) - Math.max(from, o.at - o.w / 2)
-      )
+      const [a, b] =
+        draped && o.kind === "window"
+          ? this.dressed(o, "curtain")
+          : [o.at - o.w / 2, o.at + o.w / 2]
+      hidden += Math.max(0, Math.min(to, b) - Math.max(from, a))
     }
     return hidden
   }
@@ -217,7 +251,8 @@ export class Composer {
   slots(product: Product, wish: WallWish): Slot[] {
     const { dims, category } = product
     const out: Slot[] = []
-    const gap = wish.gap ?? 1
+    const lift = wish.lift ?? 0
+    const top = lift + dims.h
     const sides: Partial<Record<Side, number>> = wish.sides ?? {
       back: 0,
       left: 4,
@@ -242,6 +277,10 @@ export class Composer {
       }
       for (const at of stops) {
         if (at < -0.01 || at > len - along + 0.01) continue
+        const gap = Math.max(
+          wish.gap ?? 1,
+          this.offWall(side, at, at + along, top)
+        )
         const [x, z] =
           side === "back"
             ? [at, gap]
@@ -250,14 +289,14 @@ export class Composer {
               : side === "left"
                 ? [gap, at]
                 : [this.spec.w - gap - size.w, at]
-        const box = boxOf({ x, y: 0, z, ...size })
+        const box = boxOf({ x, y: lift, z, ...size })
         if (!this.clear(box, category)) continue
         const slot: Slot = { side, at, turn, x, z, size, cost: base }
         const mid = Math.abs(at + along / 2 - len / 2)
         slot.cost += (wish.middle ?? 0) * (mid / len) * 100
         slot.cost +=
           (wish.end ?? 0) * (Math.min(at, len - along - at) / len) * 100
-        slot.cost += this.covers(side, at, at + along, dims.h) * 0.9
+        slot.cost += this.covers(side, at, at + along, top) * 0.9
         for (const o of this.windows(side))
           slot.cost +=
             (wish.window ?? 0) * (Math.abs(at + along / 2 - o.at) / len) * 100
