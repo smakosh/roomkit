@@ -15,6 +15,7 @@ import {
 import {
   deleteHome as removeHome,
   setHomePublic,
+  setPreview,
   upsertHome,
 } from "@/lib/server/homes"
 import { getSession } from "@/lib/server/session"
@@ -65,6 +66,17 @@ export async function shareHome(
   const saved = await setHomePublic(session.user.id, id, value)
   if (!saved) return { ok: false, error: "Home not found" }
   return { ok: true, home: saved }
+}
+
+const preview = z
+  .string()
+  .max(400_000)
+  .regex(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/)
+
+export async function savePreview(id: string, image: string) {
+  const session = await getSession()
+  if (session && preview.safeParse(image).success)
+    await setPreview(session.user.id, id, image)
 }
 
 export async function deleteHome(id: string) {

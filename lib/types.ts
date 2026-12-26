@@ -130,7 +130,6 @@ export interface Product {
   type?: string
   url?: string
   image?: string
-  gallery?: string[]
   crop?: [x: number, y: number, w: number, h: number]
   colors?: string[]
   rating?: { value: number; count: number }
@@ -249,6 +248,7 @@ export interface Floor {
 export interface HomeData {
   floors: Floor[]
   rooms: RoomDesign[]
+  preview?: string
 }
 
 export interface Home {
@@ -258,6 +258,7 @@ export interface Home {
   data: HomeData
   public: boolean
   slug: string
+  pictured?: boolean
   createdAt: string
   updatedAt: string
 }

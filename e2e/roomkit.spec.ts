@@ -497,7 +497,7 @@ test("a shared home is public and has a preview image", async ({
   })
   const og = await guest.request.get(`${href}/opengraph-image`)
   expect(og.status()).toBe(200)
-  expect(og.headers()["content-type"]).toContain("image/")
+  expect(og.headers()["content-type"]).toBe("image/jpeg")
   expect((await og.body()).length).toBeGreaterThan(20_000)
   const html = await (await guest.request.get(href)).text()
   expect(html).toMatch(/property="og:image" content="https?:\/\/[^"]+\/h\//)

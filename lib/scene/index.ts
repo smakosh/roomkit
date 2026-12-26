@@ -201,16 +201,18 @@ export function sceneSvg(
   const light = glows(scene, lighting, uid)
   const wash = WASH[lighting]
   const photos = o.photos !== false
+  const under = (p: Placed) =>
+    o.px ? shadow(p, uid).replace(/ filter="[^"]*"/, "") : shadow(p, uid)
   const body = [
     scene.shell.back,
     ...scene.rugs.map((p) => pieceSvg(p, uid, photos)),
     scene.shell.front,
     ...scene.items
       .filter((p) => p.placed.mount === "floor")
-      .map((p) => shadow(p.placed, uid)),
+      .map((p) => under(p.placed)),
     ...scene.items.map(
       (p) =>
-        `${p.placed.mount === "surface" ? shadow(p.placed, uid) : ""}${pieceSvg(p, uid, photos)}`
+        `${p.placed.mount === "surface" ? under(p.placed) : ""}${pieceSvg(p, uid, photos)}`
     ),
   ].join("")
   return {

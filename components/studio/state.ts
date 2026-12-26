@@ -3,7 +3,7 @@
 import * as React from "react"
 import { toast } from "sonner"
 
-import { saveHome, shareHome } from "@/app/actions"
+import { saveHome, savePreview, shareHome } from "@/app/actions"
 import { registerProducts } from "@/lib/catalog"
 import type { RoomEdit } from "@/lib/edit"
 import {
@@ -15,6 +15,7 @@ import {
   uid,
 } from "@/lib/home"
 import { compose, type Composition } from "@/lib/layout"
+import { drawPreview } from "@/lib/preview"
 import { bestQuarter, type Quarter } from "@/lib/scene"
 import type { PhotoResult } from "@/lib/server/render"
 import type { Answers, Design, Floor, Home, RoomDesign } from "@/lib/types"
@@ -150,6 +151,35 @@ export function useStudio(initial: Home | null, country: string) {
     return () => clearTimeout(timer)
   }, [payload, saving])
 
+  const picture = React.useCallback(async () => {
+    const { rooms, meta } = latest.current
+    const [first] = rooms
+    if (!first) return
+    const image = await drawPreview({
+      title: meta.title.trim() || "My home",
+      rooms: rooms.length,
+      room: {
+        composition: first.composition,
+        quarter: first.quarter,
+        palette: first.design.palette,
+        lighting: first.design.lighting,
+        ...(first.finish ? { finish: first.finish } : {}),
+      },
+    })
+    await savePreview(meta.id, image)
+  }, [])
+  const [pictured, setPictured] = React.useState(
+    initial?.pictured ? payload : ""
+  )
+  React.useEffect(() => {
+    if (!meta.public || saving !== "saved" || pictured === payload) return
+    const timer = setTimeout(() => {
+      setPictured(payload)
+      void picture().catch(() => {})
+    }, 2500)
+    return () => clearTimeout(timer)
+  }, [meta.public, saving, pictured, payload, picture])
+
   const editOf = (r: RoomState): RoomEdit => ({
     answers: r.answers,
     design: r.design,
@@ -243,6 +273,10 @@ export function useStudio(initial: Home | null, country: string) {
     if (!result?.ok) {
       toast.error(result?.error ?? "Sharing didn’t work. Try again.")
       return null
+    }
+    if (value) {
+      setPictured(payload)
+      await picture().catch(() => {})
     }
     setMeta((m) => ({ ...m, public: value, slug: result.home.slug }))
     return result.home.slug

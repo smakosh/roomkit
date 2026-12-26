@@ -301,10 +301,6 @@ for (const p of selected) {
     }
     guided++
   }
-  const gallery = p.images
-    .filter(([kind]) => /CONTEXT|FUNCTIONAL|INSPIRATIONAL/.test(kind))
-    .map(([, url]) => url)
-    .slice(0, 2)
   catalog.push({
     id: `ikea-${p.id}`,
     name: p.name,
@@ -320,7 +316,6 @@ for (const p of selected) {
     description,
     url: p.url,
     image: p.image,
-    ...(gallery.length ? { gallery } : {}),
     ...(crop ? { crop } : {}),
     colors: [
       ...new Set(
