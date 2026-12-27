@@ -5,14 +5,14 @@ import Link from "next/link"
 
 import { Price } from "@/components/brand"
 import { Drawing } from "@/components/drawing"
+import { useSeen } from "@/hooks/use-seen"
 import { registerProducts } from "@/lib/catalog"
 import { countryOf } from "@/lib/countries"
 import { composeDesign, homeTotal } from "@/lib/home"
 import type { Home } from "@/lib/types"
 
 export function HomeCard({ home, href }: { home: Home; href: string }) {
-  const box = React.useRef<HTMLDivElement>(null)
-  const [seen, setSeen] = React.useState(false)
+  const [box, seen] = useSeen<HTMLDivElement>("400px")
   const [first] = home.data.rooms
   const count = home.data.rooms.length
   const view = React.useMemo(() => {
@@ -23,16 +23,6 @@ export function HomeCard({ home, href }: { home: Home; href: string }) {
       total: Math.round(homeTotal(home.data)),
     }
   }, [home, first, seen])
-  React.useEffect(() => {
-    const el = box.current
-    if (!el) return
-    const io = new IntersectionObserver(
-      ([e]) => e.isIntersecting && setSeen(true),
-      { rootMargin: "400px" }
-    )
-    io.observe(el)
-    return () => io.disconnect()
-  }, [])
   return (
     <Link
       href={href}

@@ -37,6 +37,28 @@ test("landing page shows the flat and leads to signup", async ({ page }) => {
   await expect(page).toHaveURL(/\/signup/)
 })
 
+test("the flat opens even when a busy page reports the scroll late", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const Watcher = window.IntersectionObserver
+    window.IntersectionObserver = class extends Watcher {
+      constructor(
+        report: IntersectionObserverCallback,
+        options?: IntersectionObserverInit
+      ) {
+        super((entries, io) => {
+          const [{ target }] = entries
+          const late = { target, isIntersecting: false, intersectionRatio: 0 }
+          report([late as unknown as IntersectionObserverEntry, ...entries], io)
+        }, options)
+      }
+    }
+  })
+  await page.goto("/")
+  await tourOf(page)
+})
+
 test("signup refuses disposable and plus-sign emails, then succeeds", async ({
   page,
 }) => {

@@ -6,6 +6,7 @@ import { BoxIcon, FootprintsIcon, PencilRulerIcon } from "lucide-react"
 import { Drawing } from "@/components/drawing"
 import { SpaceView } from "@/components/space-view"
 import { useMounted } from "@/hooks/use-mounted"
+import { useSeen } from "@/hooks/use-seen"
 import { registerProducts } from "@/lib/catalog"
 import { composeDesign } from "@/lib/home"
 import { LIGHTING_OPTIONS, roomLabel } from "@/lib/options"
@@ -56,19 +57,8 @@ export function HeroRoom({ room }: { room: RoomDesign }) {
 export function FlatTour({ rooms }: { rooms: RoomDesign[] }) {
   const flat = useFlat(rooms)
   const [mode, setMode] = React.useState<Mode>("orbit")
-  const [seen, setSeen] = React.useState(false)
   const [lighting, setLighting] = React.useState<Lighting>("daylight")
-  const box = React.useRef<HTMLDivElement>(null)
-  React.useEffect(() => {
-    const el = box.current
-    if (!el) return
-    const io = new IntersectionObserver(
-      ([e]) => e.isIntersecting && setSeen(true),
-      { rootMargin: "300px" }
-    )
-    io.observe(el)
-    return () => io.disconnect()
-  }, [])
+  const [box, seen] = useSeen<HTMLDivElement>("300px")
   return (
     <div
       ref={box}

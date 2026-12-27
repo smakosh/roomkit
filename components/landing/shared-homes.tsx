@@ -5,26 +5,19 @@ import Link from "next/link"
 
 import { HomeCard } from "@/components/home-card"
 import { Button } from "@/components/ui/button"
+import { useSeen } from "@/hooks/use-seen"
 import type { Home } from "@/lib/types"
 
 export function SharedHomes() {
-  const box = React.useRef<HTMLElement>(null)
+  const [box, seen] = useSeen<HTMLElement>("900px")
   const [homes, setHomes] = React.useState<Home[]>([])
   React.useEffect(() => {
-    const el = box.current
-    if (!el) return
-    const io = new IntersectionObserver(
-      async ([e]) => {
-        if (!e.isIntersecting) return
-        io.disconnect()
-        const res = await fetch("/api/homes").catch(() => null)
-        if (res?.ok) setHomes((await res.json()).homes)
-      },
-      { rootMargin: "900px" }
-    )
-    io.observe(el)
-    return () => io.disconnect()
-  }, [])
+    if (!seen) return
+    fetch("/api/homes")
+      .then((res) => (res.ok ? res.json() : { homes: [] }))
+      .then((found) => setHomes(found.homes))
+      .catch(() => {})
+  }, [seen])
   return (
     <section ref={box}>
       {homes.length > 0 && (
