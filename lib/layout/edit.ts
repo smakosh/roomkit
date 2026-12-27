@@ -565,21 +565,21 @@ export const rehouse = (c: Composition, room: RoomType, pieces: Placed[]) => {
   }, c)
 }
 
-// Your own TV or screen on a bench or desk that has none yet, in the size that suits it.
+// Your own TV or screen on the closest bench or desk that has none yet, in the size that suits it.
 function plugIn(
   c: Composition,
   room: RoomType,
   kind: Product,
   before?: Placed
 ): Composition | null {
-  const near = before && centre(before)
-  for (const h of c.placed) {
-    const [x, z] = centre(h)
-    const there =
-      !near ||
-      (Math.abs(near[0] - x) < h.w / 2 && Math.abs(near[1] - z) < h.d / 2)
-    if (!there || !kind.hosts?.includes(categoryOf(h)!)) continue
-    if (carriedBy(h, c.placed).some((q) => q.productId === kind.id)) continue
+  const [x, z] = before ? centre(before) : [0, 0]
+  const away = (h: Placed) => Math.hypot(centre(h)[0] - x, centre(h)[1] - z)
+  const hosts = c.placed.filter(
+    (h) =>
+      kind.hosts?.includes(categoryOf(h)!) &&
+      !carriedBy(h, c.placed).some((q) => q.productId === kind.id)
+  )
+  for (const h of hosts.sort((a, b) => away(a) - away(b))) {
     const spot = gadget(composerOf(c, room), h)
     if (spot) return { ...c, placed: [...c.placed, spot] }
   }
