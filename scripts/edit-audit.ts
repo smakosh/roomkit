@@ -274,6 +274,7 @@ function checkRoom({ edit }: Step, now: RoomEdit, say: Say) {
     "blockedDoor",
     "floating",
     "intoCurtains",
+    "twice",
   ] as const)
     if (after[flaw].length > before[flaw].length)
       say(flaw, [after[flaw].at(-1)!].flat().map(name).join(" and "))

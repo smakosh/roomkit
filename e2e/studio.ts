@@ -17,7 +17,14 @@ export function flaws(body: string | null) {
   const [{ data }] = JSON.parse(body!) as [{ data: HomeData }]
   return data.rooms.flatMap((room) => {
     const r = inspect(composeDesign(room).composition)
-    return [r.clashes, r.outside, r.blockedDoor, r.floating, r.intoCurtains]
+    return [
+      r.clashes,
+      r.outside,
+      r.blockedDoor,
+      r.floating,
+      r.intoCurtains,
+      r.twice,
+    ]
       .flat()
       .map(String)
   })

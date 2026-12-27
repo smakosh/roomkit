@@ -196,6 +196,7 @@ export interface Report {
   coveredWindows: string[]
   floating: string[]
   intoCurtains: string[]
+  twice: string[]
   walkable: number
 }
 
@@ -204,6 +205,17 @@ const PASSABLE: Category[] = [
   "desk-chair",
   "bar-stool",
   "stool",
+]
+
+// Your own things that a room has once.
+const ONCE = [
+  "washer",
+  "toilet",
+  "bathtub",
+  "shower",
+  "sink",
+  "stove",
+  "fridge",
 ]
 
 export function inspect(composition: Composition): Report {
@@ -217,6 +229,9 @@ export function inspect(composition: Composition): Report {
     coveredWindows: [],
     floating: [],
     intoCurtains: [],
+    twice: ONCE.map((id) => `fx-${id}`).filter(
+      (id) => placed.filter((p) => p.productId === id).length > 1
+    ),
     walkable: 1,
   }
   const cat = (p: Placed) => PRODUCTS.get(p.productId)?.category

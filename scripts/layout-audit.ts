@@ -50,6 +50,7 @@ if (process.argv[1]?.endsWith("layout-audit.ts")) {
       out: 0,
       float: 0,
       curtain: 0,
+      twice: 0,
       missing: 0,
       walk: 0,
     }
@@ -67,6 +68,7 @@ if (process.argv[1]?.endsWith("layout-audit.ts")) {
       sum.out += r.outside.length
       sum.float += r.floating.length
       sum.curtain += r.intoCurtains.length
+      sum.twice += r.twice.length
       sum.walk += r.walkable
       for (const id of c.missing) {
         const p = PRODUCTS.get(id)!
@@ -87,6 +89,7 @@ if (process.argv[1]?.endsWith("layout-audit.ts")) {
         worst.push(`${room}#${i} outside ${name(a)}`)
       for (const a of r.blockedDoor.slice(0, 1))
         worst.push(`${room}#${i} door ${name(a)}`)
+      for (const a of r.twice) worst.push(`${room}#${i} twice ${name(a)}`)
     }
     rows.push({
       room: `${room} ${ROOM_SIZES[room].w}×${ROOM_SIZES[room].d}`,
@@ -110,6 +113,6 @@ if (process.argv[1]?.endsWith("layout-audit.ts")) {
       .join(", ")
   )
   console.log(worst.slice(0, Number(process.argv[3] ?? 24)).join("\n"))
-  const never = ["clash", "door", "out", "float", "curtain"]
+  const never = ["clash", "door", "out", "float", "curtain", "twice"]
   process.exit(rows.some((r) => never.some((k) => r[k])) ? 1 : 0)
 }
