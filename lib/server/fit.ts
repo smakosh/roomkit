@@ -1,9 +1,8 @@
 import "server-only"
 
-import { PRODUCTS } from "@/lib/catalog"
 import { compose } from "@/lib/layout"
 import type { Answers, Design, PickedItem } from "@/lib/types"
-import { similar } from "./ikea"
+import { PRODUCTS, similar } from "./ikea"
 
 const ROUNDS = 5
 const footprint = (id: string) => {

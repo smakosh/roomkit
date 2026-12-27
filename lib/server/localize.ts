@@ -5,7 +5,7 @@ import { inArray, and, eq } from "drizzle-orm"
 import { countryOf, DEFAULT_COUNTRY } from "@/lib/countries"
 import { db } from "@/lib/db"
 import { ikeaLocale } from "@/lib/db/schema"
-import { PRODUCTS } from "@/lib/catalog"
+import { PRODUCTS } from "@/lib/server/ikea"
 import type { LocalizedProduct, Product } from "@/lib/types"
 
 const TTL = 7 * 24 * 60 * 60 * 1000

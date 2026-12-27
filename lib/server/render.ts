@@ -3,12 +3,12 @@ import "server-only"
 import { generateImage, generateText, Output } from "ai"
 import { z } from "zod"
 
-import { PRODUCTS, sizeText } from "@/lib/catalog"
+import { sizeText } from "@/lib/catalog"
 import { roomLabel } from "@/lib/options"
 import { photoUrl } from "@/lib/scene/view"
 import type { Answers, Design, Finish, Product } from "@/lib/types"
 import type { Gateway } from "./gateway"
-import "./ikea"
+import { PRODUCTS } from "./ikea"
 
 const CHECKER = "gpt-6.1-terra"
 const PER_CHECK = 6

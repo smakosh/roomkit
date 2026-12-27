@@ -13,7 +13,7 @@ import {
 } from "ai"
 import { z } from "zod"
 
-import { PRODUCTS, productText, sizeText } from "@/lib/catalog"
+import { productText, sizeText } from "@/lib/catalog"
 import {
   briefOf,
   LIGHTING_OPTIONS,
@@ -39,7 +39,7 @@ import type {
 } from "@/lib/types"
 import { decide, type DecisionQuestion, type Gateway } from "./gateway"
 import { guideBody, guideSection, guideTitle } from "@/lib/furniture"
-import { finishing, shortlist } from "./ikea"
+import { finishing, PRODUCTS, shortlist } from "./ikea"
 
 const CACHE_DIR = join(process.cwd(), ".cache", "embeddings")
 const memory = new Map<string, Promise<Map<string, number[]>>>()

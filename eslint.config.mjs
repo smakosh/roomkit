@@ -14,6 +14,24 @@ const eslintConfig = defineConfig([
       ],
     },
   },
+  {
+    files: ["app/**", "lib/server/**"],
+    ignores: ["lib/server/ikea.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "@/lib/catalog",
+              importNames: ["PRODUCTS"],
+              message: "On the server it is empty until ./ikea fills it.",
+            },
+          ],
+        },
+      ],
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

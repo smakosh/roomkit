@@ -50,6 +50,8 @@ function roomsFor(p: Product) {
 const ALL = data as unknown as Product[]
 for (const p of ALL) p.rooms = roomsFor(p)
 registerProducts(ALL)
+// Only here it holds the whole catalog: every route runs on its own.
+export { PRODUCTS }
 
 // Parts of other furniture are drawn for homes that have them, but never suggested.
 const isPart = ({ name, type }: Product) =>

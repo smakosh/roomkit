@@ -1,8 +1,7 @@
 import "server-only"
 
 import data from "@/data/ikea/retired.json"
-import { PRODUCTS } from "@/lib/catalog"
-import { productsFor } from "@/lib/server/ikea"
+import { PRODUCTS, productsFor } from "@/lib/server/ikea"
 import type {
   Home,
   PlacedOverride,
