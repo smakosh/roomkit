@@ -47,16 +47,22 @@ function roomsFor(p: Product) {
   return rooms
 }
 
-export const IKEA = data as unknown as Product[]
+const ALL = data as unknown as Product[]
+for (const p of ALL) p.rooms = roomsFor(p)
+registerProducts(ALL)
+
+// Parts of other furniture are drawn for homes that have them, but never suggested.
+const isPart = ({ name, type }: Product) =>
+  /lighting strip|^connector\b/i.test(type ?? "") ||
+  (name === "BESTÅ" && type === "Frame")
+
+export const IKEA = ALL.filter((p) => !isPart(p))
 const byCategory = new Map<Category, Product[]>()
 for (const p of IKEA) {
-  p.rooms = roomsFor(p)
   const shelf = byCategory.get(p.category)
   if (shelf) shelf.push(p)
   else byCategory.set(p.category, [p])
 }
-
-registerProducts(IKEA)
 
 export const roomSizeOf = (a: Answers): RoomSize => a.size ?? ROOM_SIZES[a.room]
 

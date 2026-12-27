@@ -159,9 +159,9 @@ export const isOutdoor = (p) =>
   )
 
 const PARTS =
-  /suction cup|bench pad|seat pad|armchair frame|recycling bag|pull-out frame|separator|chandelier candle|desk pad|desk divider|desk top$|bed pocket|^cvr /
+  /suction cup|bench pad|seat pad|armchair frame|recycling bag|pull-out frame|separator|chandelier candle|desk pad|desk divider|desk top$|bed pocket|lighting str|^connector |^cvr /
 const CARCASS =
-  /^(BESTÅ|TROFAST|JONAXEL|PLATSA|PAX|KOMPLEMENT|BOAXEL|SEKTION|ENHET|NORDLI|SMÅSTAD|EKET)\b/
+  /^(BESTÅ|TROFAST|JONAXEL|PLATSA|PAX|KOMPLEMENT|BOAXEL|SEKTION|ENHET|NORDLI|SMÅSTAD|EKET)(?!\p{L})/u
 
 export function classify(p) {
   const t = (p.typeName ?? "").toLowerCase()
