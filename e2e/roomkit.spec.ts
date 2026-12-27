@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test"
 import {
   answer,
   cards,
+  enter,
   FRAME,
   furnishWith,
   JATTEBO,
@@ -427,6 +428,38 @@ test("a new home keeps the country you pick, its prices and your last edit", asy
   await page.reload()
   await expect(country).toHaveText(/United Kingdom/)
   await expect(cards(page)).toHaveCount(count)
+})
+
+test("a save that lands while you leave does not hold you back", async ({
+  page,
+}) => {
+  const hold = async (url: string, method: string) => {
+    let open = () => {}
+    const opened = new Promise<void>((done) => (open = done))
+    await page.route(url, async (route) => {
+      if (route.request().method() === method) await opened
+      await route.continue()
+    })
+    return open
+  }
+  await enter(page)
+  const land = await hold("**/studio?*", "POST")
+  const arrive = await hold("**/key?*", "GET")
+  const sent = page.waitForRequest(
+    (r) => r.method() === "POST" && r.url().includes("/studio?")
+  )
+  await answer(page)
+  const save = (await sent).response()
+  await page.getByRole("button", { name: "Account", exact: true }).click()
+  await page.getByRole("menuitem", { name: "LLM Gateway key" }).click()
+  land()
+  await (await save)?.finished()
+  await page.waitForTimeout(400)
+  arrive()
+  await expect(page.getByText(/^Ends in/)).toBeVisible()
+  await expect(page).toHaveURL(/\/key$/)
+  await page.getByRole("button", { name: "Remove the key" }).click()
+  await expect(page.getByText(/^Ends in/)).toBeHidden()
 })
 
 test("a shared home is public and has a preview image", async ({

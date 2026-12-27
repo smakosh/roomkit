@@ -6,6 +6,7 @@ import {
   JATTEBO,
   pieces,
   PLANT,
+  saved,
   TABLE,
   tourOf,
   TV_UNIT,
@@ -197,7 +198,7 @@ test("a piece follows one finger, a second one never moves it", async ({
   page,
 }) => {
   await furnishWith(page, [JATTEBO, TV_UNIT, TABLE, PLANT])
-  await expect(page).toHaveURL(/home=/, { timeout: 20_000 })
+  await saved(page)
   const { press, slide, lift } = await fingers(page)
   const table = pieces(page).and(
     page.getByRole("button", { name: /coffee table/i })
@@ -273,7 +274,7 @@ test("a change that was not saved says so and can be saved again", async ({
   page,
 }) => {
   await furnishWith(page, [JATTEBO, TABLE])
-  await expect(page).toHaveURL(/home=/, { timeout: 20_000 })
+  await saved(page)
   const title = page.getByLabel("Home name")
   const again = page.getByRole("button", { name: "Not saved. Try again" })
   await page.route("**/studio?home=*", (route) =>
@@ -282,10 +283,9 @@ test("a change that was not saved says so and can be saved again", async ({
   await title.fill("On a train")
   await expect(again).toBeVisible({ timeout: 20_000 })
   await page.unroute("**/studio?home=*")
-  const saved = page.waitForResponse((r) => r.request().method() === "POST")
   await again.click()
-  await (await saved).finished()
   await expect(again).toBeHidden()
+  await saved(page)
   await page.reload()
   await expect(title).toHaveValue("On a train")
 })

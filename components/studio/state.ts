@@ -133,6 +133,14 @@ export function useStudio(id: string, initial: Home | null, country: string) {
         : stored || rooms.length
           ? "saving"
           : "new"
+  // Before the save, not after it: a late change of the address cancels a click on a link.
+  React.useEffect(() => {
+    if (saving !== "saving") return
+    const url = new URL(window.location.href)
+    if (url.searchParams.get("home") === meta.id) return
+    url.search = `?home=${meta.id}`
+    window.history.replaceState(null, "", url)
+  }, [saving, meta.id])
   const hurry = React.useRef(false)
   React.useEffect(() => {
     if (saving !== "saving") return
@@ -142,11 +150,6 @@ export function useStudio(id: string, initial: Home | null, country: string) {
       const result = await saveHome(JSON.parse(payload)).catch(() => null)
       if (result?.ok) {
         setStored(payload)
-        const url = new URL(window.location.href)
-        if (url.searchParams.get("home") !== result.home.id) {
-          url.search = `?home=${result.home.id}`
-          window.history.replaceState(null, "", url)
-        }
         setMeta((m) =>
           m.slug === result.home.slug ? m : { ...m, slug: result.home.slug }
         )

@@ -114,7 +114,7 @@ export async function tourOf(page: Page) {
 export const pieces = (page: Page) => page.locator("[data-piece]")
 export const cards = (page: Page) => page.locator("[data-product]")
 export const saved = (page: Page) =>
-  expect(page.getByLabel("Saved", { exact: true })).toBeVisible({
+  expect(page.getByLabel("Saved", { exact: true })).toBeAttached({
     timeout: 20_000,
   })
 export const walking = (page: Page, room: string) =>

@@ -84,36 +84,50 @@ export async function listPublicHomes(limit = 12) {
   }
 }
 
-export async function upsertHome(
+interface HomeInput {
+  id: string
+  title: string
+  country: string
+  data: HomeData
+}
+
+async function rewrite(
   userId: string,
-  input: { id: string; title: string; country: string; data: HomeData }
+  { id, title, country, data }: HomeInput
 ) {
-  const [existing] = await db.select().from(home).where(own(userId, input.id))
-  if (existing) {
-    const { preview } = existing.data
-    const [row] = await db
-      .update(home)
-      .set({
-        title: input.title,
-        country: input.country,
-        data: { ...input.data, ...(preview ? { preview } : {}) },
-        updatedAt: new Date(),
-      })
-      .where(own(userId, input.id))
-      .returning()
-    return toHome(row)
-  }
+  const [saved] = await db.select().from(home).where(own(userId, id))
+  if (!saved) return null
+  const { preview } = saved.data
+  const [row] = await db
+    .update(home)
+    .set({
+      title,
+      country,
+      data: { ...data, ...(preview ? { preview } : {}) },
+      updatedAt: new Date(),
+    })
+    .where(own(userId, id))
+    .returning()
+  return row
+}
+
+async function insert(userId: string, { id, title, country, data }: HomeInput) {
+  const slug = `${slugify(title)}-${token()}`
   const [row] = await db
     .insert(home)
-    .values({
-      id: input.id,
-      userId,
-      slug: `${slugify(input.title)}-${token()}`,
-      title: input.title,
-      country: input.country,
-      data: input.data,
-    })
+    .values({ id, userId, slug, title, country, data })
+    .onConflictDoNothing({ target: home.id })
     .returning()
+  return row
+}
+
+// Two first saves can arrive together, when you leave the studio while one is on its way.
+export async function upsertHome(userId: string, input: HomeInput) {
+  const row =
+    (await rewrite(userId, input)) ??
+    (await insert(userId, input)) ??
+    (await rewrite(userId, input))
+  if (!row) throw new Error("This home belongs to somebody else")
   return toHome(row)
 }
 
