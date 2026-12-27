@@ -54,7 +54,7 @@ If the spec cannot say what you need, the family's builder in `lib/model` is the
 
 ```bash
 npm run check       # types, lint, 840 rooms, 4,800 edits, 4,352 build guides
-npm run test:e2e    # the real app in a browser; starts everything it needs
+npm test            # the real app in a browser, and the audits again; starts everything it needs
 ```
 
 - One topic per pull request, titled like `fix(layout): keep beds off the radiator`.

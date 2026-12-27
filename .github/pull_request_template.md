@@ -7,4 +7,4 @@
 <!-- What you ran and what you saw. For anything visual: before and after. -->
 
 - [ ] `npm run check`
-- [ ] `npm run test:e2e`
+- [ ] `npm test`

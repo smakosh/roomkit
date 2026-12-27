@@ -427,7 +427,7 @@ Pieces are placed in groups that belong together: a sofa with its rug, table and
 
 `npm run layout:audit` composes 840 random rooms and fails if a single piece overlaps another, blocks a door, sticks out of the room, floats, or stands in a curtain. On the last run: none.
 
-Moving in is only the start. `npm run edits:audit` makes 4,800 random edits (adding, removing, swapping, dragging, turning, resizing) and checks the same things after each one, plus this: nothing you did not touch moves, the shopping list matches the room, the server accepts the save, and the room looks the same after a reload.
+Moving in is only the start. `npm run edits:audit` makes 4,800 random edits (adding, removing, swapping, dragging, turning, resizing) and checks the same things after each one, plus this: nothing you did not touch moves, a swap keeps the number of pieces, what finds no place is named, the shopping list matches the room, the server accepts the save, and the room looks the same after a reload. Every sixth room starts with as many products as a room can hold.
 
 </details>
 
@@ -524,7 +524,7 @@ Another host works too with a small change: `lib/db/index.ts` is the one file th
 | ----------------------- | --------------------------------------------------------------- |
 | `npm run dev`           | The app and its database on port 3000                           |
 | `npm run check`         | Types, lint, 840 rooms, 4,800 edits, 4,352 build guides         |
-| `npm run test:e2e`      | The real app in a real browser. Starts everything, needs no key |
+| `npm test`              | The real app in a real browser, plus the audits. Needs no key   |
 | `npm run layout:audit`  | Composes 840 random rooms and counts what goes wrong            |
 | `npm run edits:audit`   | Makes 4,800 random edits and checks the room after each one     |
 | `npm run manuals:audit` | Every part of every guide is added exactly once                 |

@@ -44,8 +44,7 @@
     "readme:art": "node --conditions=react-server --import tsx scripts/readme.ts",
     "db:generate": "drizzle-kit generate",
     "pretest": "playwright install chromium",
-    "test": "playwright test",
-    "test:e2e": "playwright test"
+    "test": "npx playwright test"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.112",
