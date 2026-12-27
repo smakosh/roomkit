@@ -63,6 +63,7 @@ import {
   pieceName,
   removePiece,
   removeProduct,
+  RUN,
   swapProduct,
   whyFull,
   type RoomEdit,
@@ -71,6 +72,7 @@ import { linesOf, roomName, sumOf } from "@/lib/home"
 import {
   duplicate,
   hostOf,
+  isFixture,
   movePiece,
   rotatePiece,
   sideName,
@@ -320,7 +322,7 @@ export function Studio({
           edit,
           swap.id,
           product,
-          `You swapped it for the ${swap.name}.`
+          `It took the place of ${isFixture({ productId: swap.id }) ? swap.name.toLowerCase() : `the ${swap.name}`}.`
         )
       : addProduct(edit, product, "You added it.")
     if (!next) {
@@ -862,11 +864,16 @@ export function Studio({
                         RotateCwIcon,
                         () => actions.onRotate(chosen.key),
                       ],
-                      [
-                        "Swap",
-                        RefreshCwIcon,
-                        () => actions.onSwap(chosenProduct),
-                      ],
+                      ...(!isFixture(chosen) ||
+                      RUN.includes(chosenProduct.category)
+                        ? [
+                            [
+                              "Swap",
+                              RefreshCwIcon,
+                              () => actions.onSwap(chosenProduct),
+                            ] as const,
+                          ]
+                        : []),
                       ...(chosenProduct.manual
                         ? [
                             [
