@@ -94,7 +94,7 @@ export const verification = sqliteTable(
 
 export const rateLimit = sqliteTable("rate_limit", {
   id: text("id").primaryKey(),
-  key: text("key"),
+  key: text("key").unique(),
   count: integer("count"),
   lastRequest: integer("last_request"),
 })
