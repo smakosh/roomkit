@@ -50,18 +50,18 @@ Open a room, then pick a brief. These are real results from the engine, drawn by
 
 | | Piece | Size | Price |
 | --- | --- | --- | ---: |
-| 1× | [HYLTARP](https://www.ikea.com/us/en/p/hyltarp-sofa-hemmesta-light-beige-s59514941/) sofa | 232 × 93 × 91 cm | $1,329 |
-| 1× | [JÄTTESTA](https://www.ikea.com/us/en/p/jaettesta-coffee-table-white-light-bamboo-30538792/) coffee table | 80 × 80 × 41 cm | $99.99 |
-| 1× | [BRIMNES](https://www.ikea.com/us/en/p/brimnes-tv-storage-combination-white-s89572736/) TV storage combination | 200 × 41 × 95 cm | $198.99 |
-| 1× | [VOLLERSLEV](https://www.ikea.com/us/en/p/vollerslev-rug-high-pile-white-30492572/) rug, high pile | 231 × 160 × 3 cm | $199.99 |
-| 1× | [KINNAHULT](https://www.ikea.com/us/en/p/kinnahult-floor-lamp-ash-white-20559266/) floor lamp | 38 × 38 × 150 cm | $89.99 |
-| 1× | [BLÅSVERK](https://www.ikea.com/us/en/p/blasverk-table-lamp-beige-80520935/) table lamp | 18 × 18 × 36 cm | $19.99 |
-| 1× | [RINGBLOMMA](https://www.ikea.com/us/en/p/ringblomma-roman-blind-white-80514350/) roman blind | 91 × 12 × 160 cm | $47.99 |
-| 2× | [SANNAHED](https://www.ikea.com/us/en/p/sannahed-frame-white-00459116/) frame | 27 × 6 × 27 cm | $25.98 |
-| 2× | [HEDSÄV](https://www.ikea.com/us/en/p/hedsaev-cushion-cover-off-white-10485577/) cushion cover | 51 × 14 × 51 cm | $25.98 |
-| 1× | [FEJKA](https://www.ikea.com/us/en/p/fejka-artificial-potted-plant-with-pot-indoor-outdoor-grass-10508456/) artificial potted plant with pot | 28 × 8 × 42 cm | $24.99 |
+| 1× | [HYLTARP](https://www.ikea.com/us/en/p/hyltarp-sofa-hallarp-white-s39489645/) sofa | 232 × 93 × 91 cm | $1,229 |
+| 1× | [BORGEBY](https://www.ikea.com/us/en/p/borgeby-coffee-table-birch-veneer-70389356/) coffee table | 70 × 70 × 42 cm | $199.99 |
+| 1× | [BESTÅ](https://www.ikea.com/us/en/p/besta-tv-unit-white-00565777/) TV unit | 180 × 40 × 38 cm | $90 |
+| 1× | [ÄRENDE](https://www.ikea.com/us/en/p/aerende-rug-high-pile-off-white-20576435/) rug, high pile | 231 × 160 × 3 cm | $69.99 |
+| 1× | [LAUTERS](https://www.ikea.com/us/en/p/lauters-floor-lamp-ash-white-00405048/) floor lamp | 61 × 61 × 150 cm | $79.99 |
+| 1× | [STOCKHOLM 2025](https://www.ikea.com/us/en/p/stockholm-2025-pouf-black-white-10594760/) pouf | 80 × 80 × 40 cm | $249 |
+| 1× | [FRIDANS](https://www.ikea.com/us/en/p/fridans-black-out-roller-blind-white-80396945/) black-out roller blind | 91 × 12 × 195 cm | $42.99 |
+| 2× | [EDSBRUK](https://www.ikea.com/us/en/p/edsbruk-frame-white-10427318/) frame | 28 × 3 × 33 cm | $33.98 |
+| 2× | [MOROTSMOTT](https://www.ikea.com/us/en/p/morotsmott-cushion-cover-white-light-pink-00591899/) cushion cover | 51 × 14 × 51 cm | $25.98 |
+| 1× | [FEJKA](https://www.ikea.com/us/en/p/fejka-artificial-potted-plant-indoor-outdoor-alpine-violet-light-pink-30637320/) artificial potted plant | 25 × 23 × 29 cm | $9.99 |
 
-**12 pieces, $2,063.** Picked out of 5,206 products in 34 ms.
+**12 pieces, $2,031.** Picked out of 5,206 products in 34 ms.
 
 </details>
 
@@ -73,19 +73,19 @@ Open a room, then pick a brief. These are real results from the engine, drawn by
 
 | | Piece | Size | Price |
 | --- | --- | --- | ---: |
-| 1× | [GULLVALLA](https://www.ikea.com/us/en/p/gullvalla-sofa-silkeryd-gray-green-80618512/) sofa | 182 × 83 × 78 cm | $449 |
+| 1× | [SKÖNABÄCK](https://www.ikea.com/us/en/p/skoenabaeck-sleeper-sofa-vissle-yellow-green-80582546/) sleeper sofa | 158 × 75 × 74 cm | $499 |
 | 1× | [GARNANÄS](https://www.ikea.com/us/en/p/garnanaes-coffee-table-green-00556508/) coffee table | 65 × 65 × 40 cm | $49.99 |
-| 1× | [AGEN](https://www.ikea.com/us/en/p/agen-armchair-rattan-50058376/) armchair | 58 × 56 × 79 cm | $99.99 |
-| 1× | [FÖRLUNDA](https://www.ikea.com/us/en/p/foerlunda-pouf-with-storage-tonerud-red-00572749/) pouf | 44 × 44 × 41 cm | $69.99 |
-| 1× | [HAUGA](https://www.ikea.com/us/en/p/hauga-sideboard-white-50596559/) sideboard | 140 × 45 × 84 cm | $199 |
-| 1× | [KAPPELAND / HAVSDJUP](https://www.ikea.com/us/en/p/kappeland-havsdjup-pendant-lamp-white-rattan-s69618146/) pendant lamp | 28 × 28 × 41 cm | $61.99 |
-| 1× | [PILLEMARK](https://www.ikea.com/us/en/p/pillemark-door-mat-indoor-rainbow-60466246/) door mat, indoor | 89 × 51 × 3 cm | $19.99 |
+| 1× | [ÖNNESTAD](https://www.ikea.com/us/en/p/oennestad-armchair-radbyn-white-green-s29554467/) armchair | 66 × 76 × 63 cm | $89 |
+| 1× | [KJUGE](https://www.ikea.com/us/en/p/kjuge-pouf-with-storage-vissle-deep-green-20629679/) pouf with storage | 38 × 38 × 33 cm | $12.99 |
+| 1× | [KAPPELAND / HAVSDJUP](https://www.ikea.com/us/en/p/kappeland-havsdjup-pendant-lamp-black-rattan-s89618145/) pendant lamp | 28 × 28 × 41 cm | $61.99 |
+| 1× | [SKRUVBY](https://www.ikea.com/us/en/p/skruvby-sideboard-black-blue-70568720/) sideboard | 120 × 38 × 90 cm | $199 |
+| 1× | [TRIABO](https://www.ikea.com/us/en/p/triabo-door-mat-natural-50210128/) door mat | 71 × 41 × 1 cm | $14.99 |
 | 1× | [MAJGULL](https://www.ikea.com/us/en/p/majgull-room-darkening-curtains-1-pair-beige-yellow-with-heading-tape-90590999/) room darkening curtains, 1 pair | 181 × 12 × 213 cm | $44.99 |
 | 3× | [PLOMMONTRÄD](https://www.ikea.com/us/en/p/plommontraed-frame-pale-gray-green-20594335/) frame | 18 × 2 × 23 cm | $23.97 |
-| 1× | [ÄNGSPALPMAL](https://www.ikea.com/us/en/p/aengspalpmal-cushion-cover-white-floral-pattern-50598676/) cushion cover | 51 × 14 × 51 cm | $4.49 |
-| 1× | [FEJKA](https://www.ikea.com/us/en/p/fejka-artificial-potted-plant-with-pot-indoor-outdoor-succulent-50519764/) artificial potted plant with pot | 8 × 8 × 12 cm | $4.99 |
+| 1× | [PERSIKOTRÄD](https://www.ikea.com/us/en/p/persikotraed-cushion-cover-blue-leaf-90628233/) cushion cover | 58 × 14 × 41 cm | $4.99 |
+| 1× | [FEJKA](https://www.ikea.com/us/en/p/fejka-artificial-potted-plant-indoor-outdoor-chrysanthemums-orange-90631216/) artificial potted plant | 16 × 14 × 19 cm | $4.99 |
 
-**13 pieces, $1,028.** Picked out of 5,206 products in 34 ms.
+**13 pieces, $1,006.** Picked out of 5,206 products in 33 ms.
 
 </details>
 
@@ -97,18 +97,18 @@ Open a room, then pick a brief. These are real results from the engine, drawn by
 
 | | Piece | Size | Price |
 | --- | --- | --- | ---: |
-| 1× | [VENNGARN](https://www.ikea.com/us/en/p/venngarn-loveseat-johanneshov-dark-green-40632685/) loveseat | 206 × 109 × 80 cm | $1,699 |
-| 1× | [LISTERBY](https://www.ikea.com/us/en/p/listerby-coffee-table-dark-brown-beech-veneer-90562246/) coffee table | 140 × 60 × 37 cm | $399.99 |
+| 1× | [VENNGARN](https://www.ikea.com/us/en/p/venngarn-sofa-johanneshov-dark-green-20632686/) sofa | 256 × 109 × 96 cm | $1,899 |
+| 1× | [BORGEBY](https://www.ikea.com/us/en/p/borgeby-coffee-table-black-30500355/) coffee table | 70 × 70 × 42 cm | $199.99 |
 | 1× | [FEJKA](https://www.ikea.com/us/en/p/fejka-artificial-potted-plant-indoor-outdoor-eucalyptus-80600885/) artificial potted plant | 86 × 76 × 150 cm | $89.99 |
 | 1× | [VENNGARN](https://www.ikea.com/us/en/p/venngarn-1-5-seat-armchair-johanneshov-dark-green-70632684/) 1.5-seat armchair | 126 × 109 × 96 cm | $899 |
-| 1× | [LIXHULT](https://www.ikea.com/us/en/p/lixhult-storage-combination-anthracite-s79388362/) storage combination | 140 × 35 × 142 cm | $552 |
-| 1× | [SKAFTET](https://www.ikea.com/us/en/p/skaftet-floor-lamp-base-arched-black-70405530/) floor lamp base, arched | 120 × 48 × 213 cm | $119.99 |
+| 1× | [HEKTAR](https://www.ikea.com/us/en/p/hektar-floor-lamp-dark-gray-70216544/) floor lamp | 33 × 33 × 180 cm | $89.99 |
+| 1× | [BORGEBY](https://www.ikea.com/us/en/p/borgeby-side-table-black-40619882/) side table | 46 × 46 × 55 cm | $89.99 |
 | 1× | [LOKBYTE](https://www.ikea.com/us/en/p/lokbyte-rug-flatwoven-dark-blue-light-beige-70621794/) rug, flatwoven | 300 × 201 × 1 cm | $179.99 |
-| 1× | [HOPPVALS](https://www.ikea.com/us/en/p/hoppvals-room-darkening-cellular-blind-gray-10386426/) room darkening cellular blind | 122 × 12 × 163 cm | $49.99 |
-| 1× | [BESTÅ](https://www.ikea.com/us/en/p/besta-frame-black-brown-50245953/) frame | 120 × 12 × 64 cm | $75 |
-| 1× | [SKOGSKORN](https://www.ikea.com/us/en/p/skogskorn-cushion-dark-gray-multicolor-40450816/) cushion | 66 × 14 × 41 cm | $34.99 |
+| 1× | [MAJGULL](https://www.ikea.com/us/en/p/majgull-black-out-curtains-1-pair-dark-green-with-heading-tape-50591000/) black-out curtains, 1 pair | 181 × 12 × 213 cm | $44.99 |
+| 1× | [LOMVIKEN](https://www.ikea.com/us/en/p/lomviken-frame-black-30286770/) frame | 62 × 2 × 93 cm | $44.99 |
+| 2× | [SKOGSKORN](https://www.ikea.com/us/en/p/skogskorn-cushion-dark-gray-multicolor-40450816/) cushion | 66 × 14 × 41 cm | $69.98 |
 
-**10 pieces, $4,100.** Picked out of 5,206 products in 31 ms.
+**11 pieces, $3,608.** Picked out of 5,206 products in 31 ms.
 
 </details>
 
@@ -126,17 +126,17 @@ Open a room, then pick a brief. These are real results from the engine, drawn by
 
 | | Piece | Size | Price |
 | --- | --- | --- | ---: |
-| 1× | [STORKLINTA](https://www.ikea.com/us/en/p/storklinta-bed-frame-dark-brown-oak-effect-90618286/) bed frame | 202 × 211 × 101 cm | $369 |
+| 1× | [IDANÄS](https://www.ikea.com/us/en/p/idanaes-upholstered-bed-frame-naggen-beige-40588079/) upholstered bed frame | 200 × 224 × 121 cm | $799 |
 | 2× | [TOLKNING](https://www.ikea.com/us/en/p/tolkning-nightstand-handmade-10539212/) nightstand | 52 × 52 × 70 cm | $299.98 |
-| 1× | [PAX / HASVIK](https://www.ikea.com/us/en/p/pax-hasvik-wardrobe-gray-beige-gray-beige-s79562337/) wardrobe | 150 × 66 × 201 cm | $670 |
-| 1× | [ONSEVIG](https://www.ikea.com/us/en/p/onsevig-rug-low-pile-multicolor-60497078/) rug, low pile | 236 × 160 × 1 cm | $149.99 |
-| 2× | [VATERBOM](https://www.ikea.com/us/en/p/vaterbom-table-lamp-bamboo-rattan-30618388/) table lamp | 25 × 25 × 28 cm | $99.98 |
 | 1× | [RITVA](https://www.ikea.com/us/en/p/ritva-curtains-with-tie-backs-1-pair-gray-blue-with-heading-tape-80633701/) curtains with tie-backs, 1 pair | 181 × 12 × 165 cm | $29.99 |
+| 1× | [PAX / FORSAND/ÅHEIM](https://www.ikea.com/us/en/p/pax-forsand-aheim-wardrobe-combination-gray-beige-mirror-glass-s99562336/) wardrobe combination | 150 × 60 × 237 cm | $785 |
+| 2× | [VATERBOM](https://www.ikea.com/us/en/p/vaterbom-table-lamp-bamboo-rattan-30618388/) table lamp | 25 × 25 × 28 cm | $99.98 |
+| 1× | [LOHALS](https://www.ikea.com/us/en/p/lohals-rug-flatwoven-natural-50277393/) rug, flatwoven | 231 × 160 × 1 cm | $129.99 |
 | 1× | [SKOGSSVALA](https://www.ikea.com/us/en/p/skogssvala-wall-clock-oak-veneer-60615350/) wall clock | 24 × 6 × 24 cm | $24.99 |
 | 1× | [SMÅTÄRNA](https://www.ikea.com/us/en/p/smataerna-artificial-potted-plant-paper-caladium-70630741/) artificial potted plant | 33 × 28 × 48 cm | $19.99 |
 | 1× | [MISTERHULT](https://www.ikea.com/us/en/p/misterhult-pendant-lamp-bamboo-handmade-40441025/) pendant lamp | 46 × 46 × 40 cm | $149.99 |
 
-**11 pieces, $1,814.** Picked out of 5,206 products in 32 ms.
+**11 pieces, $2,339.** Picked out of 5,206 products in 33 ms.
 
 </details>
 
@@ -148,19 +148,19 @@ Open a room, then pick a brief. These are real results from the engine, drawn by
 
 | | Piece | Size | Price |
 | --- | --- | --- | ---: |
-| 1× | [SLATTUM](https://www.ikea.com/us/en/p/slattum-upholstered-bed-frame-vissle-dark-gray-incl-slipcover-for-headboard-oereryd-gray-beige-s49613480/) upholstered bed frame | 139 × 196 × 85 cm | $141.99 |
-| 2× | [BRIMNES](https://www.ikea.com/us/en/p/brimnes-nightstand-black-80340454/) nightstand | 39 × 41 × 53 cm | $159.98 |
-| 1× | [LAGKAPTEN / SPÄND](https://www.ikea.com/us/en/p/lagkapten-spaend-desk-black-brown-white-s29563674/) desk | 140 × 60 × 73 cm | $87.99 |
-| 2× | [SVALLET](https://www.ikea.com/us/en/p/svallet-work-lamp-dark-gray-white-80358496/) work lamp | 15 × 15 × 36 cm | $9.98 |
-| 1× | [BRIMNES](https://www.ikea.com/us/en/p/brimnes-glass-door-cabinet-black-10409871/) glass-door cabinet | 80 × 35 × 190 cm | $199 |
-| 1× | [BRIMNES](https://www.ikea.com/us/en/p/brimnes-3-drawer-dresser-gray-frosted-glass-30598390/) 3-drawer dresser | 78 × 46 × 95 cm | $179.99 |
+| 1× | [VEVELSTAD](https://www.ikea.com/us/en/p/vevelstad-bed-frame-white-10518276/) bed frame | 102 × 197 × 27 cm | $99 |
+| 1× | [GRÅFJÄLLET](https://www.ikea.com/us/en/p/grafjaellet-wall-mounted-bedside-table-white-50603116/) wall-mounted bedside table | 42 × 29 × 32 cm | $29.99 |
+| 1× | [RELATERA](https://www.ikea.com/us/en/p/relatera-desk-white-s29552864/) desk | 118 × 60 × 75 cm | $139.99 |
+| 1× | [GRÖNÖ](https://www.ikea.com/us/en/p/groenoe-table-lamp-frosted-glass-white-10373221/) table lamp | 10 × 10 × 23 cm | $12.99 |
+| 1× | [PAX / KAMMARTORP](https://www.ikea.com/us/en/p/pax-kammartorp-wardrobe-combination-white-mirror-glass-gray-s29572428/) wardrobe combination | 100 × 60 × 201 cm | $525 |
+| 1× | [KALLAX](https://www.ikea.com/us/en/p/kallax-shelving-unit-white-droena-dark-gray-s99602554/) shelving unit | 77 × 39 × 146 cm | $99.95 |
 | 1× | [TIPHEDE](https://www.ikea.com/us/en/p/tiphede-rug-flatwoven-black-natural-20470047/) rug, flatwoven | 221 × 155 × 1 cm | $29.99 |
 | 1× | [RITVA](https://www.ikea.com/us/en/p/ritva-curtains-with-tie-backs-1-pair-gray-blue-with-heading-tape-80633701/) curtains with tie-backs, 1 pair | 181 × 12 × 165 cm | $29.99 |
 | 3× | [FIKONTRÄD](https://www.ikea.com/us/en/p/fikontraed-frame-white-60518716/) frame | 12 × 1 × 21 cm | $8.97 |
 | 1× | [FEJKA](https://www.ikea.com/us/en/p/fejka-artificial-potted-plant-indoor-outdoor-cactus-60587154/) artificial potted plant | 8 × 6 × 14 cm | $1.99 |
 | 1× | [ZEBRASÄV](https://www.ikea.com/us/en/p/zebrasaev-pendant-lamp-white-plastic-10580070/) pendant lamp | 46 × 46 × 23 cm | $9.99 |
 
-**15 pieces, $860.** Picked out of 5,206 products in 34 ms.
+**13 pieces, $988.** Picked out of 5,206 products in 30 ms.
 
 </details>
 
@@ -172,19 +172,19 @@ Open a room, then pick a brief. These are real results from the engine, drawn by
 
 | | Piece | Size | Price |
 | --- | --- | --- | ---: |
-| 1× | [MALM](https://www.ikea.com/us/en/p/malm-high-bed-frame-4-storage-boxes-dark-brown-veneer-luroey-s59574355/) high bed frame/4 storage boxes | 209 × 211 × 100 cm | $599 |
+| 1× | [YTTERVÅG](https://www.ikea.com/us/en/p/yttervag-four-poster-bed-frame-gray-brown-luroey-s79418585/) four-poster bed frame | 201 × 210 × 116 cm | $749 |
 | 2× | [STOREMOLLA](https://www.ikea.com/us/en/p/storemolla-nightstand-gray-brown-stained-70590924/) nightstand | 50 × 50 × 72 cm | $399.98 |
 | 1× | [VISKAFORS](https://www.ikea.com/us/en/p/viskafors-1-5-seat-armchair-lejde-anthracite-brown-s29443295/) 1.5-seat armchair | 134 × 90 × 74 cm | $629 |
 | 1× | [STOCKHOLM 2025](https://www.ikea.com/us/en/p/stockholm-2025-floor-lamp-white-textile-brass-plated-00585921/) floor lamp | 51 × 51 × 160 cm | $169.99 |
-| 1× | [STOCKHOLM 2025](https://www.ikea.com/us/en/p/stockholm-2025-cabinet-with-2-doors-oak-veneer-dark-brown-10586487/) cabinet with 2 doors | 80 × 40 × 125 cm | $399 |
 | 1× | [FEJKA](https://www.ikea.com/us/en/p/fejka-artificial-potted-plant-indoor-outdoor-maple-tree-orange-brown-30631238/) artificial potted plant | 86 × 75 × 150 cm | $69.99 |
-| 2× | [STOCKHOLM 2025](https://www.ikea.com/us/en/p/stockholm-2025-table-lamp-black-multicolor-textile-30585948/) table lamp | 33 × 33 × 36 cm | $139.98 |
+| 1× | [PAX / BJÖRNESKOGEN](https://www.ikea.com/us/en/p/pax-bjoerneskogen-wardrobe-combination-dark-gray-walnut-veneer-s99575287/) wardrobe combination | 200 × 66 × 237 cm | $1,610 |
+| 2× | [STOCKHOLM 2025](https://www.ikea.com/us/en/p/stockholm-2025-table-lamp-white-textile-brass-plated-80585936/) table lamp | 38 × 38 × 66 cm | $219.98 |
 | 1× | [BREVBÄRARE](https://www.ikea.com/us/en/p/brevbaerare-rug-high-pile-deep-brown-00632121/) rug, high pile | 231 × 160 × 2 cm | $149.99 |
-| 1× | [TRIPPEVALS](https://www.ikea.com/us/en/p/trippevals-black-out-cellular-blind-white-30509723/) black-out cellular blind | 97 × 12 × 195 cm | $74.99 |
+| 1× | [SKOGSKLÖVER](https://www.ikea.com/us/en/p/skogskloever-roller-blind-white-10431382/) roller blind | 122 × 12 × 195 cm | $59.99 |
 | 1× | [BLODFLÄDER](https://www.ikea.com/us/en/p/blodflaeder-picture-the-seine-at-giverny-20601915/) picture | 118 × 2 × 78 cm | $99.99 |
-| 1× | [STOCKHOLM 2025](https://www.ikea.com/us/en/p/stockholm-2025-pendant-lamp-glass-brass-plated-20585958/) pendant lamp | 53 × 53 × 34 cm | $224.99 |
+| 1× | [STOCKHOLM 2025](https://www.ikea.com/us/en/p/stockholm-2025-pendant-lamp-glass-brass-plated-70586314/) pendant lamp | 38 × 38 × 86 cm | $149.99 |
 
-**13 pieces, $2,957.** Picked out of 5,206 products in 33 ms.
+**13 pieces, $4,308.** Picked out of 5,206 products in 34 ms.
 
 </details>
 
@@ -203,18 +203,17 @@ Open a room, then pick a brief. These are real results from the engine, drawn by
 | | Piece | Size | Price |
 | --- | --- | --- | ---: |
 | 1× | [HAVSEN](https://www.ikea.com/us/en/p/havsen-sink-white-s19253728/) sink | 60 × 63 × 91 cm | $194 |
-| 1× | [NEDERSTA](https://www.ikea.com/us/en/p/nedersta-induction-cooktop-black-10587613/) induction cooktop | 92 × 63 × 91 cm | $899 |
-| 2× | [SEKTION / MAXIMERA](https://www.ikea.com/us/en/p/sektion-maximera-base-cabinet-with-3-drawers-white-veddinge-white-s89034308/) base cabinet with 3 drawers | 61 × 66 × 91 cm | $598 |
-| 1× | [TONSTAD](https://www.ikea.com/us/en/p/tonstad-table-off-white-60599939/) table | 150 × 80 × 75 cm | $179.99 |
-| 6× | [TONSTAD](https://www.ikea.com/us/en/p/tonstad-chair-fridtuna-light-beige-off-white-s59599662/) chair | 47 × 56 × 88 cm | $540 |
-| 1× | [TILLREDA](https://www.ikea.com/us/en/p/tillreda-refrigerator-freestanding-white-20497023/) refrigerator | 48 × 54 × 80 cm | $139.99 |
-| 1× | [SEKTION](https://www.ikea.com/us/en/p/sektion-wall-cabinet-horizontal-white-axstad-matte-white-s49392756/) wall cabinet horizontal | 91 × 39 × 38 cm | $203 |
+| 1× | [ÖRMINGE](https://www.ikea.com/us/en/p/oerminge-range-with-induction-cooktop-stainless-steel-00591093/) range with induction cooktop | 60 × 60 × 88 cm | $1,499 |
+| 4× | [SEKTION / MAXIMERA](https://www.ikea.com/us/en/p/sektion-maximera-base-cabinet-w-door-2-drawers-white-axstad-matte-white-s29463349/) base cabinet with door, 2 drawers | 46 × 66 × 91 cm | $1,328 |
+| 1× | [NÄSINGE](https://www.ikea.com/us/en/p/naesinge-table-white-50587531/) table | 120 × 120 × 75 cm | $199.99 |
+| 4× | [NÄSINGE](https://www.ikea.com/us/en/p/naesinge-chair-white-tibbleby-beige-grey-80587582/) chair | 42 × 54 × 90 cm | $260 |
+| 1× | [NYMÅNE](https://www.ikea.com/us/en/p/nymane-ceiling-light-with-4-spotlights-white-60337706/) ceiling light with 4 spotlights | 74 × 8 × 13 cm | $79.99 |
+| 3× | [SEKTION / MAXIMERA](https://www.ikea.com/us/en/p/sektion-maximera-wall-cabinet-with-door-2-drawers-white-veddinge-white-s59466643/) wall cabinet with door, 2 drawers | 38 × 39 × 102 cm | $594 |
 | 1× | [LAGAN](https://www.ikea.com/us/en/p/lagan-under-cabinet-range-hood-white-30466002/) under cabinet range hood | 76 × 47 × 17 cm | $89.99 |
-| 1× | [IKEA PS 2014](https://www.ikea.com/us/en/p/ikea-ps-2014-pendant-lamp-white-silver-color-00311498/) pendant lamp | 36 × 36 × 37 cm | $79.99 |
 | 1× | [TILLREDA](https://www.ikea.com/us/en/p/tillreda-microwave-oven-white-40493420/) microwave oven | 44 × 34 × 26 cm | $69.99 |
-| 1× | [PÄRLSLINKE](https://www.ikea.com/us/en/p/paerlslinke-trash-can-white-80621425/) trash can | 18 × 18 × 27 cm | $17.99 |
+| 1× | [TURRIDNING](https://www.ikea.com/us/en/p/turridning-pedal-bin-white-anthracite-70595403/) pedal bin | 24 × 28 × 32 cm | $19.99 |
 
-**17 pieces, $3,012.** Picked out of 5,206 products in 11 ms.
+**18 pieces, $4,335.** Picked out of 5,206 products in 11 ms.
 
 </details>
 
@@ -226,17 +225,18 @@ Open a room, then pick a brief. These are real results from the engine, drawn by
 
 | | Piece | Size | Price |
 | --- | --- | --- | ---: |
-| 1× | [KILSVIKEN](https://www.ikea.com/us/en/p/kilsviken-sink-black-quartz-composite-s39337015/) sink | 60 × 63 × 91 cm | $215 |
+| 1× | [KILSVIKEN](https://www.ikea.com/us/en/p/kilsviken-sink-black-quartz-composite-s99337022/) sink | 60 × 63 × 91 cm | $192 |
 | 1× | [TILLREDA](https://www.ikea.com/us/en/p/tillreda-portable-induction-cooktop-1-zone-white-10493520/) portable induction cooktop | 60 × 63 × 91 cm | $74.99 |
 | 5× | [SEKTION / MAXIMERA](https://www.ikea.com/us/en/p/sektion-maximera-base-cabinet-with-drawer-door-white-voxtorp-high-gloss-dark-grey-brown-s79576396/) base cabinet with drawer, door | 38 × 66 × 91 cm | $1,805 |
 | 1× | [LINNMON / ADILS](https://www.ikea.com/us/en/p/linnmon-adils-table-white-black-s09932177/) table | 100 × 60 × 74 cm | $49.99 |
-| 2× | [VIHALS](https://www.ikea.com/us/en/p/vihals-folding-chair-white-30569104/) folding chair | 43 × 47 × 80 cm | $50 |
-| 3× | [SEKTION](https://www.ikea.com/us/en/p/sektion-wall-cabinet-with-glass-door-white-hejsta-anthracite-reeded-glass-s89490514/) wall cabinet with glass door | 38 × 39 × 102 cm | $561 |
-| 1× | [LAGAN](https://www.ikea.com/us/en/p/lagan-under-cabinet-range-hood-white-30466002/) under cabinet range hood | 76 × 47 × 17 cm | $89.99 |
+| 2× | [TEODORES](https://www.ikea.com/us/en/p/teodores-chair-white-30486156/) chair | 46 × 54 × 80 cm | $110 |
+| 1× | [UTDRAGBAR](https://www.ikea.com/us/en/p/utdragbar-under-cabinet-range-hood-stainless-steel-90462138/) under cabinet range hood | 76 × 33 × 30 cm | $399 |
+| 3× | [SEKTION](https://www.ikea.com/us/en/p/sektion-wall-cabinet-with-glass-door-white-hejsta-white-clear-glass-s89490496/) wall cabinet with glass door | 46 × 39 × 102 cm | $612 |
 | 1× | [ZEBRASÄV](https://www.ikea.com/us/en/p/zebrasaev-pendant-lamp-white-plastic-10580070/) pendant lamp | 46 × 46 × 23 cm | $9.99 |
+| 1× | [TILLREDA](https://www.ikea.com/us/en/p/tillreda-microwave-oven-black-90546478/) microwave oven | 44 × 34 × 26 cm | $69.99 |
 | 1× | [FNISS](https://www.ikea.com/us/en/p/fniss-trash-can-white-40295439/) trash can | 28 × 28 × 28 cm | $1.99 |
 
-**16 pieces, $2,858.** Picked out of 5,206 products in 12 ms.
+**17 pieces, $3,325.** Picked out of 5,206 products in 14 ms.
 
 </details>
 
@@ -248,17 +248,18 @@ Open a room, then pick a brief. These are real results from the engine, drawn by
 
 | | Piece | Size | Price |
 | --- | --- | --- | ---: |
-| 1× | [VRESJÖN](https://www.ikea.com/us/en/p/vresjoen-sink-stainless-steel-s99425735/) sink | 80 × 63 × 91 cm | $384 |
-| 1× | [ÖRMINGE](https://www.ikea.com/us/en/p/oerminge-range-with-induction-cooktop-stainless-steel-00591093/) range with induction cooktop | 60 × 60 × 88 cm | $1,499 |
-| 1× | [SEKTION / MAXIMERA](https://www.ikea.com/us/en/p/sektion-maximera-base-cabinet-6-fronts-6-low-drawers-white-voxtorp-matte-white-s59150851/) base cabinet/6 fronts/6 low drawers | 76 × 66 × 91 cm | $1,146 |
-| 3× | [SEKTION](https://www.ikea.com/us/en/p/sektion-wall-cabinet-with-2-drawers-white-maximera-voxtorp-dark-gray-s79306955/) wall cabinet with 2 drawers | 38 × 39 × 51 cm | $894 |
-| 1× | [ALLMÄNBILDAD](https://www.ikea.com/us/en/p/allmaenbildad-wall-mounted-range-hood-stainless-steel-70462144/) wall mounted range hood | 76 × 48 × 80 cm | $899 |
-| 1× | [BROR](https://www.ikea.com/us/en/p/bror-utility-cart-black-pine-plywood-60333850/) utility cart | 85 × 55 × 88 cm | $199 |
+| 1× | [VRESJÖN](https://www.ikea.com/us/en/p/vresjoen-sink-stainless-steel-s69425727/) sink | 60 × 63 × 91 cm | $324 |
+| 1× | [SNESSLINGE](https://www.ikea.com/us/en/p/snesslinge-range-with-gas-cooktop-stainless-steel-40591072/) range with gas cooktop | 76 × 73 × 95 cm | $1,999 |
+| 1× | [SEKTION / MAXIMERA](https://www.ikea.com/us/en/p/sektion-maximera-base-cabinet-f-cooktop-w-3-drawers-white-lerhyttan-black-stained-s99259203/) base cabinet for cooktop with 3 drawers | 76 × 66 × 91 cm | $620 |
+| 1× | [SEKTION](https://www.ikea.com/us/en/p/sektion-wall-cabinet-with-4-drawers-white-maximera-voxtorp-dark-gray-s99306964/) wall cabinet with 4 drawers | 91 × 39 × 51 cm | $892 |
+| 1× | [VADHOLMA](https://www.ikea.com/us/en/p/vadholma-kitchen-island-with-rack-black-oak-s59276228/) kitchen island with rack | 126 × 79 × 90 cm | $694 |
+| 1× | [YNGVAR](https://www.ikea.com/us/en/p/yngvar-bar-stool-anthracite-60400745/) bar stool | 53 × 51 × 99 cm | $185 |
+| 1× | [LUFTBUREN](https://www.ikea.com/us/en/p/luftburen-wall-mounted-range-hood-stainless-steel-20462146/) wall mounted range hood | 91 × 50 × 39 cm | $649 |
 | 1× | [AGUNNARYD](https://www.ikea.com/us/en/p/agunnaryd-pendant-lamp-with-3-lamps-black-10364783/) pendant lamp with 3 lamps | 122 × 23 × 28 cm | $179.99 |
 | 1× | [VINTROSA](https://www.ikea.com/us/en/p/vintrosa-built-in-dishwasher-stainless-steel-70591018/) built-in dishwasher | 61 × 62 × 86 cm | $699 |
-| 1× | [BROGRUND](https://www.ikea.com/us/en/p/brogrund-touch-top-trash-can-stainless-steel-70433364/) touch top trash can | 21 × 14 × 27 cm | $19.99 |
+| 1× | [STENTRAPPA](https://www.ikea.com/us/en/p/stentrappa-pedal-bin-anthracite-10595397/) pedal bin | 24 × 28 × 34 cm | $24.99 |
 
-**11 pieces, $5,920.** Picked out of 5,206 products in 11 ms.
+**10 pieces, $6,267.** Picked out of 5,206 products in 12 ms.
 
 </details>
 
@@ -426,6 +427,8 @@ Pieces are placed in groups that belong together: a sofa with its rug, table and
 
 `npm run layout:audit` composes 840 random rooms and fails if a single piece overlaps another, blocks a door, sticks out of the room, floats, or stands in a curtain. On the last run: none.
 
+Moving in is only the start. `npm run edits:audit` makes 4,800 random edits (adding, removing, swapping, dragging, turning, resizing) and checks the same things after each one, plus this: nothing you did not touch moves, the shopping list matches the room, the server accepts the save, and the room looks the same after a reload.
+
 </details>
 
 <details>
@@ -520,9 +523,10 @@ Another host works too with a small change: `lib/db/index.ts` is the one file th
 | Command                 | What it does                                                    |
 | ----------------------- | --------------------------------------------------------------- |
 | `npm run dev`           | The app and its database on port 3000                           |
-| `npm run check`         | Types, lint, 840 rooms, 4,352 build guides                      |
+| `npm run check`         | Types, lint, 840 rooms, 4,800 edits, 4,352 build guides         |
 | `npm run test:e2e`      | The real app in a real browser. Starts everything, needs no key |
 | `npm run layout:audit`  | Composes 840 random rooms and counts what goes wrong            |
+| `npm run edits:audit`   | Makes 4,800 random edits and checks the room after each one     |
 | `npm run manuals:audit` | Every part of every guide is added exactly once                 |
 | `npm run ikea:worst`    | The drawings that look least like their photo                   |
 | `npm run ikea:build`    | Draws the whole catalog again from the specs                    |
