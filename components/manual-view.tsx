@@ -47,6 +47,7 @@ const KIND_NAME: Record<string, string> = {
   "hex-key": "hex key",
   confirmat: "long screw",
   angle: "bracket",
+  other: "part",
 }
 
 const manuals = new Map<string, Promise<SavedManual>>()
@@ -302,7 +303,7 @@ export function ManualView({
           )}
           {step && step.hw.length > 0 && (
             <div className="absolute right-3 bottom-4 left-3 flex flex-wrap justify-end gap-2 sm:right-6 sm:bottom-6 sm:gap-3">
-              {step.hw.slice(0, 4).map(([code, count], i) => (
+              {step.hw.map(([code, count], i) => (
                 <Bubble
                   key={`${code}-${i}`}
                   code={code}
