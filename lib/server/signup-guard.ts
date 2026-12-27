@@ -19,7 +19,6 @@ export type SignupVerdict =
 export function clientIp(headers?: Headers | null) {
   if (!headers) return "unknown"
   return (
-    headers.get("cf-connecting-ip") ??
     headers.get("x-real-ip") ??
     headers.get("x-forwarded-for")?.split(",")[0].trim() ??
     "unknown"

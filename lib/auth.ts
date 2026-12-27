@@ -50,7 +50,7 @@ export const auth = betterAuth({
   },
   advanced: {
     ipAddress: {
-      ipAddressHeaders: ["cf-connecting-ip", "x-real-ip", "x-forwarded-for"],
+      ipAddressHeaders: ["x-real-ip", "x-forwarded-for"],
     },
   },
   hooks: {

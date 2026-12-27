@@ -26,6 +26,7 @@ A spending limit on your key, set at LLM Gateway, is the best protection against
 
 - Set your own `BETTER_AUTH_SECRET` (32 random characters or more). Changing it signs everyone out and makes stored keys unreadable, so people have to add theirs again.
 - Turn on Cloudflare Turnstile for signups before you share the address. The README shows how.
+- Signups and logins are limited per visitor address, read from `X-Real-IP`. Ploy sets that header itself. Anywhere else, make sure your proxy overwrites whatever the visitor sends.
 - Keep `.dev.vars` and `.env*` out of git. They are ignored already.
 
 ## Ground rules for testing
