@@ -141,6 +141,12 @@ export function PhotoPanel({
           Your photos land here
         </div>
       )}
+      {shots.length > 0 && (
+        <p className="text-xs text-muted-foreground">
+          Photos stay in this tab until you close it. Download the ones you
+          like.
+        </p>
+      )}
       {shots.map((s) => {
         const good = s.checks.filter((c) => c.ok).length
         const showing = compare === s.id ? s.view : s.image

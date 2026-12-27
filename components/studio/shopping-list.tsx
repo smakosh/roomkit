@@ -7,6 +7,7 @@ import {
   ExternalLinkIcon,
   PrinterIcon,
 } from "lucide-react"
+import { toast } from "sonner"
 
 import { Price, Sprite } from "@/components/brand"
 import { CountryPicker } from "@/components/country-picker"
@@ -20,6 +21,7 @@ import {
 import { PRODUCTS, sizeText } from "@/lib/catalog"
 import { linesOf } from "@/lib/home"
 import type { LocalizedProduct } from "@/lib/types"
+import { copied } from "@/lib/utils"
 import type { RoomState } from "./state"
 
 export function ShoppingList({
@@ -39,7 +41,7 @@ export function ShoppingList({
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
-  const [copied, setCopied] = React.useState(false)
+  const [done, setDone] = React.useState(false)
   const groups = open
     ? rooms.map((r) => ({
         id: r.id,
@@ -77,9 +79,10 @@ export function ShoppingList({
             .join("\n")}`
       )
       .join("\n\n")
-    await navigator.clipboard.writeText(text)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 1800)
+    if (!(await copied(text)))
+      return void toast.error("This browser didn’t copy the list")
+    setDone(true)
+    setTimeout(() => setDone(false), 1800)
   }
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -158,8 +161,8 @@ export function ShoppingList({
               Print
             </Button>
             <Button onClick={copy}>
-              {copied ? <CheckIcon /> : <CopyIcon />}
-              {copied ? "Copied" : "Copy list"}
+              {done ? <CheckIcon /> : <CopyIcon />}
+              {done ? "Copied" : "Copy list"}
             </Button>
           </div>
         </div>

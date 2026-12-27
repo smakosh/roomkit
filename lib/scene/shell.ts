@@ -415,8 +415,7 @@ export function shellSvg(
   const { w: W, d: D, openings, outdoor } = c.spec
   const { uid, finish, lighting = "daylight" } = o
   const [s0, s1] = SKY[lighting]
-  const floorKind: FloorTexture =
-    finish?.floor ?? (outdoor === "balcony" ? "planks" : "planks")
+  const floorKind: FloorTexture = finish?.floor ?? "planks"
   const floor =
     floorKind === "plain" || outdoor === "garden" ? null : FLOORS[floorKind]
   const walls =
@@ -468,7 +467,6 @@ export function shellSvg(
   const ground = outdoor === "garden" ? grass : palette.floor
   const slab = 9
   const back: string[] = []
-  const T = outdoor === "garden" ? 0 : WALL_T
   if (outdoor === "garden") {
     back.push(
       tree(-46, W * 0.24, 190, "#7f9f5a"),
@@ -580,10 +578,6 @@ export function shellSvg(
       quad([p(a, 0), p(b, 0), p(b, 4), p(a, 4)], pale(palette.trim, 0.3))
     )
   }
-  if (outdoor === "balcony") {
-    front.push()
-  }
-  void T
   return { defs, back: back.join(""), front: front.join("") }
 }
 

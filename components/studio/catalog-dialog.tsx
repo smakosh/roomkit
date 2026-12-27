@@ -123,6 +123,7 @@ export function CatalogDialog({
           <input
             autoFocus
             value={query}
+            maxLength={80}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={
               swap

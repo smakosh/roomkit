@@ -112,6 +112,16 @@ async function walkTheFlat(page: Page) {
   }
 }
 
+test("a floor can be deleted without a mouse", async ({ page }) => {
+  await furnishWith(page, [JATTEBO, PLANT])
+  await page.getByRole("button", { name: "Add a floor" }).tap()
+  await expect(cards(page)).toHaveCount(0)
+  const remove = page.getByRole("button", { name: "Delete First floor" })
+  await remove.tap()
+  await expect(remove).toBeHidden()
+  await expect(cards(page)).toHaveCount(2)
+})
+
 test("one thumb walks while the other looks around", async ({ page }) => {
   const { clear, stick } = await walkTheFlat(page)
   const { press, slide, lift } = await fingers(page)

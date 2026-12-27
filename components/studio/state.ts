@@ -52,8 +52,7 @@ interface Moment {
 const hydrate = (r: RoomDesign): RoomState => {
   registerProducts(r.design.products ?? [])
   const { original, composition } = composeDesign(r)
-  const { layout: _, ...rest } = r
-  void _
+  const { layout, ...rest } = r
   return {
     ...rest,
     original,
@@ -65,10 +64,7 @@ const hydrate = (r: RoomDesign): RoomState => {
 
 const strip = (r: RoomState) => {
   const { original, composition, quarter, photos, design, ...rest } = r
-  void quarter
-  void photos
   const { products, ...slim } = design
-  void products
   const layout = saveLayout(original, composition)
   return { ...rest, design: slim, ...(layout ? { layout } : {}) }
 }
@@ -217,12 +213,16 @@ export function useStudio(id: string, initial: Home | null, country: string) {
   React.useEffect(() => {
     unsaved.current = saving === "saving" || saving === "failed" ? payload : ""
   }, [saving, payload])
-  React.useEffect(
-    () => () => {
+  React.useEffect(() => {
+    const warn = (e: BeforeUnloadEvent) => {
+      if (unsaved.current) e.preventDefault()
+    }
+    window.addEventListener("beforeunload", warn)
+    return () => {
+      window.removeEventListener("beforeunload", warn)
       if (unsaved.current) void saveHome(JSON.parse(unsaved.current))
-    },
-    []
-  )
+    }
+  }, [])
 
   const picture = React.useCallback(async () => {
     const { rooms, meta } = latest.current

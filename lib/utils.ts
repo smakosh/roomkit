@@ -10,3 +10,18 @@ export const uid = () =>
 export const scrollPast = (e: WheelEvent) => {
   if (!e.ctrlKey && !e.metaKey) e.stopPropagation()
 }
+
+// Safari only copies during the tap itself, so a text that is still on its way goes in as a promise.
+export async function copied(text: string | Promise<string>) {
+  try {
+    if (typeof text === "string") await navigator.clipboard.writeText(text)
+    else {
+      const blob = text.then((t) => new Blob([t], { type: "text/plain" }))
+      const item = new ClipboardItem({ "text/plain": blob })
+      await navigator.clipboard.write([item])
+    }
+    return true
+  } catch {
+    return false
+  }
+}

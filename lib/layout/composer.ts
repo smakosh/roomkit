@@ -169,8 +169,8 @@ export class Composer {
       )
     )
       return false
-    return !this.solids.some(
-      (p) => !ignore.includes(p) && overlaps(boxOf(p), b)
+    return !this.placed.some(
+      (p) => p.mount !== "rug" && !ignore.includes(p) && overlaps(boxOf(p), b)
     )
   }
 
@@ -281,10 +281,9 @@ export class Composer {
       }
       for (const at of stops) {
         if (at < -0.01 || at > len - along + 0.01) continue
-        const gap = Math.max(
-          wish.gap ?? 1,
-          this.offWall(side, at, at + along, top)
-        )
+        const off = this.offWall(side, at, at + along, top)
+        if (lift && off) continue
+        const gap = Math.max(wish.gap ?? 1, off)
         const [x, z] =
           side === "back"
             ? [at, gap]
@@ -353,7 +352,7 @@ export class Composer {
       "floor",
       best.turn,
       best.x,
-      0,
+      wish.lift ?? 0,
       best.z,
       best.size
     )
@@ -441,6 +440,10 @@ export class Composer {
       const size = turned(product.dims, turn)
       for (let x = 0; x <= this.spec.w - size.w + 0.01; x += STEP * 2)
         for (let z = 0; z <= this.spec.d - size.d + 0.01; z += STEP * 2) {
+          const away =
+            Math.hypot(x + size.w / 2 - target[0], z + size.d / 2 - target[1]) +
+            i * 12
+          if (best && away >= best.cost) continue
           const b = boxOf({ x, y: 0, z, ...size })
           const wide = this.trim({
             ...b,
@@ -450,10 +453,7 @@ export class Composer {
             z1: b.z1 + margin,
           })
           if (!this.clear(wide, product.category, ignore)) continue
-          const cost =
-            Math.hypot(x + size.w / 2 - target[0], z + size.d / 2 - target[1]) +
-            this.crowd(b, product.category) * 0.008 +
-            i * 12
+          const cost = away + this.crowd(b, product.category) * 0.008
           if (!best || cost < best.cost) best = { turn, x, z, size, cost }
         }
     }

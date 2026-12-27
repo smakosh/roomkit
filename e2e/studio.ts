@@ -79,11 +79,10 @@ export async function livingRoom(page: Page, key = GOOD_KEY) {
   await expect(pieces(page).first()).toBeVisible()
 }
 
-export async function furnishWith(page: Page, ids: string[]) {
-  const products = ids.map((id) => ({
-    ...catalog.find((p) => p.id === id)!,
-    rooms: ["living"],
-  }))
+export const product = (id: string) => catalog.find((p) => p.id === id)!
+
+export async function designWith(page: Page, ids: string[]) {
+  const products = ids.map((id) => ({ ...product(id), rooms: ["living"] }))
   await page.route("**/api/design", (route) =>
     route.fulfill({
       json: {
@@ -105,8 +104,16 @@ export async function furnishWith(page: Page, ids: string[]) {
       },
     })
   )
+}
+
+export async function furnishWith(
+  page: Page,
+  ids: string[],
+  room = /^Living room/
+) {
+  await designWith(page, ids)
   await enter(page)
-  await answer(page)
+  await answer(page, room, /./)
   await expect(cards(page)).toHaveCount(ids.length)
 }
 
@@ -118,6 +125,8 @@ export const PLANT = "ikea-40610607"
 export const BED = "ikea-s09574367"
 export const NIGHTSTAND = "ikea-20200456"
 export const LAMP = "ikea-80321380"
+export const NARROW_CABINET = "ikea-40372263"
+export const WIDE_CABINET = "ikea-80265398"
 export const SMALL_PLANTS = catalog
   .filter((p) => p.category === "plant" && p.dims.h < 30 && p.dims.w < 16)
   .map((p) => p.id)
@@ -141,6 +150,16 @@ export const undo = (page: Page) =>
 export const floors = (page: Page) =>
   page.getByRole("navigation", { name: "Floors" })
 export const pieces = (page: Page) => page.locator("[data-piece]")
+export const copies = (page: Page, id: string) =>
+  page.locator(`[data-piece^="${id}#"]`)
+export async function choose(page: Page, key: string) {
+  await page.locator(`[data-piece="${key}"]`).focus()
+  await page.keyboard.press("Enter")
+}
+export async function ask(page: Page, words: string) {
+  await page.getByLabel("Ask for a change").fill(words)
+  await page.getByRole("button", { name: "Send" }).click()
+}
 export const cards = (page: Page) => page.locator("[data-product]")
 export const saved = (page: Page) =>
   expect(page.getByLabel("Saved", { exact: true })).toBeAttached({

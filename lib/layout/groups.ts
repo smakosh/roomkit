@@ -11,6 +11,7 @@ import {
   overlaps,
   turned,
   turnFor,
+  type Mount,
   type Placed,
 } from "./types"
 
@@ -52,7 +53,7 @@ export function seatingOf(p: Product): Seating {
   return { main, shift: ((left ? 1 : 0) - (right ? 1 : 0)) * (side / 2), open }
 }
 
-function tv(c: Composer, host: Placed) {
+function tv(c: Composer, host: Placed): Placed | null {
   const set = fx("tv")
   const width = clamp(host.w > host.d ? host.w * 0.7 : host.d * 0.7, 72, 145)
   const k = width / set.dims.w
@@ -62,14 +63,25 @@ function tv(c: Composer, host: Placed) {
     h: Math.round(set.dims.h * k),
   }
   const product = PRODUCTS.get(host.productId)
-  const y = product?.top?.y ?? host.h
-  if (y > 115 || y + size.h > WALL - 10) return
+  const y = host.y + (product?.top?.y ?? host.h)
+  if (y > 115 || y + size.h > WALL - 10) return null
   const [cx, cz] = centre(host)
   const s = turned(size, host.turn)
   const at = { x: cx - s.w / 2, y, z: cz - s.d / 2, ...s }
   if (c.solids.some((q) => q !== host && overlaps(boxOf(q), boxOf(at), 2)))
-    return
-  c.put(set, "surface", host.turn, at.x, y, at.z, s)
+    return null
+  return c.put(set, "surface", host.turn, at.x, y, at.z, s)
+}
+
+const screenFor = (desk: Product) =>
+  fx(desk.dims.w >= 110 ? "monitor" : "laptop")
+
+// Your own TV or screen, in the size that suits what it stands on.
+export function gadget(c: Composer, host: Placed): Placed | null {
+  const product = PRODUCTS.get(host.productId)!
+  return product.category === "desk"
+    ? onTop(c, screenFor(product), host, 0)
+    : tv(c, host)
 }
 
 export function lounge(c: Composer, picks: Picks) {
@@ -79,7 +91,6 @@ export function lounge(c: Composer, picks: Picks) {
   let seat: Placed | null = null
   let unit: Placed | null = null
   if (sofa && media) {
-    const { main } = seatingOf(sofa)
     const plans: { side: Side; cost: number }[] = [
       { side: "left", cost: 0 },
       { side: "back", cost: 14 },
@@ -132,10 +143,7 @@ export function lounge(c: Composer, picks: Picks) {
       c.remove(unit)
       unit = null
     }
-    if (!seat) {
-      unit ??= c.onWall(media, { middle: 1, front: 50 })
-    }
-    void main
+    if (!seat) unit ??= c.onWall(media, { middle: 1, front: 50 })
   } else if (media) unit = c.onWall(media, { middle: 1, front: 60 })
   if (sofa && !seat)
     seat =
@@ -193,11 +201,10 @@ function around(
     const spot = (gap: number, deep: number) =>
       localPoint(seat!, [shift, -depth / 2 + main + gap + deep / 2])
     if (table) {
-      const across = Math.max(table.dims.w, table.dims.d)
       const wide = table.dims.w >= table.dims.d
       const turn = wide ? seat.turn : flip(seat.turn, 1)
       const deep = Math.min(table.dims.w, table.dims.d)
-      void across
+
       const [x, z] = spot(38, deep)
       hub = c.at(table, turn, x, z, { slide: 40 })
       if (!hub) hub = c.search(table, [turn], [x, z], 24)
@@ -389,9 +396,7 @@ export function work(c: Composer, picks: Picks) {
     const chair = seats.shift()
     if (chair) tuck(c, chair, placed)
     if (!vanity && !i) {
-      const screen =
-        stands.shift() ?? fx(desk.dims.w >= 110 ? "monitor" : "laptop")
-      onTop(c, screen, placed, 0)
+      onTop(c, stands.shift() ?? screenFor(desk), placed, 0)
     }
   }
   for (const chair of seats) {
@@ -624,7 +629,7 @@ export function kitchen(c: Composer, picks: Picks) {
   const larder = take(picks, "pantry")
   const counters = take(picks, "counter")
   const gear = take(picks, "appliance")
-  const under = gear.filter((p) => p.dims.h > 70)
+  const under = gear.filter((p) => restOf(p).mount === "floor")
   const uppers = take(picks, "upper-cabinet")
   const [hood] = take(picks, "hood")
   const W = c.spec.w
@@ -703,8 +708,6 @@ export function kitchen(c: Composer, picks: Picks) {
       const n = Math.max(1, Math.round(left / 60))
       for (const i of range(n)) {
         const f = fx("counter")
-        const spec = counters[0]?.spec ?? f.spec
-        void spec
         put(f, at + (left / n) * i, { ...f.dims, w: left / n })
       }
     }
@@ -749,7 +752,7 @@ export function kitchen(c: Composer, picks: Picks) {
     for (const q of uppers.slice(1))
       picks.set("upper-cabinet", [...(picks.get("upper-cabinet") ?? []), q])
   }
-  for (const p of gear.filter((g) => g.dims.h <= 70)) {
+  for (const p of gear.filter((g) => !under.includes(g))) {
     const host = c
       .all("counter")
       .filter((q) => q.w >= p.dims.w - 6)
@@ -779,14 +782,10 @@ export function wash(c: Composer, picks: Picks) {
       sides: { back: 0, right: 30, left: 24 },
       middle: 0.8,
       front: 70,
+      lift: restOf(vanity).y,
     })
   if (vanity && !basin) c.missing.push(vanity.id)
-  if (basin && vanity) {
-    const s = vanity.spec
-    if (s.family === "case" && s.base?.type === "wall") {
-      basin.y = clamp(88 - vanity.dims.h, 12, 60)
-    }
-  }
+
   const toilet =
     c.onWall(loo, {
       sides: { back: 0, right: 12 },
@@ -812,6 +811,43 @@ const TALL_FIRST: Category[] = [
   "grill",
 ]
 
+const isHung = ({ spec }: Product) =>
+  spec.family === "case" && spec.base?.type === "wall"
+
+const stands = ({ dims, spec }: Product) =>
+  dims.h > 125 || (spec.family === "mirror" && Boolean(spec.stand))
+
+// Small enough for a shelf or a sideboard.
+export const isSmall = ({ dims }: Product) => dims.h < 45 && dims.w < 45
+
+// What a product rests on by nature, and how high above the floor.
+export function restOf(p: Product): { mount: Mount; y: number } {
+  const { h, d } = p.dims
+  if (p.category === "rug") return { mount: "rug", y: 0 }
+  if (p.placement === "ceiling") return { mount: "ceiling", y: WALL - h }
+  if (p.category === "appliance" && h > 70) return { mount: "floor", y: 0 }
+  if (p.placement === "surface") return { mount: "surface", y: 0 }
+  if (p.category === "vanity")
+    return { mount: "floor", y: isHung(p) ? clamp(88 - h, 12, 60) : 0 }
+  if (isHung(p) && TALL_FIRST.includes(p.category)) {
+    const want = h > 150 ? 20 : p.category === "shelving" ? 95 : 34
+    const y = clamp(want, 0, WALL - h - 8)
+    return { mount: y < 60 ? "floor" : "wall", y }
+  }
+  const leans = p.category === "mirror" && stands(p)
+  const tall = p.category === "bath-storage" && h > 130
+  if (p.placement !== "wallMount" || tall || (leans && d > 12))
+    return { mount: "floor", y: 0 }
+  return {
+    mount: "wall",
+    y: leans ? 4 : clamp(150 - h / 2, 3, WALL - h - 6),
+  }
+}
+
+export function washer(c: Composer) {
+  c.onWall(fx("washer"), { sides: { back: 0 }, end: 1, front: 70 })
+}
+
 export function storage(c: Composer, picks: Picks) {
   const wishes: Partial<Record<Category, WallWish>> = {
     wardrobe: {
@@ -836,44 +872,25 @@ export function storage(c: Composer, picks: Picks) {
     laundry: { sides: { back: 0, left: 4 }, end: 0.3, front: 50 },
     grill: { sides: { back: 0, left: 6 }, middle: 0.3, front: 80 },
   }
-  if (c.room === "laundry") {
-    const drum = fx("washer")
-    const spot = c.onWall(drum, { sides: { back: 0 }, end: 1, front: 70 })
-    void spot
-  }
   for (const cat of TALL_FIRST)
     for (const p of take(picks, cat)) {
-      const s = p.spec
-      const mounted = s.family === "case" && s.base?.type === "wall"
-      if (mounted && cat !== "vanity") {
-        const y = p.dims.h > 150 ? 20 : cat === "shelving" ? 95 : 34
-        const low = Math.min(y, WALL - p.dims.h - 8)
+      const { mount, y } = restOf(p)
+      if (y && cat !== "vanity") {
         const slot = c
-          .slots(p, { ...wishes[cat]!, front: 40, lift: low })
-          .find((s) => !c.covers(s.side, s.at, s.at + p.dims.w, low + p.dims.h))
+          .slots(p, { ...wishes[cat]!, front: 40, lift: y })
+          .find((s) => !c.covers(s.side, s.at, s.at + p.dims.w, y + p.dims.h))
         if (slot) {
-          c.put(
-            p,
-            low < 60 ? "floor" : "wall",
-            slot.turn,
-            slot.x,
-            low,
-            slot.z,
-            slot.size
-          )
+          c.put(p, mount, slot.turn, slot.x, y, slot.z, slot.size)
           continue
         }
       }
       const loose = cat === "play" && p.dims.w < 60
       const copies =
         cat === "wardrobe" && c.room === "closet" && p.dims.w < 130 ? 2 : 1
-      let done = 0
-      for (const i of range(copies)) {
-        void i
-        const spot = loose ? c.corner(p) : c.onWall(p, wishes[cat])
-        if (spot) done++
-      }
-      if (!done && !c.corner(p)) c.missing.push(p.id)
+      const spots = range(copies).map(() =>
+        loose ? c.corner(p) : c.onWall(p, wishes[cat])
+      )
+      if (!spots.some(Boolean) && !c.corner(p)) c.missing.push(p.id)
     }
 }
 
@@ -989,6 +1006,10 @@ export function tops(c: Composer, picks: Picks) {
     "appliance",
   ] as Category[])
     for (const p of take(picks, cat)) {
+      if (restOf(p).mount === "floor") {
+        if (!c.onWall(p, { front: 60 }) && !c.corner(p)) c.missing.push(p.id)
+        continue
+      }
       const order = HOSTS[cat]!
       const hosts = c.placed
         .filter((q) => q.mount === "floor" || q.mount === "wall")
@@ -1131,8 +1152,7 @@ export function corners(c: Composer, picks: Picks) {
   ]
   for (const cat of list)
     for (const p of take(picks, cat)) {
-      const small = p.dims.h < 45 && p.dims.w < 45
-      if ((cat === "plant" && small) || (cat === "basket" && small)) {
+      if (["plant", "basket"].includes(cat) && isSmall(p)) {
         const hosts = HOSTS[cat]!.flatMap((h) => c.all(h))
         const spot = hosts.some((h, i) => onTop(c, p, h, i % 2 ? 0.8 : -0.8))
         if (spot) continue
@@ -1257,9 +1277,20 @@ export function walls(c: Composer, picks: Picks) {
   }
   for (const p of take(picks, "curtain")) {
     const blind = isBlind(p)
-    const panes = c.windows()
+    // A window takes one pair of curtains and one blind.
+    const dressed = (o: Opening) =>
+      c.all("curtain").some((q) => {
+        const [from, to] = c.span(q, o.side)
+        return (
+          isBlind(PRODUCTS.get(q.productId)!) === blind &&
+          c.sideOf(q) === o.side &&
+          from < o.at &&
+          to > o.at
+        )
+      })
     let done = 0
-    for (const o of panes) {
+    for (const o of c.windows()) {
+      if (dressed(o)) continue
       const size: Size = blind
         ? {
             w: Math.min(o.w + DRESS.blind.side * 2, 300),
@@ -1307,15 +1338,14 @@ export function walls(c: Composer, picks: Picks) {
   }
   const hosts = (...cats: Category[]) => cats.flatMap((k) => c.all(k))
   for (const p of take(picks, "mirror")) {
-    const s = p.spec
-    const standing = p.dims.h > 125 || (s.family === "mirror" && s.stand)
-    if (standing && p.dims.d > 12) {
+    const { mount, y } = restOf(p)
+    if (mount === "floor") {
       if (!c.onWall(p, { front: 70, end: 0.3 }) && !c.corner(p))
         c.missing.push(p.id)
       continue
     }
-    const spot = standing
-      ? free(c, p, 4 + p.dims.h / 2)
+    const spot = stands(p)
+      ? free(c, p, y + p.dims.h / 2)
       : over(
           p,
           hosts(

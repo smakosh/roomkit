@@ -59,30 +59,25 @@ import { useLocalized } from "@/hooks/use-localized"
 import { PRODUCTS, registerProducts } from "@/lib/catalog"
 import {
   addProduct,
-  lostWith,
-  pieceName,
+  copyPiece,
+  FULL,
+  noteOf,
   removePiece,
   removeProduct,
   RUN,
   swapProduct,
-  whyFull,
+  type Edited,
   type RoomEdit,
 } from "@/lib/edit"
+import { isFixture } from "@/lib/fixtures"
 import { linesOf, roomName, sumOf } from "@/lib/home"
-import {
-  duplicate,
-  hostOf,
-  isFixture,
-  movePiece,
-  rotatePiece,
-  sideName,
-  type Composition,
-} from "@/lib/layout"
+import { movePiece, rotatePiece, type Composition } from "@/lib/layout"
 import { LIMITS } from "@/lib/limits"
 import { IMAGE_MODELS, LIGHTING_OPTIONS } from "@/lib/options"
+import { describePieces } from "@/lib/photo"
 import type { Quarter } from "@/lib/scene"
 import type { Answers, Design, Home, Lighting, Product } from "@/lib/types"
-import { cn } from "@/lib/utils"
+import { cn, copied } from "@/lib/utils"
 import { AskBar } from "./ask-bar"
 import { CatalogDialog } from "./catalog-dialog"
 import { PhotoPanel } from "./photo-panel"
@@ -112,33 +107,10 @@ const VIEWS: { id: ViewMode; label: string; icon: typeof BoxIcon }[] = [
 const FREE_AIM: Viewfinder = { angle: "above", at: 0 }
 const HOME_FULL = `A home holds ${LIMITS.rooms} rooms. Delete one first.`
 
-function describePieces(c: Composition, inView: string[]) {
-  const seen = new Map<string, { count: number; where: string }>()
-  for (const p of c.placed) {
-    if (!inView.includes(p.key)) continue
-    const had = seen.get(p.productId)
-    if (had) {
-      had.count++
-      continue
-    }
-    const host = hostOf(p, c.placed)
-    const side = sideName(p, c)
-    seen.set(p.productId, {
-      count: 1,
-      where: host
-        ? `Stands on the ${pieceName(host.productId)}`
-        : p.mount === "ceiling"
-          ? "Hangs from the ceiling"
-          : p.mount === "rug"
-            ? "Lies on the floor"
-            : p.mount === "wall"
-              ? `Mounted on the ${side ?? "back"} wall`
-              : side
-                ? `Stands against the ${side} wall`
-                : "Stands free in the room",
-    })
-  }
-  return [...seen].map(([productId, v]) => ({ productId, ...v }))
+// "your fridge", "the sink cabinet", "the KIVIK"
+function theName({ id, name }: Product) {
+  const plain = isFixture(id) ? name.toLowerCase() : name
+  return plain.startsWith("your") ? plain : `the ${plain}`
 }
 
 export function Studio({
@@ -219,15 +191,21 @@ export function Studio({
       : room.composition
     : null
   const edit: RoomEdit | null = room ? s.editOf(room) : null
-  const change = (next: RoomEdit, ...asked: string[]) => {
-    if (!room || !edit) return
+  const apply = (next: RoomEdit) => {
+    if (!room) return
     setDraft(null)
     s.apply(room.id, next)
-    const lost = asked.length ? lostWith(edit, next, asked).map(pieceName) : []
-    if (lost.length)
-      s.offerUndo(
-        `${lost.join(" and ")} had nowhere else to stand and left too`
-      )
+  }
+  // Says why something can't be done, and which pieces found no place when it can.
+  const change = (result: Edited): result is Edited & { ok: true } => {
+    if (!result.ok) {
+      toast(result.why)
+      return false
+    }
+    apply(result.edit)
+    const note = noteOf(result.lost)
+    if (note) s.offerUndo(note)
+    return true
   }
   const setComposition = (composition: Composition) => {
     if (!room) return
@@ -281,28 +259,31 @@ export function Studio({
       else toast("There’s no room to turn it there")
     },
     onDuplicate: (key) => {
-      if (!room || !edit) return
-      const full = whyFull(edit, key.split("#")[0])
-      const next = full ? null : duplicate(room.composition, key)
-      if (next) setComposition(next)
-      else toast(full ?? "No space for one more")
+      if (edit) change(copyPiece(edit, key))
     },
     onRemoveOne: (key) => {
-      if (edit) change(removePiece(edit, key), key.split("#")[0])
+      if (edit) change(removePiece(edit, key))
       setSelected(null)
     },
     onRemove: (id) => {
-      if (edit) change(removeProduct(edit, id), id)
+      if (edit) change(removeProduct(edit, id))
       setSelected(null)
     },
-    onSwap: (swap) => setCatalog({ swap }),
+    onPlace: (product) => {
+      if (edit) change(addProduct(edit, product, ""))
+    },
+    onSwap: (swap) => {
+      const full = room && room.design.items.length >= LIMITS.products
+      if (full && isFixture(swap.id)) toast(FULL)
+      else setCatalog({ swap })
+    },
     onBuild: setBuilding,
     onTint: (id, color) => {
       if (!edit) return
       const tints = { ...edit.finish?.tints }
       if (color) tints[id] = color
       else delete tints[id]
-      change({ ...edit, finish: { ...edit.finish, tints } })
+      apply({ ...edit, finish: { ...edit.finish, tints } })
     },
     onAdd: () => setCatalog({}),
     onList: () => setList(true),
@@ -312,28 +293,19 @@ export function Studio({
     if (!edit) return
     registerProducts([product])
     const swap = catalog?.swap
-    const full = swap ? null : whyFull(edit, product.id)
-    if (full) {
-      toast(full)
-      return
-    }
-    const next = swap
+    const result = swap
       ? swapProduct(
           edit,
           swap.id,
           product,
-          `It took the place of ${isFixture({ productId: swap.id }) ? swap.name.toLowerCase() : `the ${swap.name}`}.`
+          `It took the place of ${theName(swap)}.`
         )
       : addProduct(edit, product, "You added it.")
-    if (!next) {
-      toast(`${product.name} doesn’t fit in this room any more`)
-      return
-    }
-    change(next, product.id, ...(swap ? [swap.id] : []))
+    if (!change(result)) return
     setCatalog(null)
     setSelected(
-      next.composition.placed.find((p) => p.productId === product.id)?.key ??
-        null
+      result.edit.composition.placed.find((p) => p.productId === product.id)
+        ?.key ?? null
     )
   }
 
@@ -439,7 +411,6 @@ export function Studio({
     setShooting((now) => ({ ...now, [room.id]: Date.now() }))
     try {
       const { products, ...design } = room.design
-      void products
       const res = await fetch("/api/render", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -468,10 +439,7 @@ export function Studio({
             : "The photo didn’t develop. Try again.",
       })
     } finally {
-      setShooting(({ [room.id]: _, ...others }) => {
-        void _
-        return others
-      })
+      setShooting(({ [room.id]: done, ...others }) => others)
     }
   }
 
@@ -497,10 +465,20 @@ export function Studio({
     local
   )
   const copyLink = async () => {
-    const slug = meta.public ? meta.slug : await s.share(true)
-    if (!slug) return
-    await navigator.clipboard.writeText(`${window.location.origin}/h/${slug}`)
-    toast.success("Link copied. Anyone who has it can look around.")
+    const sharing = meta.public ? Promise.resolve(meta.slug) : s.share(true)
+    const link = sharing.then((slug) => {
+      if (!slug) throw new Error("Not shared")
+      return `${window.location.origin}/h/${slug}`
+    })
+    const done = await copied(link)
+    const url = await link.catch(() => null)
+    if (!url) return
+    if (done) toast.success("Link copied. Anyone who has it can look around.")
+    else
+      toast("Anyone who has this link can look around", {
+        description: url,
+        duration: 30_000,
+      })
   }
   const chosen = selected
     ? room?.composition.placed.find((p) => p.key === selected)
@@ -518,7 +496,7 @@ export function Studio({
           onChange={(e) => s.setMeta((m) => ({ ...m, title: e.target.value }))}
           aria-label="Home name"
           maxLength={80}
-          className="h-9 w-28 min-w-0 shrink rounded-lg border-[1.5px] border-transparent bg-transparent px-2 text-base font-extrabold tracking-tight outline-none hover:border-border focus:border-foreground sm:w-44"
+          className="h-9 w-24 min-w-0 shrink rounded-lg border-[1.5px] border-transparent bg-transparent px-2 text-base font-extrabold tracking-tight outline-none hover:border-border focus:border-foreground sm:w-44"
         />
         <span
           className={cn(
@@ -550,33 +528,21 @@ export function Studio({
           className="no-bar flex min-w-0 flex-1 items-center gap-1 overflow-x-auto"
         >
           {meta.floors.map((f) => (
-            <span key={f.id} className="group relative shrink-0">
-              <button
-                type="button"
-                aria-pressed={f.id === floorId}
-                onClick={() => {
-                  const first =
-                    rooms.find((r) => r.floorId === f.id)?.id ?? null
-                  s.setFloorId(f.id)
-                  s.setActiveId(first)
-                  if (joined) setJoined({ lead: first })
-                  setSelected(null)
-                }}
-                className="rounded-full px-3.5 py-1.5 text-sm font-bold transition-colors hover:bg-foreground/8 aria-pressed:bg-foreground aria-pressed:text-background"
-              >
-                {f.name}
-              </button>
-              {meta.floors.length > 1 && f.id === floorId && (
-                <button
-                  type="button"
-                  aria-label={`Delete ${f.name}`}
-                  onClick={() => s.removeFloor(f.id)}
-                  className="absolute -top-0.5 -right-0.5 hidden size-4.5 place-items-center rounded-full border-[1.5px] border-foreground bg-background group-hover:grid"
-                >
-                  <XIcon className="size-3" />
-                </button>
-              )}
-            </span>
+            <button
+              key={f.id}
+              type="button"
+              aria-pressed={f.id === floorId}
+              onClick={() => {
+                const first = rooms.find((r) => r.floorId === f.id)?.id ?? null
+                s.setFloorId(f.id)
+                s.setActiveId(first)
+                if (joined) setJoined({ lead: first })
+                setSelected(null)
+              }}
+              className="shrink-0 rounded-full px-3 py-1.5 text-sm font-bold transition-colors hover:bg-foreground/8 aria-pressed:bg-foreground aria-pressed:text-background sm:px-3.5"
+            >
+              {f.name}
+            </button>
           ))}
           <Button
             variant="ghost"
@@ -677,6 +643,21 @@ export function Studio({
                 Add a room
               </button>
             </li>
+            {meta.floors.length > 1 && (
+              <li className="shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    s.removeFloor(floorId)
+                    setSelected(null)
+                  }}
+                  className="flex h-full items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-bold text-muted-foreground transition-colors hover:bg-destructive/8 hover:text-destructive lg:w-full"
+                >
+                  <Trash2Icon className="size-4" />
+                  Delete {meta.floors.find((f) => f.id === floorId)?.name}
+                </button>
+              </li>
+            )}
           </ul>
           {rooms.length > 0 && (
             <button
@@ -864,7 +845,7 @@ export function Studio({
                         RotateCwIcon,
                         () => actions.onRotate(chosen.key),
                       ],
-                      ...(!isFixture(chosen) ||
+                      ...(!isFixture(chosen.productId) ||
                       RUN.includes(chosenProduct.category)
                         ? [
                             [
@@ -946,7 +927,7 @@ export function Studio({
                   key={room.id}
                   read={() => s.read(room.id)}
                   quarter={room.quarter}
-                  onEdit={change}
+                  onEdit={apply}
                   onUndo={() => {
                     setDraft(null)
                     return s.undo() && s.read(room.id)
@@ -999,10 +980,15 @@ export function Studio({
               {tab === "room" && (
                 <RoomPanel
                   edit={edit}
-                  onEdit={change}
+                  onEdit={apply}
+                  onArrange={change}
                   onRedo={() => {
+                    const { w, d } = room.composition.spec
                     setError(null)
-                    setWizard({ replace: room.id, draft: room.answers })
+                    setWizard({
+                      replace: room.id,
+                      draft: { ...room.answers, size: { w, d } },
+                    })
                   }}
                   onRemove={() => {
                     s.removeRoom(room.id)

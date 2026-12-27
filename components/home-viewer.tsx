@@ -25,6 +25,7 @@ import { PRODUCTS, registerProducts, sizeText } from "@/lib/catalog"
 import { countryOf } from "@/lib/countries"
 import { composeDesign, linesOf, roomName, sumOf } from "@/lib/home"
 import type { Home, Product, RoomDesign } from "@/lib/types"
+import { copied } from "@/lib/utils"
 
 type Mode = "drawing" | "orbit" | "walk"
 const MODES = [
@@ -55,7 +56,6 @@ export function HomeViewer({ home, owner }: { home: Home; owner: boolean }) {
       home.data.rooms.map((r) => {
         registerProducts(r.design.products ?? [])
         const { layout, ...rest } = r
-        void layout
         return { ...rest, ...composeDesign(r), quarter: 0, photos: [] }
       }) as RoomState[],
     [home]
@@ -118,8 +118,12 @@ export function HomeViewer({ home, owner }: { home: Home; owner: boolean }) {
             size="icon"
             aria-label="Copy the link"
             onClick={async () => {
-              await navigator.clipboard.writeText(window.location.href)
-              toast.success("Link copied")
+              if (await copied(window.location.href))
+                toast.success("Link copied")
+              else
+                toast.error(
+                  "This browser didn’t copy it. Take it from the address bar."
+                )
             }}
           >
             <Link2Icon />

@@ -27,11 +27,15 @@ After signing up you add your own [LLM Gateway](https://llmgateway.io) key. It p
 
 ## Better editing
 
-- Swap a piece and the new one stands in the same spot. A new fridge or cooker fits into the kitchen run, and the cabinets around it adjust.
+- Swap a piece and the new one stands in the same spot, as many times as the old one did. A new fridge or cooker fits into the kitchen run, and the cabinets around it adjust. A cabinet on legs stands on the floor, one without hangs on the wall.
 - Take out a table and its lamp moves to another one. When there is none, the lamp leaves with it and Roomkit tells you.
+- Roomkit names every piece that finds no place after a change, with one tap to undo it.
+- A chair you added or took away stays that way when you change the size of the room.
 - Drop a piece anywhere. It lands on the nearest free floor and never inside something else.
 - Undo takes you back to the floor you were on. Your photos, the name and the country stay.
-- What does not fit after you make a room smaller is marked, and not on the bill.
+- What does not fit after you make a room smaller is marked, and not on the bill. Try it again when there is space.
+- Homes with more than 40 products get the prices of your country too.
+- On a phone you can delete a floor.
 
 ## Want to help?
 

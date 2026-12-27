@@ -1,10 +1,14 @@
 import { expect, test, type Locator } from "@playwright/test"
 
-import { LIMITS } from "../lib/limits"
+import { LIMITS, PRICES_AT_ONCE } from "../lib/limits"
 import {
   answer,
+  ask,
   BED,
   cards,
+  choose,
+  copies,
+  designWith,
   enter,
   flaws,
   floors,
@@ -13,9 +17,11 @@ import {
   JATTEBO,
   LAMP,
   livingRoom,
+  NARROW_CABINET,
   NIGHTSTAND,
   password,
   PLANT,
+  product,
   putIn,
   saved,
   shootAs,
@@ -31,6 +37,7 @@ import {
   view,
   walking,
   wholeFloor,
+  WIDE_CABINET,
 } from "./studio"
 
 test("landing page shows the flat and leads to signup", async ({ page }) => {
@@ -233,10 +240,9 @@ test("what stands on a piece you remove finds another place or leaves the list t
   page,
 }) => {
   await furnishWith(page, [BED, NIGHTSTAND, LAMP])
-  const there = (id: string) => page.locator(`[data-piece^="${id}#"]`)
+  const there = (id: string) => copies(page, id)
   const remove = async (key: string) => {
-    await page.locator(`[data-piece="${key}"]`).focus()
-    await page.keyboard.press("Enter")
+    await choose(page, key)
     await page.keyboard.press("Delete")
     await expect(page.locator(`[data-piece="${key}"]`)).toHaveCount(0)
   }
@@ -250,7 +256,7 @@ test("what stands on a piece you remove finds another place or leaves the list t
   await remove(`${NIGHTSTAND}#2`)
   await expect(there(LAMP)).toHaveCount(0)
   await expect(cards(page)).toHaveCount(1)
-  const note = page.getByText(/ÅRSTID table lamp had nowhere else to stand/)
+  const note = page.getByText("No place left for ÅRSTID table lamp")
   await expect(note).toBeVisible()
   await page.getByRole("button", { name: "Shopping list" }).click()
   await expect(page.getByText(/^1 piece for 1 room/)).toBeVisible()
@@ -258,6 +264,139 @@ test("what stands on a piece you remove finds another place or leaves the list t
   await undo(page)
   await expect(there(LAMP)).toHaveCount(1)
   await expect(cards(page)).toHaveCount(3)
+})
+
+test("your own fridge never becomes one product too many", async ({ page }) => {
+  await furnishWith(page, SMALL_PLANTS.slice(0, LIMITS.products), /^Kitchen/)
+  const full = page.getByText(
+    "A room holds 30 different products. Take one out first.",
+    { exact: true }
+  )
+  await choose(page, "fx-fridge#1")
+  const bubble = page.getByRole("region", { name: "Room" })
+  await bubble.getByRole("button", { name: "Swap", exact: true }).click()
+  await expect(full).toBeVisible()
+  await expect(page.getByRole("dialog")).toBeHidden()
+  await page.keyboard.press("Escape")
+
+  await ask(page, "Give me another fridge")
+  const answers = page.getByRole("status").getByRole("listitem")
+  await expect(answers).toHaveText([/^A room holds 30 different products/])
+  await expect(cards(page)).toHaveCount(LIMITS.products)
+  await saved(page)
+
+  const last = cards(page).last()
+  await last.getByRole("button").first().click()
+  await last.getByRole("button", { name: "Remove", exact: true }).click()
+  await ask(page, "Give me another fridge")
+  await expect(answers).toHaveText([/^Swapped Your fridge for /])
+  await expect(copies(page, "fx-fridge")).toHaveCount(0)
+  await expect(cards(page)).toHaveCount(LIMITS.products)
+  await saved(page)
+  await page.reload()
+  await expect(cards(page)).toHaveCount(LIMITS.products)
+})
+
+test("a swap keeps the number and says what found no place", async ({
+  page,
+}) => {
+  await furnishWith(page, [NARROW_CABINET], /^Kitchen/)
+  await expect(copies(page, NARROW_CABINET)).toHaveCount(5)
+  await page.route("**/api/products?*", (route) =>
+    route.fulfill({ json: { products: [product(WIDE_CABINET)] } })
+  )
+  const swap = async () => {
+    await cards(page).first().getByRole("button").first().click()
+    await cards(page).getByRole("button", { name: "Swap" }).click()
+    const dialog = page.getByRole("dialog")
+    await dialog.getByRole("listitem").getByRole("button").click()
+    await expect(dialog).toBeHidden()
+  }
+  await swap()
+  const note = page.getByText("No place left for 4 × SEKTION base cabinet")
+  await expect(note).toBeVisible()
+  await expect(copies(page, WIDE_CABINET)).toHaveCount(1)
+  await page
+    .getByRole("listitem")
+    .filter({ has: note })
+    .getByRole("button", { name: "Undo" })
+    .click()
+  await expect(copies(page, NARROW_CABINET)).toHaveCount(5)
+  await expect(copies(page, WIDE_CABINET)).toHaveCount(0)
+})
+
+test("what you added stays when the room is arranged again", async ({
+  page,
+}) => {
+  await furnishWith(page, [JATTEBO, PLANT])
+  await cards(page).last().getByRole("button").first().click()
+  await cards(page).getByRole("button", { name: "One more" }).click()
+  await expect(copies(page, PLANT)).toHaveCount(2)
+  await page.getByRole("tab", { name: "Room" }).click()
+  await page.getByRole("button", { name: "Arrange it for me" }).click()
+  await expect(copies(page, PLANT)).toHaveCount(2)
+  const width = page.getByLabel("Width in cm").getByRole("slider")
+  await width.press("Home")
+  await expect(page.getByText("320 × 440 cm")).toBeVisible()
+  await expect(copies(page, PLANT)).toHaveCount(2)
+
+  await page.getByRole("button", { name: "Answer the questions again" }).click()
+  await page.getByRole("button", { name: /^Question 5/ }).click()
+  await expect(
+    page.getByRole("dialog").getByRole("slider").first()
+  ).toHaveAttribute("aria-valuenow", "320")
+})
+
+test("a big home gets its local prices in several requests", async ({
+  page,
+}) => {
+  const asked: string[][] = []
+  await page.route("**/api/localize", (route) => {
+    const { ids } = route.request().postDataJSON() as { ids: string[] }
+    asked.push(ids)
+    const price = { available: true, price: 7, currency: "GBP" }
+    return ids.length > PRICES_AT_ONCE
+      ? route.fulfill({ status: 400, json: { error: "Invalid request" } })
+      : route.fulfill({
+          json: Object.fromEntries(ids.map((id) => [id, price])),
+        })
+  })
+  const [first, second] = [
+    SMALL_PLANTS.slice(0, 30),
+    SMALL_PLANTS.slice(30, 55),
+  ]
+  await furnishWith(page, first)
+  await page.unroute("**/api/design")
+  await designWith(page, second)
+  await page.getByRole("button", { name: "Add a room" }).click()
+  await answer(page)
+  await expect(cards(page)).toHaveCount(second.length)
+  await page.getByRole("combobox", { name: "IKEA country" }).click()
+  await page.getByRole("option", { name: /United Kingdom/ }).click()
+  await saved(page)
+  await page.reload()
+  await expect(cards(page).filter({ hasText: "£" })).toHaveCount(second.length)
+  await sidebar(page, "Living room 1").click()
+  await expect(cards(page).filter({ hasText: "£" })).toHaveCount(first.length)
+  expect(new Set(asked.flat()).size).toBe(first.length + second.length)
+  expect(Math.max(...asked.map((ids) => ids.length))).toBe(PRICES_AT_ONCE)
+})
+
+test("closing the tab while an edit is on its way asks first", async ({
+  page,
+}) => {
+  await furnishWith(page, [JATTEBO, PLANT])
+  await saved(page)
+  await page.route("**/studio?*", async (route) => {
+    if (route.request().method() === "GET") return route.continue()
+  })
+  await cards(page).last().getByRole("button").first().click()
+  await cards(page).getByRole("button", { name: "One more" }).click()
+  const asked = page.waitForEvent("dialog")
+  await page.close({ runBeforeUnload: true })
+  const dialog = await asked
+  expect(dialog.type()).toBe("beforeunload")
+  await dialog.accept()
 })
 
 test("a piece can be swapped and another one added from the catalog", async ({
@@ -342,9 +481,8 @@ test("typed requests change the room, and undo works in the middle of one", asyn
   page,
 }) => {
   await livingRoom(page)
-  const ask = async (text: string, reply: string) => {
-    await page.getByLabel("Ask for a change").fill(text)
-    await page.getByRole("button", { name: "Send" }).click()
+  const say = async (text: string, reply: string) => {
+    await ask(page, text)
     await expect(page.getByText(reply)).toBeVisible()
   }
   const floor = (name: string) =>
@@ -356,11 +494,11 @@ test("typed requests change the room, and undo works in the middle of one", asyn
   await page.getByRole("tab", { name: "Room" }).click()
   const before = await wall.inputValue()
 
-  await ask("Checkered floor, sage walls", "Checkered floor and sage walls.")
+  await say("Checkered floor, sage walls", "Checkered floor and sage walls.")
   await floor("Checks")
   await expect(wall).toHaveValue("#8c9a83")
 
-  await ask("Undo that, lay herringbone", "Back a step, with a herringbone")
+  await say("Undo that, lay herringbone", "Back a step, with a herringbone")
   await floor("Herringbone")
   await expect(wall).toHaveValue(before)
   await page.getByRole("button", { name: "Undo", exact: true }).click()

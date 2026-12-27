@@ -44,6 +44,7 @@ export interface PieceActions {
   onDuplicate: (key: string) => void
   onRemoveOne: (key: string) => void
   onRemove: (productId: string) => void
+  onPlace: (product: Product) => void
   onSwap: (product: Product) => void
   onBuild: (product: Product) => void
   onTint: (productId: string, color: string | null) => void
@@ -139,7 +140,15 @@ function PieceCard({
         </span>
       </button>
       {absent && (
-        <div className="flex gap-1.5 px-3 pb-3">
+        <div className="flex flex-wrap gap-1.5 px-3 pb-3">
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => actions.onPlace(product)}
+          >
+            <PlusIcon />
+            Try again
+          </Button>
           <Button
             size="sm"
             variant="secondary"

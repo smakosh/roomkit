@@ -143,8 +143,8 @@ export function AskBar({
           </button>
           <p className="font-bold">{turn.reply}</p>
           {turn.outcomes.length > 0 && (
-            <ul className="mt-1.5 flex flex-col gap-0.5 text-xs text-muted-foreground">
-              {turn.outcomes.slice(0, 5).map((o, i) => (
+            <ul className="scroll-slim mt-1.5 flex max-h-32 flex-col gap-0.5 overflow-y-auto text-xs text-muted-foreground">
+              {turn.outcomes.map((o, i) => (
                 <li key={i} className="flex items-center gap-1.5">
                   {o.ok ? (
                     <CheckIcon className="size-3.5 shrink-0 text-good" />

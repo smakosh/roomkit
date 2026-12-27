@@ -22,12 +22,14 @@ import {
   isBlind,
   kitchen,
   lounge,
+  restOf,
   rugs,
   sleep,
   storage,
   tops,
   walls,
   wash,
+  washer,
   work,
   type Picks,
 } from "./groups"
@@ -50,11 +52,14 @@ const PLANS: Partial<Record<RoomType, Group[]>> = {
   office: [work, storage, lounge],
   kids: [sleep, storage, work, dine, lounge],
   nursery: [sleep, storage, lounge],
+  laundry: [washer, storage],
   studio: [sleep, lounge, kitchen, storage, dine, work],
   balcony: [dine, lounge, storage],
   garden: [dine, lounge, bar, storage],
 }
 const ANY: Group[] = [sleep, storage, lounge, kitchen, work, dine, bar]
+// What a room has before anything is bought.
+const BUILT_IN: Group[] = [kitchen, wash, washer]
 
 export function compose(
   room: RoomType,
@@ -80,9 +85,7 @@ export function compose(
     ...ANY.filter((g) => !plan.includes(g)),
     ...LAST,
   ])
-    if (byCat.size) step(c, byCat)
-    else if (room === "kitchen" && step === kitchen) step(c, byCat)
-    else if (room === "bathroom" && step === wash) step(c, byCat)
+    if (byCat.size || BUILT_IN.includes(step)) step(c, byCat)
   let now: Composition = { spec, placed: c.placed, missing: [] }
   const left = (id: string) => !now.placed.some((p) => p.productId === id)
   for (const id of [...seen].filter(left))
@@ -286,7 +289,10 @@ export function inspect(composition: Composition): Report {
     }
   }
   for (const p of placed) {
-    if (p.mount !== "surface") continue
+    if (p.mount !== "surface") {
+      if (afloat(p, spec)) report.floating.push(p.productId)
+      continue
+    }
     const cx = p.x + p.w / 2
     const cz = p.z + p.d / 2
     const held = placed.some(
@@ -302,6 +308,16 @@ export function inspect(composition: Composition): Report {
   }
   report.walkable = reach(composition)
   return report
+}
+
+// Something with legs above the floor, or something hung that touches no wall.
+function afloat(p: Placed, { w, d }: Composition["spec"]) {
+  const product = PRODUCTS.get(p.productId)
+  const hung = p.mount === "wall" || (p.mount === "floor" && p.y > 1)
+  if (!product || !hung) return false
+  const { mount, y } = restOf(product)
+  const gap = [p.z, p.x, d - p.z - p.d, w - p.x - p.w][p.turn]
+  return (mount === "floor" && !y) || gap > 3
 }
 
 function reach({ spec, placed }: Composition) {

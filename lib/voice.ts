@@ -3,22 +3,25 @@ import { z } from "zod"
 import { PRODUCTS } from "./catalog"
 import {
   addProduct,
-  lostWith,
+  amountOf,
+  noteOf,
   pieceName,
   rearrange,
   removePiece,
   swapProduct,
-  whyFull,
+  type Edited,
   type RoomEdit,
 } from "./edit"
 import {
   hostOf,
   movePiece,
+  quantities,
   rotatePiece,
   sideName,
   type Placed,
   type Side,
 } from "./layout"
+import { LIMITS } from "./limits"
 import {
   FLOOR_TEXTURES,
   LIGHTINGS,
@@ -82,7 +85,7 @@ export const sceneSchema = z.object({
   w: z.number(),
   d: z.number(),
   quarter: z.number().int().min(0).max(3).default(0),
-  items: z.array(sceneItemSchema).max(80),
+  items: z.array(sceneItemSchema).max(LIMITS.pieces),
   openings: z.array(z.string().max(90)).max(8),
   palette: z.record(z.string().max(12), z.string().max(9)),
   lighting: z.enum(LIGHTINGS),
@@ -185,7 +188,7 @@ export function describeScene(
       w: composition.spec.w,
       d: composition.spec.d,
       quarter,
-      items: items.slice(0, 80),
+      items: items.slice(0, LIMITS.pieces),
       openings: composition.spec.openings.map(
         (o) =>
           `${o.kind} on the ${o.side} wall, centred at ${Math.round(o.at)} cm, ${o.w} cm wide`
@@ -198,10 +201,8 @@ export function describeScene(
   }
 }
 
-const andLost = (before: RoomEdit, after: RoomEdit, ...asked: string[]) => {
-  const lost = lostWith(before, after, asked).map(pieceName)
-  return lost.length ? `, and ${lost.join(" and ")} with it` : ""
-}
+const countOf = (edit: RoomEdit, productId: string) =>
+  quantities(edit.composition).get(productId) ?? 0
 
 export function applyVoiceAction(
   edit: RoomEdit,
@@ -214,6 +215,11 @@ export function applyVoiceAction(
     edit: next,
     outcome: { ok: true, text },
   })
+  const changed = (result: Edited, text: string) => {
+    if (!result.ok) return fail(result.why)
+    const note = noteOf(result.lost)
+    return done(result.edit, note ? `${text}. ${note}` : text)
+  }
   const key =
     action.ref &&
     (seen.get(action.ref) ?? describeScene(edit).keys.get(action.ref))
@@ -277,34 +283,35 @@ export function applyVoiceAction(
     }
     case "remove": {
       if (!piece) return fail("Couldn't find that piece")
-      const next = removePiece(edit, piece.key)
-      const lost = andLost(edit, next, piece.productId)
-      return done(next, `Removed ${name}${lost}`)
+      return changed(removePiece(edit, piece.key), `Removed ${name}`)
     }
     case "add": {
       if (!product) return fail("Nothing in the catalog matched")
-      const full = whyFull(edit, product.id)
-      if (full) return fail(full)
-      const added = addProduct(edit, product, reason)
-      if (!added) return fail(`No space left for ${pieceName(product.id)}`)
-      const fresh = added.composition.placed.find(
-        (p) => p.productId === product.id
-      )!
-      const wants = action.x != null || action.z != null || action.wall
-      const moved = wants ? move(added, fresh, action.wall) : null
+      const there = action.x != null || action.z != null || action.wall
+      const added = addProduct(edit, product, reason, there ? 1 : undefined)
+      if (!added.ok) return fail(added.why)
+      const fresh = added.edit.composition.placed.at(-1)!
+      const moved = there ? move(added.edit, fresh, action.wall) : null
       const next = moved?.ok
-        ? { ...added, composition: moved.composition }
-        : added
-      return done(tinted(next, product.id), `Added ${pieceName(product.id)}`)
+        ? { ...added.edit, composition: moved.composition }
+        : added.edit
+      const n = countOf(next, product.id) - countOf(edit, product.id)
+      const text = `Added ${amountOf(product.id, n)}`
+      return changed(
+        { ...added, edit: tinted(next, product.id) },
+        there && !moved?.ok ? `${text}, where there was space` : text
+      )
     }
     case "replace": {
       if (!piece) return fail("Couldn't find that piece")
       if (!product) return fail("Nothing in the catalog matched")
-      const next = swapProduct(edit, piece.productId, product, reason)
-      if (!next) return fail(`${pieceName(product.id)} doesn't fit there`)
-      return done(
-        tinted(next, product.id),
-        `Swapped ${name} for ${pieceName(product.id)}${andLost(edit, next, piece.productId, product.id)}`
+      const swapped = swapProduct(edit, piece.productId, product, reason)
+      if (!swapped.ok) return fail(swapped.why)
+      const old = countOf(edit, piece.productId)
+      const n = countOf(swapped.edit, product.id) - countOf(edit, product.id)
+      return changed(
+        { ...swapped, edit: tinted(swapped.edit, product.id) },
+        `Swapped ${amountOf(piece.productId, old)} for ${amountOf(product.id, n)}`
       )
     }
     case "tint": {
@@ -361,7 +368,7 @@ export function applyVoiceAction(
       )
     }
     case "reset":
-      return done(rearrange(edit), "Back to the first arrangement")
+      return changed(rearrange(edit), "Back to the first arrangement")
     case "undo":
       return fail("Nothing to undo")
   }

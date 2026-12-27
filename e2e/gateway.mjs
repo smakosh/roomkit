@@ -22,6 +22,11 @@ const EDITS = [
       { type: "texture", surface: "floor", texture: "herringbone" },
     ],
   ],
+  [
+    /another fridge/i,
+    "Here is another fridge.",
+    [{ type: "replace", ref: "fridge-1", category: "fridge", query: "fridge" }],
+  ],
 ]
 
 function edit(request) {

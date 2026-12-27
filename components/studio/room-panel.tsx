@@ -10,7 +10,7 @@ import {
 
 import { Button } from "@/components/ui/button"
 import { Slider } from "@/components/ui/slider"
-import { resize, rearrange, type RoomEdit } from "@/lib/edit"
+import { rearrange, resize, type Edited, type RoomEdit } from "@/lib/edit"
 import { clampSize, SIZE_LIMITS } from "@/lib/layout"
 import { LIGHTING_OPTIONS, PALETTES } from "@/lib/options"
 import {
@@ -154,11 +154,13 @@ const Block = ({
 export function RoomPanel({
   edit,
   onEdit,
+  onArrange,
   onRedo,
   onRemove,
 }: {
   edit: RoomEdit
   onEdit: (next: RoomEdit) => void
+  onArrange: (next: Edited) => void
   onRedo: () => void
   onRemove: () => void
 }) {
@@ -193,7 +195,7 @@ export function RoomPanel({
               onValueChange={([v]) => setDraft({ ...size, [axis]: v })}
               onValueCommit={([v]) => {
                 setDraft(null)
-                onEdit(
+                onArrange(
                   resize(
                     edit,
                     clampSize(edit.answers.room, { ...size, [axis]: v })
@@ -215,7 +217,7 @@ export function RoomPanel({
           variant="secondary"
           size="sm"
           className="self-start"
-          onClick={() => onEdit(rearrange(edit))}
+          onClick={() => onArrange(rearrange(edit))}
         >
           <WandSparklesIcon />
           Arrange it for me

@@ -1,4 +1,5 @@
-import type { Category, Product, RoomType, Size, Turn } from "../types"
+import { isFixture } from "../fixtures"
+import type { Category, Mount, Product, RoomType, Size, Turn } from "../types"
 import { Composer, LIGHTS, type Dress } from "./composer"
 import {
   bar,
@@ -8,8 +9,11 @@ import {
   dine,
   ends,
   free,
+  gadget,
   isBlind,
+  isSmall,
   lounge,
+  restOf,
   rugs,
   sleep,
   storage,
@@ -97,6 +101,10 @@ export function hostOf(item: Placed, all: Placed[]): Placed | undefined {
   return best
 }
 
+// Hung on a wall, like a picture or a bathroom cabinet without legs. It can't stand in the room.
+const hangs = (p: Placed) =>
+  p.mount === "wall" || (p.mount === "floor" && p.y > 1)
+
 export const carriedBy = (host: Placed, all: Placed[]) =>
   host.mount === "floor" || host.mount === "wall"
     ? all.filter((q) => hostOf(q, all)?.key === host.key)
@@ -146,7 +154,8 @@ function push(
   let now: Composition | null = c
   for (const key of hit) {
     const q: Placed = now.placed.find((k) => k.key === key)!
-    now = depth && q.mount === "floor" ? push(now, q, by, depth - 1) : null
+    const slides = depth > 0 && q.mount === "floor" && !hangs(q)
+    now = slides ? push(now, q, by, depth - 1) : null
     if (!now) return null
   }
   return replace(now, next, carried, p)
@@ -156,7 +165,7 @@ export function clearCurtains(c: Composition): Composition {
   let now = c
   for (const { key } of c.placed) {
     const p = now.placed.find((q) => q.key === key)!
-    if (p.mount !== "floor") continue
+    if (p.mount !== "floor" || hangs(p)) continue
     const next = beforeCurtains(p, now.placed)
     if (next !== p) now = push(now, p, [next.x - p.x, next.z - p.z]) ?? now
   }
@@ -337,7 +346,7 @@ function moveOnWall(
   const carried = load(from, c, o)
   // Above whatever stands against the wall there, as long as the ceiling is high enough.
   const lift = (q: Placed) => {
-    if (categoryOf(from) === "curtain") return from.y
+    if (from.mount === "floor" || categoryOf(from) === "curtain") return from.y
     const [a, b] = spanOn(side, boxOf(q))
     const tops = c.placed.flatMap((h) => {
       if (h.mount !== "floor" && h.mount !== "surface") return []
@@ -385,7 +394,8 @@ function moveOnTop(
     c.placed.find((h) => {
       const y = restOn(from, h)
       const hosts = productOf(from)?.hosts
-      if (isFixture(from) && !hosts?.includes(categoryOf(h)!)) return false
+      if (isFixture(from.productId) && !hosts?.includes(categoryOf(h)!))
+        return false
       return (
         y !== undefined &&
         from.w <= h.w + 4 &&
@@ -444,7 +454,7 @@ export function movePiece(
 ): Moved | null {
   const from = c.placed.find((p) => p.key === key)
   if (!from) return null
-  if (from.mount === "wall") return moveOnWall(c, from, cx, cz, o)
+  if (hangs(from)) return moveOnWall(c, from, cx, cz, o)
   if (from.mount === "surface") return moveOnTop(c, from, cx, cz, o)
   const { w: W, d: D } = c.spec
   const product = productOf(from)
@@ -489,7 +499,7 @@ export function rotatePiece(c: Composition, key: string): Moved | null {
   const from = c.placed.find((p) => p.key === key)
   if (!from) return null
   const { w: W, d: D } = c.spec
-  if (from.mount === "wall") {
+  if (hangs(from)) {
     const order: Side[] = ["back", "right", "front", "left"]
     const now = order.findIndex((s) => turnFor[s] === from.turn)
     for (const k of [1, 2, 3]) {
@@ -525,9 +535,6 @@ export function rotatePiece(c: Composition, key: string): Moved | null {
   return moved(c, key, false)
 }
 
-export const isFixture = (p: Pick<Placed, "productId">) =>
-  p.productId.startsWith("fx-")
-
 export function takeOut(c: Composition, keys: string[]) {
   const carried = c.placed
     .filter((p) => keys.includes(p.key))
@@ -539,20 +546,45 @@ export function takeOut(c: Composition, keys: string[]) {
 }
 
 // Finds a place for pieces that lost theirs: the same spot when something new stands there, any other after that.
-export const rehouse = (c: Composition, room: RoomType, pieces: Placed[]) =>
-  pieces.reduce((now, p) => {
+export const rehouse = (c: Composition, room: RoomType, pieces: Placed[]) => {
+  const yours = (p: Placed) => Number(isFixture(p.productId))
+  const queue = [...pieces].sort((a, b) => yours(b) - yours(a))
+  return queue.reduce((now, p) => {
     const product = productOf(p)
     if (!product || now.placed.some((q) => q.key === p.key)) return now
     const [cx, cz] = centre(p)
     const back = { ...now, placed: [...now.placed, p] }
     const same = moveOnTop(back, p, cx, cz, { settle: true, alone: true })
     if (same?.ok) return same.composition
-    if (isFixture(p)) return now
-    const next = placeProduct(now, room, product, undefined, 1)
-    if (!next) return now
-    const spot = next.placed[next.placed.length - 1]
+    const next = isFixture(p.productId)
+      ? plugIn(now, room, product, p)
+      : placeProduct(now, room, product, { most: 1 })
+    const spot = next?.placed.at(-1)
+    if (!spot) return now
     return { ...now, placed: [...now.placed, { ...spot, key: p.key }] }
   }, c)
+}
+
+// Your own TV or screen on a bench or desk that has none yet, in the size that suits it.
+function plugIn(
+  c: Composition,
+  room: RoomType,
+  kind: Product,
+  before?: Placed
+): Composition | null {
+  const near = before && centre(before)
+  for (const h of c.placed) {
+    const [x, z] = centre(h)
+    const there =
+      !near ||
+      (Math.abs(near[0] - x) < h.w / 2 && Math.abs(near[1] - z) < h.d / 2)
+    if (!there || !kind.hosts?.includes(categoryOf(h)!)) continue
+    if (carriedBy(h, c.placed).some((q) => q.productId === kind.id)) continue
+    const spot = gadget(composerOf(c, room), h)
+    if (spot) return { ...c, placed: [...c.placed, spot] }
+  }
+  return null
+}
 
 const dressing = (p: Placed): Dress[] => {
   const product = productOf(p)
@@ -596,75 +628,151 @@ function hangCurtains(c: Composition, panes: Placed[]): Composition | null {
   return null
 }
 
-export function placeProduct(
-  c: Composition,
-  room: RoomType,
-  product: Product,
-  near?: { x: number; z: number },
-  most = Infinity
-): Composition | null {
+function composerOf(c: Composition, room: RoomType) {
   const composer = new Composer(room, c.spec)
   composer.placed = [...c.placed]
   composer.seed(c.placed)
   for (const kind of new Set(c.placed.flatMap(dressing))) composer.dress(kind)
+  return composer
+}
+
+export function placeProduct(
+  c: Composition,
+  room: RoomType,
+  product: Product,
+  o: { near?: Placed | undefined; most?: number } = {}
+): Composition | null {
+  const composer = composerOf(c, room)
   const before = new Set(c.placed.map((p) => p.key))
   const picks: Picks = new Map([[product.category, [product]]])
   for (const step of STEPS) if (picks.size) step(composer, picks)
-  const hung = product.placement === "wallMount"
-  const stands = !hung && !["surface", "ceiling"].includes(product.placement)
-  if (picks.size && hung) free(composer, product, 150)
+  const { mount, y } = restOf(product)
+  if (picks.size && mount === "wall") free(composer, product, 150)
+  const stands = mount === "floor" && !y
   if (picks.size && stands && !composer.onWall(product, { front: 40 }))
     composer.corner(product)
-  const added = composer.placed
-    .filter((p) => p.productId === product.id && !before.has(p.key))
-    .slice(0, most)
+  const fresh = composer.placed.filter((p) => !before.has(p.key))
+  const near = o.near && centre(o.near)
+  const gap = (p: Placed) =>
+    near ? Math.hypot(centre(p)[0] - near[0], centre(p)[1] - near[1]) : 0
+  const added = fresh
+    .filter((p) => p.productId === product.id)
+    .sort((a, b) => gap(a) - gap(b))
+    .slice(0, o.most ?? Infinity)
   if (!added.length) return null
   if (product.category === "curtain") return hangCurtains(c, added)
-  const extra = composer.placed.filter(
-    (p) => !before.has(p.key) && isFixture(p)
+  const extra = fresh.filter(
+    (p) => isFixture(p.productId) && p.productId !== product.id
   )
   const next = { ...c, placed: [...c.placed, ...extra, ...added] }
   if (!near || added.length > 1) return next
-  const there = movePiece(next, added[0].key, near.x, near.z, { settle: true })
+  const there = movePiece(next, added[0].key, ...near, { settle: true })
   return there?.ok ? there.composition : next
 }
 
+// The free floor closest to a point, anywhere in the room.
+function clearing(
+  c: Composition,
+  product: Product,
+  [cx, cz]: readonly [x: number, z: number],
+  turn: Turn
+): Composition | null {
+  const { mount, y } = restOf(product)
+  if (mount !== "floor" || y) return null
+  const copy = copyOf(c, product)
+  const spots = [turn, ((turn + 1) % 4) as Turn].flatMap((way, i) => {
+    const size = turned(product.dims, way)
+    const out: { p: Placed; gap: number }[] = []
+    for (let x = 0; x <= c.spec.w - size.w; x += GRID * 2)
+      for (let z = 0; z <= c.spec.d - size.d; z += GRID * 2) {
+        const p = { ...copy, turn: way, ...size, x, z }
+        const [px, pz] = centre(p)
+        out.push({ p, gap: Math.hypot(px - cx, pz - cz) + i * GRID })
+      }
+    return out
+  })
+  for (const { p } of spots.sort((a, b) => a.gap - b.gap))
+    if (!blocked(p, c) && !clashes(p, c).length)
+      return { ...c, placed: [...c.placed, p] }
+  return null
+}
+
+// One more of a product, wherever there is a place for it.
+export function another(
+  c: Composition,
+  room: RoomType,
+  product: Product,
+  near?: Placed
+) {
+  if (isFixture(product.id)) return plugIn(c, room, product)
+  const at = near ? centre(near) : ([c.spec.w / 2, c.spec.d / 2] as const)
+  return (
+    placeProduct(c, room, product, { near, most: 1 }) ??
+    clearing(c, product, at, near?.turn ?? 0)
+  )
+}
+
 const deep = (s: Size, turn: Turn) => (turn % 2 ? s.w : s.d)
+
+const SIDE_OF: Record<Turn, Side> = {
+  0: "back",
+  1: "left",
+  2: "front",
+  3: "right",
+}
+
+function copyOf(c: Composition, product: Product): Placed {
+  const light = LIGHTS[product.category]
+  return {
+    key: `${product.id}#${nextCopy(c, product.id)}`,
+    productId: product.id,
+    ...restOf(product),
+    turn: 0,
+    x: 0,
+    z: 0,
+    ...product.dims,
+    ...(light ? { light } : {}),
+  }
+}
 
 // Puts another product exactly where a piece stands: same back edge, same direction, same height on the wall.
 export function standIn(
   c: Composition,
   old: Placed,
-  product: Product,
-  key: string
+  product: Product
 ): Composition | null {
+  const { mount: natural, y } = restOf(product)
+  const shelved = old.mount === "surface" && natural === "floor"
+  const mount = shelved && isSmall(product) ? "surface" : natural
+  const tied = (m: Mount) => m !== "floor" && m !== "wall"
+  const elsewhere = mount !== old.mount && [mount, old.mount].some(tied)
+  if (elsewhere || mount === "ceiling" || product.category === "curtain")
+    return null
   const size = turned(product.dims, old.turn)
   const [fx, fz] = FACING[old.turn]
-  const slip =
-    old.mount === "floor" || old.mount === "wall"
-      ? (deep(size, old.turn) - deep(old, old.turn)) / 2
-      : 0
+  const slip = tied(mount)
+    ? 0
+    : (deep(size, old.turn) - deep(old, old.turn)) / 2
   const [cx, cz] = centre(old)
-  const light = LIGHTS[product.category]
+  // A mirror that leans on the wall starts at the floor. Pictures keep their middle.
+  const leans = [y, restOf(productOf(old)!).y].some((v) => v < 10)
+  const level =
+    old.mount === "wall" && !leans
+      ? clamp(old.y + (old.h - size.h) / 2, 3, WALL - size.h - 4)
+      : y
   const next: Placed = {
-    key,
-    productId: product.id,
-    mount: old.mount,
+    ...copyOf(c, product),
+    mount,
     turn: old.turn,
     ...size,
     x: clamp(cx + fx * slip - size.w / 2, 0, c.spec.w - size.w),
-    y:
-      old.mount === "wall"
-        ? clamp(old.y + (old.h - size.h) / 2, 3, WALL - size.h - 4)
-        : old.mount === "ceiling"
-          ? old.y + old.h - size.h
-          : old.y,
+    y: mount === "surface" ? old.y : mount === "wall" ? level : y,
     z: clamp(cz + fz * slip - size.d / 2, 0, c.spec.d - size.d),
-    ...(light ? { light } : {}),
   }
   const room = { ...c, placed: [...c.placed, next] }
-  if (old.mount === "rug") return within(next, c.spec) ? room : null
-  if (old.mount === "surface") {
+  if (mount === "rug") return within(next, c.spec) ? room : null
+  const at = centre(next)
+  if (mount === "surface") {
     const host = hostOf(next, room.placed)
     const fits =
       host &&
@@ -672,11 +780,14 @@ export function standIn(
       size.w <= host.w + 2 &&
       size.d <= host.d + 2 &&
       !clashes(next, room, [host]).length
-    return fits ? room : null
+    if (fits) return room
+    const there = moveOnTop(room, next, ...at, { settle: true, alone: true })
+    return there?.ok ? there.composition : null
   }
-  if (old.mount === "wall") {
-    const [x, z] = centre(next)
-    const there = moveOnWall(room, next, x, z, { settle: true, alone: true })
+  if (hangs(next)) {
+    const wall = SIDE_OF[old.turn]
+    const o = { settle: true, alone: true, wall }
+    const there = moveOnWall(room, next, ...at, o)
     return there.ok ? there.composition : null
   }
   return nearest(room, next, beforeCurtains(next, c.placed), [])
@@ -713,7 +824,7 @@ export function duplicate(c: Composition, key: string): Composition | null {
   return null
 }
 
-export const nextCopy = (c: Composition, productId: string) =>
+const nextCopy = (c: Composition, productId: string) =>
   Math.max(
     0,
     ...c.placed
