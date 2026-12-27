@@ -13,6 +13,8 @@ import "./ikea"
 const CHECKER = "gpt-6.1-terra"
 const PER_CHECK = 6
 const DEADLINE = 280_000
+// A request on the server may make 50 calls. The picture and its checks take up to 14.
+const PHOTO_CALLS = 36
 const MAX_IMAGES: Record<string, number> = {
   "gpt-image-2.6-sunburst": 16,
   "gpt-image-2.6-flare": 16,
@@ -69,9 +71,10 @@ export interface PhotoResult {
 const describe = (p: Product) =>
   `${p.name} ${p.type?.toLowerCase() ?? p.category}${p.materials.length ? `, ${p.materials.join(", ")}` : ""}, ${sizeText(p.dims)}`
 
-async function photoOf(p: Product): Promise<string | null> {
+async function photoOf(p: Product, calls: { left: number }) {
   if (!p.image) return null
   for (const size of ["s4", "s5", "s4"] as const) {
+    if (calls.left-- <= 0) break
     const res = await fetch(photoUrl(p.image, size), {
       signal: AbortSignal.timeout(8_000),
     }).catch(() => null)
@@ -103,9 +106,10 @@ export async function renderRoomImage(
   const real = pieces
     .filter(({ p }) => p.maker === "IKEA")
     .sort((a, b) => mass(b.p) - mass(a.p))
+  const calls = { left: PHOTO_CALLS }
   const shots = (
     await Promise.all(
-      real.map(async (x) => ({ ...x, photo: await photoOf(x.p) }))
+      real.map(async (x) => ({ ...x, photo: await photoOf(x.p, calls) }))
     )
   ).filter((x): x is typeof x & { photo: string } => Boolean(x.photo))
   type Shot = (typeof shots)[number]

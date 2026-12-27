@@ -39,6 +39,11 @@ const statusOf = (e: unknown): number | undefined =>
         : undefined
 
 export function explain(error: unknown) {
+  if (error instanceof Error && error.name === "TimeoutError")
+    return {
+      status: 504,
+      message: "LLM Gateway took too long to answer. Try again.",
+    }
   const status = statusOf(error) ?? 0
   const advice = ADVICE[status]
   return {
@@ -75,6 +80,7 @@ export function gatewayFor(apiKey: string) {
         method: "POST",
         headers: { authorization, "content-type": "application/json" },
         body: JSON.stringify(body),
+        signal: AbortSignal.timeout(55_000),
       })
       const data = await res.json().catch(() => null)
       if (!res.ok)
