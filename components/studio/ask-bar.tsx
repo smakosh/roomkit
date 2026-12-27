@@ -65,7 +65,7 @@ export function AskBar({
     setThinking(true)
     setTurn(null)
     try {
-      const { scene } = describeScene(seen, quarter)
+      const { scene, keys } = describeScene(seen, quarter)
       const res = await fetch("/api/voice", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -97,7 +97,7 @@ export function AskBar({
           })
           continue
         }
-        const step = applyVoiceAction(next, action, data.products)
+        const step = applyVoiceAction(next, action, data.products, keys)
         next = step.edit
         outcomes.push(step.outcome)
       }

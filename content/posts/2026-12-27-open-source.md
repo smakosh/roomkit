@@ -25,6 +25,14 @@ After signing up you add your own [LLM Gateway](https://llmgateway.io) key. It p
 - Beds and sofas leave space for the curtains behind them.
 - A new home keeps the country you pick and your last change.
 
+## Better editing
+
+- Swap a piece and the new one stands in the same spot. A new fridge or cooker fits into the kitchen run, and the cabinets around it adjust.
+- Take out a table and its lamp moves to another one. When there is none, the lamp leaves with it and Roomkit tells you.
+- Drop a piece anywhere. It lands on the nearest free floor and never inside something else.
+- Undo takes you back to the floor you were on. Your photos, the name and the country stay.
+- What does not fit after you make a room smaller is marked, and not on the bill.
+
 ## Want to help?
 
 Start with the pieces that look least like the real ones: `npm run ikea:worst` lists them. The [contributing guide](https://github.com/smakosh/roomkit/blob/main/CONTRIBUTING.md) has the rest.

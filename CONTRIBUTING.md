@@ -6,13 +6,13 @@ By taking part you agree to the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Good first jobs
 
-| Job                                          | Where to start                                                                                                                 |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| **Make a piece look more like the real one** | `npm run ikea:worst` lists the drawings that scored lowest against their photo, and says what is wrong with each.              |
-| **Place something better**                   | `npm run layout:audit` composes 840 random rooms and counts what goes wrong. The rules are in `lib/layout`.                    |
-| **Fix a build guide**                        | Open a piece, press Build, compare it with the linked IKEA manual. The steps are in `data/ikea/assembly.json`.                 |
-| **Add a country**                            | `lib/countries.ts` is one line per market.                                                                                     |
-| **Report a wrong piece**                     | [This form](https://github.com/smakosh/roomkit/issues/new?template=wrong_piece.yml) asks for the product link and what is off. |
+| Job                                          | Where to start                                                                                                                   |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| **Make a piece look more like the real one** | `npm run ikea:worst` lists the drawings that scored lowest against their photo, and says what is wrong with each.                |
+| **Place something better**                   | `npm run layout:audit` composes 840 random rooms, `npm run edits:audit` makes 4,800 random edits. The rules are in `lib/layout`. |
+| **Fix a build guide**                        | Open a piece, press Build, compare it with the linked IKEA manual. The steps are in `data/ikea/assembly.json`.                   |
+| **Add a country**                            | `lib/countries.ts` is one line per market.                                                                                       |
+| **Report a wrong piece**                     | [This form](https://github.com/smakosh/roomkit/issues/new?template=wrong_piece.yml) asks for the product link and what is off.   |
 
 ## Set it up
 
@@ -53,7 +53,7 @@ If the spec cannot say what you need, the family's builder in `lib/model` is the
 ## Before you open a pull request
 
 ```bash
-npm run check       # types, lint, 840 rooms, 4,352 build guides
+npm run check       # types, lint, 840 rooms, 4,800 edits, 4,352 build guides
 npm run test:e2e    # the real app in a browser; starts everything it needs
 ```
 

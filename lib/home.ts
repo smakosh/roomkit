@@ -89,8 +89,8 @@ export function linesOf(
   const count = quantities(composition)
   return design.items.flatMap(({ productId }) => {
     const p = PRODUCTS.get(productId)
-    if (!p) return []
-    const n = Math.max(1, count.get(productId) ?? 0)
+    const n = count.get(productId)
+    if (!p || !n) return []
     return [{ productId, count: n, each: p.price, total: p.price * n }]
   })
 }

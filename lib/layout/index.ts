@@ -1,14 +1,17 @@
 import { PRODUCTS } from "../catalog"
 import type {
   Category,
+  Mount,
   PickedItem,
   PlacedOverride,
   Product,
   RoomSize,
   RoomType,
+  Size,
+  Turn,
 } from "../types"
-import { Composer } from "./composer"
-import { clearCurtains } from "./edit"
+import { Composer, LIGHTS } from "./composer"
+import { clearCurtains, placeProduct } from "./edit"
 import {
   bar,
   ceiling,
@@ -80,9 +83,11 @@ export function compose(
     if (byCat.size) step(c, byCat)
     else if (room === "kitchen" && step === kitchen) step(c, byCat)
     else if (room === "bathroom" && step === wash) step(c, byCat)
-  for (const list of byCat.values())
-    for (const p of list) if (!c.corner(p)) c.missing.push(p.id)
-  return { spec, placed: c.placed, missing: [...new Set(c.missing)] }
+  let now: Composition = { spec, placed: c.placed, missing: [] }
+  const left = (id: string) => !now.placed.some((p) => p.productId === id)
+  for (const id of [...seen].filter(left))
+    now = placeProduct(now, room, PRODUCTS.get(id)!) ?? now
+  return { ...now, missing: [...seen].filter(left) }
 }
 
 export function applyLayout(
@@ -96,11 +101,8 @@ export function applyLayout(
     if (!o) return [p]
     byKey.delete(p.key)
     if (o.gone) return []
-    const size =
-      o.turn % 2 === p.turn % 2
-        ? { w: p.w, d: p.d, h: p.h }
-        : { w: p.d, d: p.w, h: p.h }
-    return [{ ...p, ...size, x: o.x, y: o.y, z: o.z, turn: o.turn }]
+    const { x, y, z, turn, mount = p.mount, size = facing(p, turn) } = o
+    return [{ ...p, ...size, x, y, z, turn, mount }]
   })
   for (const o of byKey.values()) {
     const product = o.productId && PRODUCTS.get(o.productId)
@@ -110,27 +112,38 @@ export function applyLayout(
   return clearCurtains({ ...composition, placed })
 }
 
+const facing = ({ w, d, h, turn }: Placed, now: Turn): Size =>
+  now % 2 === turn % 2 ? { w, d, h } : { w: d, d: w, h }
+
+const mountOf = (product: Product, y: number): Mount =>
+  product.category === "rug"
+    ? "rug"
+    : product.placement === "wallMount"
+      ? "wall"
+      : product.placement === "ceiling"
+        ? "ceiling"
+        : y > 5
+          ? "surface"
+          : "floor"
+
 function extra(product: Product, o: PlacedOverride): Placed {
+  const light = LIGHTS[product.category]
   return {
     key: o.key,
     productId: product.id,
-    mount:
-      product.category === "rug"
-        ? "rug"
-        : product.placement === "wallMount"
-          ? "wall"
-          : product.placement === "ceiling"
-            ? "ceiling"
-            : o.y > 5
-              ? "surface"
-              : "floor",
+    mount: o.mount ?? mountOf(product, o.y),
     turn: o.turn,
     x: o.x,
     y: o.y,
     z: o.z,
-    ...turned(product.dims, o.turn),
+    ...(o.size ?? turned(product.dims, o.turn)),
+    ...(light ? { light } : {}),
   }
 }
+
+const near = (a: number, b: number) => Math.abs(a - b) < 0.05
+const sameSize = (a: Size, b: Size) =>
+  near(a.w, b.w) && near(a.d, b.d) && near(a.h, b.h)
 
 export function layoutDiff(
   original: Composition,
@@ -140,22 +153,23 @@ export function layoutDiff(
   const now = new Set(current.placed.map((p) => p.key))
   const out: PlacedOverride[] = []
   for (const p of current.placed) {
-    const o = base.get(p.key)
-    if (
-      o &&
-      o.turn === p.turn &&
-      Math.abs(o.x - p.x) < 0.05 &&
-      Math.abs(o.y - p.y) < 0.05 &&
-      Math.abs(o.z - p.z) < 0.05
-    )
-      continue
+    const { key, productId, x, y, z, w, d, h, turn, mount } = p
+    const product = PRODUCTS.get(productId)
+    if (!product) continue
+    const o = base.get(key)
+    const sized = sameSize(p, o ? facing(o, turn) : turned(product.dims, turn))
+    const hung = mount === (o ? o.mount : mountOf(product, y))
+    const still = o && o.turn === turn && near(o.x, x) && near(o.y, y)
+    if (still && near(o.z, z) && sized && hung) continue
     out.push({
-      key: p.key,
-      ...(o ? {} : { productId: p.productId }),
-      x: p.x,
-      y: p.y,
-      z: p.z,
-      turn: p.turn,
+      key,
+      ...(o ? {} : { productId }),
+      x,
+      y,
+      z,
+      turn,
+      ...(hung ? {} : { mount }),
+      ...(sized ? {} : { size: { w, d, h } }),
     })
   }
   for (const [key, p] of base)
@@ -228,6 +242,7 @@ export function inspect(composition: Composition): Report {
             "coffee-table",
           ].includes(k!)
         )
+      if (pair.every((k) => k === "curtain")) continue
       if (pair.includes("curtain")) {
         report.intoCurtains.push(
           cat(a) === "curtain" ? b.productId : a.productId

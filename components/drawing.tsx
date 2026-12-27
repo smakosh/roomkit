@@ -89,6 +89,7 @@ export function Drawing({
     key: string
     start: Point
     centre: Point
+    from: Composition
     moved: boolean
     last: Composition | null
   } | null>(null)
@@ -144,6 +145,7 @@ export function Drawing({
       key,
       start: floorAt(e, p.y),
       centre: [p.x + p.w / 2, p.z + p.d / 2],
+      from: composition,
       moved: false,
       last: null,
     }
@@ -151,18 +153,13 @@ export function Drawing({
   const slide = (e: At) => {
     const d = drag.current
     if (!d || !own.current) return
-    const p = composition.placed.find((q) => q.key === d.key)
+    const p = d.from.placed.find((q) => q.key === d.key)
     if (!p) return
     const at = floorAt(e, p.y)
     const [dx, dz] = [at[0] - d.start[0], at[1] - d.start[1]]
     if (!d.moved && Math.hypot(dx, dz) < 5) return
     d.moved = true
-    const next = movePiece(
-      composition,
-      d.key,
-      d.centre[0] + dx,
-      d.centre[1] + dz
-    )
+    const next = movePiece(d.from, d.key, d.centre[0] + dx, d.centre[1] + dz)
     if (!next) return
     setBad(!next.ok)
     d.last = next.composition
@@ -174,10 +171,10 @@ export function Drawing({
     setBad(false)
     if (!d?.moved || !d.last) return
     const p = d.last.placed.find((q) => q.key === d.key)!
-    const settled = movePiece(d.last, d.key, p.x + p.w / 2, p.z + p.d / 2, {
+    const settled = movePiece(d.from, d.key, p.x + p.w / 2, p.z + p.d / 2, {
       settle: true,
     })
-    onMove?.(settled?.composition ?? d.last, true)
+    onMove?.(settled?.ok ? settled.composition : d.from, true)
   }
 
   React.useEffect(() => {

@@ -112,7 +112,7 @@ A piece whose "where" says it stands on another piece moves with that piece.
 ACTIONS
 - move: ref, x, z are the new footprint centre. To stand a piece against a wall set wall and give only the coordinate along that wall (z for left and right, x for back and front), or null to keep it. For "next to", "beside" or "in front of" another piece compute a centre that leaves a 10 cm gap and does not overlap anything. Without a wall, give both x and z.
 - rotate: ref, turns (1 is a quarter turn, 2 turns it around).
-- remove: ref.
+- remove: ref. It takes out that one piece; for several pieces give one action each.
 - add: category (one of: ${categories.join(", ")}), query (a few words describing the product, such as "round oak coffee table"), color (hex, only when the user names a colour for the piece), and optionally x, z, wall as in move. Leave the position null when the user gives none: the studio finds the right spot.
 - replace: ref of the piece to swap out, plus category, query and color as in add.
 - tint: ref (or "all" for every piece), color as hex. A null color restores the original colour.
@@ -251,7 +251,7 @@ export async function interpret(
   const actions = parsed.data.actions
     .map((a) => voiceActionSchema.safeParse(a))
     .flatMap((a) => (a.success ? [a.data] : []))
-    .slice(0, 12)
+    .slice(0, 20)
   const taken = new Set(scene.items.map((i) => i.productId))
   const products: Product[] = []
   for (const action of actions) {

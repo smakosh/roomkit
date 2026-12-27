@@ -1,13 +1,19 @@
-import { expect, test } from "@playwright/test"
+import { expect, test, type Locator } from "@playwright/test"
 
+import { LIMITS } from "../lib/limits"
 import {
   answer,
+  BED,
   cards,
   enter,
+  flaws,
+  floors,
   FRAME,
   furnishWith,
   JATTEBO,
+  LAMP,
   livingRoom,
+  NIGHTSTAND,
   password,
   PLANT,
   putIn,
@@ -16,10 +22,12 @@ import {
   SHOT,
   sidebar,
   signup,
+  SMALL_PLANTS,
   SPENT_KEY,
   TABLE,
   tourOf,
   TV_UNIT,
+  undo,
   view,
   walking,
   wholeFloor,
@@ -101,7 +109,7 @@ test("five questions build a room that can be edited, undone and saved", async (
   const count = await cards(page).count()
   await cards(page).getByRole("button", { name: "Remove", exact: true }).click()
   await expect.poll(() => cards(page).count()).toBeLessThan(count)
-  await page.getByRole("button", { name: "Undo", exact: true }).click()
+  await undo(page)
   await expect(cards(page)).toHaveCount(count)
   await saved(page)
 
@@ -120,6 +128,136 @@ test("five questions build a room that can be edited, undone and saved", async (
     .getByRole("button", { name: "Ground floor", exact: true })
     .click()
   await expect(cards(page)).toHaveCount(count)
+})
+
+test("undo takes you back to the floor you were on and keeps your title", async ({
+  page,
+}) => {
+  await furnishWith(page, [JATTEBO, TABLE])
+  await saved(page)
+  const title = page.getByLabel("Home name")
+  const floor = (name: string) =>
+    floors(page).getByRole("button", { name, exact: true })
+  await page.getByRole("button", { name: "Add a floor" }).click()
+  await expect(floor("First floor")).toHaveAttribute("aria-pressed", "true")
+  await title.fill("Casa")
+  await undo(page)
+  await expect(floor("First floor")).toBeHidden()
+  await expect(floor("Ground floor")).toHaveAttribute("aria-pressed", "true")
+  await expect(cards(page)).toHaveCount(2)
+  await expect(title).toHaveValue("Casa")
+
+  await page.getByRole("button", { name: "Add a room" }).click()
+  await answer(page)
+  await saved(page)
+  await page.reload()
+  await expect(floor("Ground floor")).toHaveAttribute("aria-pressed", "true")
+  await expect(sidebar(page, "Living room 1")).toBeVisible()
+  await expect(sidebar(page, "Living room 2")).toBeVisible()
+  await expect(title).toHaveValue("Casa")
+})
+
+test("wherever you drop a piece, nothing ends up inside something else", async ({
+  page,
+}) => {
+  await furnishWith(page, [
+    JATTEBO,
+    TV_UNIT,
+    TABLE,
+    PLANT,
+    BED,
+    NIGHTSTAND,
+    LAMP,
+  ])
+  await saved(page)
+  const found: string[] = []
+  page.on("request", (r) => {
+    if (r.method() === "POST" && r.url().includes("/studio"))
+      found.push(...flaws(r.postData()))
+  })
+  const [first, second] = [JATTEBO, BED].map((id) =>
+    page.locator(`[data-piece^="${id}#"]`)
+  )
+  const centre = async (piece: Locator) => {
+    const b = (await piece.boundingBox())!
+    return [b.x + b.width / 2, b.y + b.height / 2] as const
+  }
+  for (const [piece, target] of [
+    [TABLE, first],
+    [PLANT, second],
+    [BED, first],
+    [NIGHTSTAND, first],
+    [TV_UNIT, second],
+    [JATTEBO, second],
+  ] as const) {
+    const moved = page.locator(`[data-piece^="${piece}#"]`).first()
+    const [from, to] = [await centre(moved), await centre(target)]
+    await page.mouse.move(...from)
+    await page.mouse.down()
+    await page.mouse.move(...to, { steps: 8 })
+    await page.mouse.up()
+    await page.waitForTimeout(1_100)
+  }
+  await saved(page)
+  expect(found).toEqual([])
+})
+
+test("a home stops at what can be saved and says so", async ({ page }) => {
+  await furnishWith(page, SMALL_PLANTS.slice(0, LIMITS.products - 1))
+  const add = page.getByRole("button", { name: "Add a piece" })
+  await add.click()
+  const dialog = page.getByRole("dialog", { name: "Add a piece" })
+  await dialog.getByLabel("Search").fill("LACK")
+  await expect(dialog.getByRole("listitem").first()).toContainText("LACK")
+  await dialog.getByRole("listitem").first().getByRole("button").click()
+  await expect(cards(page)).toHaveCount(LIMITS.products)
+  await expect(add).toBeDisabled()
+  await expect(page.getByText(/holds 30 different products/)).toBeVisible()
+  await saved(page)
+
+  const up = page.getByRole("button", { name: "Add a floor" })
+  for (let n = 1; n < LIMITS.floors; n++) await up.click()
+  await expect(up).toBeDisabled()
+  await saved(page)
+  await page.reload()
+  await expect(
+    floors(page).getByRole("button", {
+      name: `Floor ${LIMITS.floors}`,
+      exact: true,
+    })
+  ).toBeVisible()
+  await expect(cards(page)).toHaveCount(LIMITS.products)
+})
+
+test("what stands on a piece you remove finds another place or leaves the list too", async ({
+  page,
+}) => {
+  await furnishWith(page, [BED, NIGHTSTAND, LAMP])
+  const there = (id: string) => page.locator(`[data-piece^="${id}#"]`)
+  const remove = async (key: string) => {
+    await page.locator(`[data-piece="${key}"]`).focus()
+    await page.keyboard.press("Enter")
+    await page.keyboard.press("Delete")
+    await expect(page.locator(`[data-piece="${key}"]`)).toHaveCount(0)
+  }
+  await expect(there(NIGHTSTAND)).toHaveCount(2)
+  await expect(there(LAMP)).toHaveCount(2)
+  await remove(`${LAMP}#2`)
+  await remove(`${NIGHTSTAND}#1`)
+  await expect(there(LAMP)).toHaveCount(1)
+  await expect(cards(page)).toHaveCount(3)
+
+  await remove(`${NIGHTSTAND}#2`)
+  await expect(there(LAMP)).toHaveCount(0)
+  await expect(cards(page)).toHaveCount(1)
+  const note = page.getByText(/ÅRSTID table lamp had nowhere else to stand/)
+  await expect(note).toBeVisible()
+  await page.getByRole("button", { name: "Shopping list" }).click()
+  await expect(page.getByText(/^1 piece for 1 room/)).toBeVisible()
+  await page.keyboard.press("Escape")
+  await undo(page)
+  await expect(there(LAMP)).toHaveCount(1)
+  await expect(cards(page)).toHaveCount(3)
 })
 
 test("a piece can be swapped and another one added from the catalog", async ({
@@ -279,6 +417,25 @@ test("the photo is taken from the 3D view with every piece listed", async ({
   await expect(page.getByText("stubbed")).toBeVisible()
 })
 
+test("undo keeps the photos you took", async ({ page }) => {
+  await furnishWith(page, [JATTEBO, TV_UNIT, TABLE, FRAME, PLANT])
+  const last = cards(page).last()
+  await last.getByRole("button").first().click()
+  await last.getByRole("button", { name: "Remove", exact: true }).click()
+  await expect(cards(page)).toHaveCount(4)
+  const photo = page.getByRole("tab", { name: /^Photo/ })
+  await photo.click()
+  await expect(page.locator("canvas[data-ready=true]")).toBeVisible({
+    timeout: 30_000,
+  })
+  await shootAs(page, SHOT)
+  await expect(photo).toHaveText(/1$/)
+  await undo(page)
+  await expect(photo).toHaveText(/1$/)
+  await page.getByRole("tab", { name: /^Pieces/ }).click()
+  await expect(cards(page)).toHaveCount(5)
+})
+
 test("the photo shows one room, lists only what is in the frame and says what was not checked", async ({
   page,
 }) => {
@@ -423,7 +580,7 @@ test("a new home keeps the country you pick, its prices and your last edit", asy
   await saved(page)
   await expect(country).toHaveText(/United Kingdom/)
   await expect(
-    page.getByRole("button", { name: "Undo", exact: true })
+    page.getByRole("banner").getByRole("button", { name: "Undo", exact: true })
   ).toBeEnabled()
   await page.reload()
   await expect(country).toHaveText(/United Kingdom/)

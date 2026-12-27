@@ -59,10 +59,12 @@ import { useLocalized } from "@/hooks/use-localized"
 import { PRODUCTS, registerProducts } from "@/lib/catalog"
 import {
   addProduct,
+  lostWith,
   pieceName,
   removePiece,
   removeProduct,
   swapProduct,
+  whyFull,
   type RoomEdit,
 } from "@/lib/edit"
 import { linesOf, roomName, sumOf } from "@/lib/home"
@@ -74,6 +76,7 @@ import {
   sideName,
   type Composition,
 } from "@/lib/layout"
+import { LIMITS } from "@/lib/limits"
 import { IMAGE_MODELS, LIGHTING_OPTIONS } from "@/lib/options"
 import type { Quarter } from "@/lib/scene"
 import type { Answers, Design, Home, Lighting, Product } from "@/lib/types"
@@ -105,6 +108,7 @@ const VIEWS: { id: ViewMode; label: string; icon: typeof BoxIcon }[] = [
 ]
 
 const FREE_AIM: Viewfinder = { angle: "above", at: 0 }
+const HOME_FULL = `A home holds ${LIMITS.rooms} rooms. Delete one first.`
 
 function describePieces(c: Composition, inView: string[]) {
   const seen = new Map<string, { count: number; where: string }>()
@@ -179,6 +183,12 @@ export function Studio({
   } | null>(null)
   const [aim, setAim] = React.useState<Viewfinder>(FREE_AIM)
   const space = React.useRef<SpaceHandle>(null)
+  const tabs = React.useRef<HTMLElement>(null)
+  React.useEffect(() => {
+    tabs.current
+      ?.querySelector("[aria-pressed=true]")
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" })
+  }, [floorId])
 
   const onFloor = React.useMemo(
     () => rooms.filter((r) => r.floorId === floorId),
@@ -207,10 +217,15 @@ export function Studio({
       : room.composition
     : null
   const edit: RoomEdit | null = room ? s.editOf(room) : null
-  const change = (next: RoomEdit) => {
-    if (!room) return
+  const change = (next: RoomEdit, ...asked: string[]) => {
+    if (!room || !edit) return
     setDraft(null)
     s.apply(room.id, next)
+    const lost = asked.length ? lostWith(edit, next, asked).map(pieceName) : []
+    if (lost.length)
+      s.offerUndo(
+        `${lost.join(" and ")} had nowhere else to stand and left too`
+      )
   }
   const setComposition = (composition: Composition) => {
     if (!room) return
@@ -240,6 +255,7 @@ export function Studio({
       const data = (await res.json()) as Design & { error?: string }
       if (!res.ok) throw new Error(data.error ?? "That didn’t work. Try again.")
       const id = s.addRoom(answers, data, wizard?.replace)
+      if (!id) throw new Error(HOME_FULL)
       setWizard(null)
       setSelected(null)
       setJoined(null)
@@ -263,17 +279,18 @@ export function Studio({
       else toast("There’s no room to turn it there")
     },
     onDuplicate: (key) => {
-      if (!room) return
-      const next = duplicate(room.composition, key)
+      if (!room || !edit) return
+      const full = whyFull(edit, key.split("#")[0])
+      const next = full ? null : duplicate(room.composition, key)
       if (next) setComposition(next)
-      else toast("No space for one more")
+      else toast(full ?? "No space for one more")
     },
     onRemoveOne: (key) => {
-      if (edit) change(removePiece(edit, key))
+      if (edit) change(removePiece(edit, key), key.split("#")[0])
       setSelected(null)
     },
     onRemove: (id) => {
-      if (edit) change(removeProduct(edit, id))
+      if (edit) change(removeProduct(edit, id), id)
       setSelected(null)
     },
     onSwap: (swap) => setCatalog({ swap }),
@@ -293,6 +310,11 @@ export function Studio({
     if (!edit) return
     registerProducts([product])
     const swap = catalog?.swap
+    const full = swap ? null : whyFull(edit, product.id)
+    if (full) {
+      toast(full)
+      return
+    }
     const next = swap
       ? swapProduct(
           edit,
@@ -305,7 +327,7 @@ export function Studio({
       toast(`${product.name} doesn’t fit in this room any more`)
       return
     }
-    change(next)
+    change(next, product.id, ...(swap ? [swap.id] : []))
     setCatalog(null)
     setSelected(
       next.composition.placed.find((p) => p.productId === product.id)?.key ??
@@ -430,16 +452,11 @@ export function Studio({
       })
       const data = (await res.json()) as Shot & { error?: string }
       if (!res.ok) throw new Error(data.error ?? "The photo didn’t develop.")
-      s.update(
-        room.id,
-        {
-          photos: [
-            { ...data, id: String(Date.now()), view: taken.image },
-            ...room.photos,
-          ],
-        },
-        false
-      )
+      s.addPhoto(room.id, {
+        ...data,
+        id: String(Date.now()),
+        view: taken.image,
+      })
     } catch (e) {
       setPhotoError({
         room: room.id,
@@ -459,6 +476,14 @@ export function Studio({
   const pickCountry = (code: string) => {
     s.setMeta((m) => ({ ...m, country: code }))
     void setCountry(code)
+  }
+  const newRoom = () => {
+    if (rooms.length >= LIMITS.rooms) {
+      toast(HOME_FULL)
+      return
+    }
+    setError(null)
+    setWizard({})
   }
   const openRoom = (id: string) => {
     s.setActiveId(id)
@@ -507,7 +532,7 @@ export function Studio({
               variant="ghost"
               size="icon-sm"
               aria-label="Not saved. Try again"
-              title="Not saved. Try again"
+              title={s.problem || "Not saved. Try again"}
               onClick={s.retry}
               className="text-destructive"
             >
@@ -518,6 +543,7 @@ export function Studio({
           ) : null}
         </span>
         <nav
+          ref={tabs}
           aria-label="Floors"
           className="no-bar flex min-w-0 flex-1 items-center gap-1 overflow-x-auto"
         >
@@ -554,6 +580,12 @@ export function Studio({
             variant="ghost"
             size="icon-xs"
             aria-label="Add a floor"
+            title={
+              meta.floors.length < LIMITS.floors
+                ? "Add a floor"
+                : `A home holds ${LIMITS.floors} floors`
+            }
+            disabled={meta.floors.length >= LIMITS.floors}
             onClick={s.addFloor}
           >
             <PlusIcon />
@@ -636,10 +668,7 @@ export function Studio({
             <li className="shrink-0">
               <button
                 type="button"
-                onClick={() => {
-                  setError(null)
-                  setWizard({})
-                }}
+                onClick={newRoom}
                 className="flex h-full items-center justify-center gap-1.5 rounded-xl border-[1.5px] border-dashed border-foreground/50 px-3 py-2 text-sm font-bold transition-colors hover:border-foreground hover:bg-muted lg:w-full lg:py-5"
               >
                 <PlusIcon className="size-4" />
@@ -675,7 +704,7 @@ export function Studio({
                 <p className="mb-5 text-2xl font-extrabold tracking-tight">
                   An empty floor
                 </p>
-                <Button size="lg" onClick={() => setWizard({})}>
+                <Button size="lg" onClick={newRoom}>
                   <HammerIcon />
                   Furnish a room
                 </Button>
@@ -697,34 +726,25 @@ export function Studio({
               onMove={(roomId, key, x, z) => {
                 const r = rooms.find((q) => q.id === roomId)
                 if (!r) return
-                const base =
-                  draft?.id === roomId ? draft.composition : r.composition
-                const next = movePiece(base, key, x, z)
+
+                const next = movePiece(r.composition, key, x, z)
                 if (next)
                   setDraft({ id: roomId, composition: next.composition })
               }}
               onMoveEnd={() => {
                 if (!draft) return
+                const from = rooms.find((r) => r.id === draft.id)?.composition
                 const p = draft.composition.placed.find(
                   (q) => q.key === selected
                 )
                 const settled =
+                  from &&
                   p &&
-                  movePiece(
-                    draft.composition,
-                    p.key,
-                    p.x + p.w / 2,
-                    p.z + p.d / 2,
-                    {
-                      settle: true,
-                    }
-                  )
-                s.update(draft.id, {
-                  composition: settled?.ok
-                    ? settled.composition
-                    : (rooms.find((r) => r.id === draft.id)?.composition ??
-                      draft.composition),
-                })
+                  movePiece(from, p.key, p.x + p.w / 2, p.z + p.d / 2, {
+                    settle: true,
+                  })
+                if (settled?.ok)
+                  s.update(draft.id, { composition: settled.composition })
                 setDraft(null)
               }}
               onExitWalk={() => setView("orbit")}
@@ -765,7 +785,7 @@ export function Studio({
                       return
                     }
                     setDraft(null)
-                    setComposition(next)
+                    if (next !== room.composition) setComposition(next)
                   }}
                   label={`${nameOf(room)}, drawn to scale`}
                   className="h-full max-h-full w-full"
@@ -980,9 +1000,6 @@ export function Studio({
                   onRemove={() => {
                     s.removeRoom(room.id)
                     setSelected(null)
-                    toast("Room deleted", {
-                      action: { label: "Undo", onClick: () => void s.undo() },
-                    })
                   }}
                 />
               )}

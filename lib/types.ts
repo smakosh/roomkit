@@ -188,6 +188,9 @@ export interface Design {
 
 export type Turn = 0 | 1 | 2 | 3
 
+export const MOUNTS = ["floor", "rug", "wall", "surface", "ceiling"] as const
+export type Mount = (typeof MOUNTS)[number]
+
 export interface PlacedOverride {
   key: string
   productId?: string
@@ -195,6 +198,8 @@ export interface PlacedOverride {
   y: number
   z: number
   turn: Turn
+  mount?: Mount
+  size?: Size
   gone?: boolean
 }
 

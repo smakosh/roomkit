@@ -3,11 +3,12 @@ import { z } from "zod"
 import { PRODUCTS } from "./catalog"
 import {
   addProduct,
-  MAX_ITEMS_IN_ROOM,
+  lostWith,
   pieceName,
   rearrange,
-  removeProduct,
+  removePiece,
   swapProduct,
+  whyFull,
   type RoomEdit,
 } from "./edit"
 import {
@@ -197,18 +198,25 @@ export function describeScene(
   }
 }
 
+const andLost = (before: RoomEdit, after: RoomEdit, ...asked: string[]) => {
+  const lost = lostWith(before, after, asked).map(pieceName)
+  return lost.length ? `, and ${lost.join(" and ")} with it` : ""
+}
+
 export function applyVoiceAction(
   edit: RoomEdit,
   action: VoiceAction,
-  products: Product[]
+  products: Product[],
+  seen: Map<string, string>
 ): { edit: RoomEdit; outcome: Outcome } {
   const fail = (text: string) => ({ edit, outcome: { ok: false, text } })
   const done = (next: RoomEdit, text: string) => ({
     edit: next,
     outcome: { ok: true, text },
   })
-  const { keys } = describeScene(edit)
-  const key = action.ref ? keys.get(action.ref) : undefined
+  const key =
+    action.ref &&
+    (seen.get(action.ref) ?? describeScene(edit).keys.get(action.ref))
   const piece = key
     ? edit.composition.placed.find((p) => p.key === key)
     : undefined
@@ -269,12 +277,14 @@ export function applyVoiceAction(
     }
     case "remove": {
       if (!piece) return fail("Couldn't find that piece")
-      return done(removeProduct(edit, piece.productId), `Removed ${name}`)
+      const next = removePiece(edit, piece.key)
+      const lost = andLost(edit, next, piece.productId)
+      return done(next, `Removed ${name}${lost}`)
     }
     case "add": {
       if (!product) return fail("Nothing in the catalog matched")
-      if (edit.design.items.length >= MAX_ITEMS_IN_ROOM)
-        return fail("The room is full, take something out first")
+      const full = whyFull(edit, product.id)
+      if (full) return fail(full)
       const added = addProduct(edit, product, reason)
       if (!added) return fail(`No space left for ${pieceName(product.id)}`)
       const fresh = added.composition.placed.find(
@@ -294,7 +304,7 @@ export function applyVoiceAction(
       if (!next) return fail(`${pieceName(product.id)} doesn't fit there`)
       return done(
         tinted(next, product.id),
-        `Swapped ${name} for ${pieceName(product.id)}`
+        `Swapped ${name} for ${pieceName(product.id)}${andLost(edit, next, piece.productId, product.id)}`
       )
     }
     case "tint": {

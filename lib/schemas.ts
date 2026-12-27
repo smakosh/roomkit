@@ -1,5 +1,6 @@
 import { z } from "zod"
 
+import { LIMITS } from "./limits"
 import {
   DECISION_MODEL_IDS,
   EMBEDDING_MODEL_IDS,
@@ -12,6 +13,7 @@ import {
   ENGINE_MODES,
   FLOOR_TEXTURES,
   LIGHTINGS,
+  MOUNTS,
   ROOM_TYPES,
   STYLES,
   WALL_TEXTURES,
@@ -58,8 +60,6 @@ export const designRequestSchema = z.discriminatedUnion("mode", [
 
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/)
 
-export const MAX_ROOM_ITEMS = 30
-
 export const finishSchema = z.object({
   tints: z.record(z.string().max(60), hex).optional(),
   floor: z.enum(FLOOR_TEXTURES).optional(),
@@ -88,7 +88,7 @@ export const designSchema = z.object({
         extra: z.boolean().optional(),
       })
     )
-    .max(MAX_ROOM_ITEMS),
+    .max(LIMITS.products),
   engine: z.object({
     mode: z.enum(ENGINE_MODES),
     model: z.string(),
@@ -107,10 +107,18 @@ export const layoutSchema = z
       y: z.number(),
       z: z.number(),
       turn: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]),
+      mount: z.enum(MOUNTS).optional(),
+      size: z
+        .object({
+          w: z.number().positive(),
+          d: z.number().positive(),
+          h: z.number().positive(),
+        })
+        .optional(),
       gone: z.boolean().optional(),
     })
   )
-  .max(240)
+  .max(LIMITS.pieces * 2)
 
 const picture = z
   .string()
@@ -127,7 +135,7 @@ export const renderRequestSchema = z.object({
     .array(
       z.object({
         productId: z.string().max(60),
-        count: z.number().int().min(1).max(40),
+        count: z.number().int().min(1).max(LIMITS.copies),
         where: z.string().max(160),
       })
     )

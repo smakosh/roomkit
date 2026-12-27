@@ -38,7 +38,7 @@ export interface Slot {
   cost: number
 }
 
-const LIGHTS: Partial<Record<Category, LightKind>> = {
+export const LIGHTS: Partial<Record<Category, LightKind>> = {
   "lamp-floor": "floor",
   "lamp-table": "table",
   "lamp-ceiling": "ceiling",
@@ -172,6 +172,10 @@ export class Composer {
     return !this.solids.some(
       (p) => !ignore.includes(p) && overlaps(boxOf(p), b)
     )
+  }
+
+  draped(b: Box) {
+    return this.zones.some((z) => z.owner in DRESS && overlaps(z, b, 3))
   }
 
   crowd(b: Box, category?: Category) {
@@ -534,6 +538,11 @@ export class Composer {
     const b = boxOf({ x, y, z, ...s })
     if (check) {
       if (this.solids.some((p) => overlaps(this.behind(side, p), b, 1)))
+        return null
+      if (
+        y < 200 &&
+        this.zones.some((z) => z.owner === "entry" && overlaps(z, b, 2))
+      )
         return null
       if (this.covers(side, t, t + size.w, y + size.h) > 3 && y < 238) {
         const hit = this.spec.openings.some(

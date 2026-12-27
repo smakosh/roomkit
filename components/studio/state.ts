@@ -14,6 +14,7 @@ import {
   sizeOfRoom,
 } from "@/lib/home"
 import { compose, type Composition } from "@/lib/layout"
+import { LIMITS } from "@/lib/limits"
 import { drawPreview } from "@/lib/preview"
 import { bestQuarter, type Quarter } from "@/lib/scene"
 import type { PhotoResult } from "@/lib/server/render"
@@ -41,9 +42,11 @@ export interface Meta {
   floors: Floor[]
 }
 
-interface Snapshot {
+interface Moment {
   rooms: RoomState[]
   meta: Meta
+  floorId: string
+  activeId: string | null
 }
 
 const hydrate = (r: RoomDesign): RoomState => {
@@ -70,6 +73,24 @@ const strip = (r: RoomState) => {
   return { ...rest, design: slim, ...(layout ? { layout } : {}) }
 }
 
+// Undo covers rooms and floors. The name, the country, sharing and photos stay as they are now.
+function rewind(back: Moment, now: Moment): Moment {
+  return {
+    ...back,
+    meta: { ...now.meta, floors: back.meta.floors },
+    rooms: back.rooms.map((r) => {
+      const later = now.rooms.find((q) => q.id === r.id)
+      if (!later) return r
+      const same = later.answers.room === r.answers.room
+      return {
+        ...r,
+        photos: later.photos,
+        quarter: same ? later.quarter : r.quarter,
+      }
+    }),
+  }
+}
+
 export function useStudio(id: string, initial: Home | null, country: string) {
   const [first] = React.useState(() => initial ?? newHome(id, country))
   const [meta, setMeta] = React.useState<Meta>(() => ({
@@ -85,20 +106,31 @@ export function useStudio(id: string, initial: Home | null, country: string) {
   const [rooms, setRooms] = React.useState<RoomState[]>(() =>
     first.data.rooms.map(hydrate)
   )
-  const [floorId, setFloorId] = React.useState(
+  const [floor, setFloorId] = React.useState(
     () => first.data.rooms.at(-1)?.floorId ?? meta.floors[0].id
   )
-  const [activeId, setActiveId] = React.useState<string | null>(
+  const [active, setActiveId] = React.useState<string | null>(
     () => first.data.rooms.at(-1)?.id ?? null
   )
-  const past = React.useRef<Snapshot[]>([])
+  const floorId = meta.floors.some((f) => f.id === floor)
+    ? floor
+    : meta.floors[0].id
+  const here = rooms.filter((r) => r.floorId === floorId)
+  const activeId = here.some((r) => r.id === active)
+    ? active
+    : (here.at(-1)?.id ?? null)
+
+  const past = React.useRef<Moment[]>([])
   const [undoable, setUndoable] = React.useState(false)
-  const latest = React.useRef<Snapshot>({ rooms, meta })
+  const latest = React.useRef<Moment>({ rooms, meta, floorId, activeId })
   React.useEffect(() => {
-    latest.current = { rooms, meta }
+    latest.current = { rooms, meta, floorId, activeId }
   })
 
+  const offer = React.useRef<string | number | null>(null)
   const remember = React.useCallback(() => {
+    if (offer.current !== null) toast.dismiss(offer.current)
+    offer.current = null
     past.current = [...past.current.slice(-39), latest.current]
     setUndoable(true)
   }, [])
@@ -106,12 +138,21 @@ export function useStudio(id: string, initial: Home | null, country: string) {
   const undo = React.useCallback(() => {
     const back = past.current.pop()
     if (!back) return null
-    latest.current = back
-    setRooms(back.rooms)
-    setMeta(back.meta)
+    const next = rewind(back, latest.current)
+    latest.current = next
+    setRooms(next.rooms)
+    setMeta(next.meta)
+    setFloorId(next.floorId)
+    setActiveId(next.activeId)
     setUndoable(past.current.length > 0)
-    return back
+    return next
   }, [])
+
+  const offerUndo = (text: string) => {
+    offer.current = toast(text, {
+      action: { label: "Undo", onClick: () => void undo() },
+    })
+  }
 
   const payload = React.useMemo(
     () =>
@@ -124,11 +165,11 @@ export function useStudio(id: string, initial: Home | null, country: string) {
     [meta, rooms]
   )
   const [stored, setStored] = React.useState(initial ? payload : "")
-  const [failed, setFailed] = React.useState("")
+  const [failed, setFailed] = React.useState({ payload: "", why: "" })
   const saving =
     payload === stored
       ? "saved"
-      : payload === failed
+      : payload === failed.payload
         ? "failed"
         : stored || rooms.length
           ? "saving"
@@ -142,24 +183,26 @@ export function useStudio(id: string, initial: Home | null, country: string) {
     window.history.replaceState(null, "", url)
   }, [saving, meta.id])
   const hurry = React.useRef(false)
+  const told = React.useRef("")
   React.useEffect(() => {
     if (saving !== "saving") return
     const wait = hurry.current ? 0 : 900
     hurry.current = false
     const timer = setTimeout(async () => {
       const result = await saveHome(JSON.parse(payload)).catch(() => null)
-      if (result?.ok) {
-        setStored(payload)
-        setMeta((m) =>
-          m.slug === result.home.slug ? m : { ...m, slug: result.home.slug }
-        )
-      } else setFailed(payload)
+      const why = result && !result.ok ? result.error : ""
+      if (why && why !== told.current) toast.error(why)
+      told.current = why
+      if (!result?.ok) return setFailed({ payload, why })
+      setStored(payload)
+      const { slug } = result.home
+      setMeta((m) => (m.slug === slug ? m : { ...m, slug }))
     }, wait)
     return () => clearTimeout(timer)
   }, [payload, saving])
   const retry = React.useCallback(() => {
     hurry.current = true
-    setFailed("")
+    setFailed((f) => ({ ...f, payload: "" }))
   }, [])
   React.useEffect(() => {
     if (saving !== "failed") return
@@ -172,7 +215,7 @@ export function useStudio(id: string, initial: Home | null, country: string) {
   }, [saving, retry])
   const unsaved = React.useRef("")
   React.useEffect(() => {
-    unsaved.current = saving === "saving" ? payload : ""
+    unsaved.current = saving === "saving" || saving === "failed" ? payload : ""
   }, [saving, payload])
   React.useEffect(
     () => () => {
@@ -251,14 +294,27 @@ export function useStudio(id: string, initial: Home | null, country: string) {
     [update]
   )
 
+  const addPhoto = React.useCallback(
+    (id: string, shot: Shot) =>
+      setRooms((list) =>
+        list.map((r) =>
+          r.id === id ? { ...r, photos: [shot, ...r.photos] } : r
+        )
+      ),
+    []
+  )
+
   const addRoom = (answers: Answers, design: Design, replace?: string) => {
+    const { rooms, meta, floorId: current } = latest.current
+    const old = replace ? rooms.find((r) => r.id === replace) : undefined
+    if (!old && rooms.length >= LIMITS.rooms) return null
     registerProducts(design.products ?? [])
     remember()
     const composition = compose(answers.room, design.items, answers.size)
-    const old = replace ? rooms.find((r) => r.id === replace) : undefined
+    const asked = meta.floors.some((f) => f.id === floorId) ? floorId : current
     const room: RoomState = {
       id: old?.id ?? uid(),
-      floorId: old?.floorId ?? floorId,
+      floorId: old?.floorId ?? asked,
       answers,
       design,
       ...(answers.size ? { size: answers.size } : {}),
@@ -271,36 +327,32 @@ export function useStudio(id: string, initial: Home | null, country: string) {
     setRooms((list) =>
       old ? list.map((r) => (r.id === old.id ? room : r)) : [...list, room]
     )
+    setFloorId(room.floorId)
     setActiveId(room.id)
     return room.id
   }
 
   const removeRoom = (id: string) => {
     remember()
-    const left = rooms.filter((r) => r.id !== id)
-    setRooms(left)
-    if (activeId === id)
-      setActiveId(left.filter((r) => r.floorId === floorId).at(-1)?.id ?? null)
+    setRooms((list) => list.filter((r) => r.id !== id))
+    offerUndo("Room deleted")
   }
 
   const addFloor = () => {
+    if (meta.floors.length >= LIMITS.floors) return
     remember()
     const floor = { id: uid(), name: nextFloorName(meta.floors) }
     setMeta((m) => ({ ...m, floors: [...m.floors, floor] }))
     setFloorId(floor.id)
-    setActiveId(null)
   }
 
   const removeFloor = (id: string) => {
-    if (meta.floors.length < 2) return
+    const gone = meta.floors.find((f) => f.id === id)
+    if (!gone || meta.floors.length < 2) return
     remember()
-    const floors = meta.floors.filter((f) => f.id !== id)
-    setMeta((m) => ({ ...m, floors }))
+    setMeta((m) => ({ ...m, floors: m.floors.filter((f) => f.id !== id) }))
     setRooms((list) => list.filter((r) => r.floorId !== id))
-    if (floorId === id) {
-      setFloorId(floors[0].id)
-      setActiveId(rooms.find((r) => r.floorId === floors[0].id)?.id ?? null)
-    }
+    offerUndo(`${gone.name} deleted`)
   }
 
   const share = async (value: boolean) => {
@@ -326,15 +378,18 @@ export function useStudio(id: string, initial: Home | null, country: string) {
     activeId,
     setActiveId,
     saving,
+    problem: failed.why,
     retry,
     stored: Boolean(stored),
     undoable,
     undo,
+    offerUndo,
     remember,
     update,
     apply,
     editOf,
     read,
+    addPhoto,
     addRoom,
     removeRoom,
     addFloor,

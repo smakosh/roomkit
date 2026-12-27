@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button"
 import { PRODUCTS, sizeText } from "@/lib/catalog"
 import { formatMoney } from "@/lib/countries"
 import { linesOf, sumOf } from "@/lib/home"
+import { LIMITS } from "@/lib/limits"
 import type { LocalizedProduct, PickedItem, Product } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import type { RoomState } from "./state"
@@ -83,6 +84,7 @@ function PieceCard({
   const currency = local?.price ? (local.currency ?? "USD") : "USD"
   const url = local?.url ?? product.url
   const missing = local && !local.error && !local.available
+  const absent = count === 0
   return (
     <li
       ref={ref}
@@ -121,6 +123,11 @@ function PieceCard({
               Not sold in this country
             </span>
           )}
+          {absent && (
+            <span className="mt-1 text-xs font-bold text-destructive">
+              No space for it in this room
+            </span>
+          )}
         </span>
         <span className="flex shrink-0 flex-col items-end justify-between">
           <Price value={price} currency={currency} className="text-[1.35rem]" />
@@ -131,6 +138,26 @@ function PieceCard({
           )}
         </span>
       </button>
+      {absent && (
+        <div className="flex gap-1.5 px-3 pb-3">
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => actions.onSwap(product)}
+          >
+            <RefreshCwIcon />
+            Swap
+          </Button>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => actions.onRemove(product.id)}
+          >
+            <Trash2Icon />
+            Remove
+          </Button>
+        </div>
+      )}
       {open && (
         <div className="rise-in flex flex-col gap-3.5 border-t border-border p-3 pt-3.5">
           <p className="text-sm leading-snug">{item.reason}</p>
@@ -276,6 +303,7 @@ export function PiecesPanel({
   const main = room.design.items.filter((i) => !i.extra)
   const extra = room.design.items.filter((i) => i.extra)
   const sum = sumOf([...lines.values()], local)
+  const full = room.design.items.length >= LIMITS.products
   const card = (item: PickedItem, n?: number) => {
     const product = PRODUCTS.get(item.productId)
     if (!product) return null
@@ -288,7 +316,7 @@ export function PiecesPanel({
         key={item.productId}
         item={item}
         product={product}
-        count={lines.get(item.productId)?.count ?? 1}
+        count={lines.get(item.productId)?.count ?? 0}
         {...(n === undefined ? {} : { n })}
         open={open}
         selectedKey={open ? selected : null}
@@ -321,11 +349,18 @@ export function PiecesPanel({
         <Button
           variant="outline"
           className="mt-4 w-full"
+          disabled={full}
           onClick={actions.onAdd}
         >
           <PlusIcon />
           Add a piece
         </Button>
+        {full && (
+          <p className="mt-2 text-center text-xs text-muted-foreground">
+            A room holds {LIMITS.products} different products. Swap one, or take
+            one out first.
+          </p>
+        )}
       </div>
       <div className="flex items-center justify-between gap-3 border-t-[1.5px] border-foreground p-4">
         <div>

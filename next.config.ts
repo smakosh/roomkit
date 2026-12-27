@@ -15,6 +15,8 @@ const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
   logging: { serverFunctions: false },
+  // A home filled up to every number in lib/limits.ts is 1.4 MB.
+  experimental: { serverActions: { bodySizeLimit: "2mb" } },
   headers: async () => [
     {
       source: "/(.*)",

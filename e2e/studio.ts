@@ -1,11 +1,27 @@
 import { readFileSync } from "node:fs"
 import { expect, type Page } from "@playwright/test"
 
-import type { Product } from "../lib/types"
+import { registerProducts } from "../lib/catalog"
+import { composeDesign } from "../lib/home"
+import { inspect } from "../lib/layout"
+import type { HomeData, Product } from "../lib/types"
 
 const catalog = JSON.parse(
   readFileSync("data/ikea/catalog.json", "utf8")
 ) as Product[]
+
+registerProducts(catalog)
+
+// What is wrong with the rooms a save sends to the server.
+export function flaws(body: string | null) {
+  const [{ data }] = JSON.parse(body!) as [{ data: HomeData }]
+  return data.rooms.flatMap((room) => {
+    const r = inspect(composeDesign(room).composition)
+    return [r.clashes, r.outside, r.blockedDoor, r.floating, r.intoCurtains]
+      .flat()
+      .map(String)
+  })
+}
 
 export const password = "correct-horse-battery-staple"
 const email = () =>
@@ -99,6 +115,12 @@ export const TV_UNIT = "ikea-90586638"
 export const TABLE = "ikea-70389356"
 export const FRAME = "ikea-80528168"
 export const PLANT = "ikea-40610607"
+export const BED = "ikea-s09574367"
+export const NIGHTSTAND = "ikea-20200456"
+export const LAMP = "ikea-80321380"
+export const SMALL_PLANTS = catalog
+  .filter((p) => p.category === "plant" && p.dims.h < 30 && p.dims.w < 16)
+  .map((p) => p.id)
 
 export async function tourOf(page: Page) {
   const tour = page.locator("#walk")
@@ -111,6 +133,13 @@ export async function tourOf(page: Page) {
   return tour
 }
 
+export const undo = (page: Page) =>
+  page
+    .getByRole("banner")
+    .getByRole("button", { name: "Undo", exact: true })
+    .click()
+export const floors = (page: Page) =>
+  page.getByRole("navigation", { name: "Floors" })
 export const pieces = (page: Page) => page.locator("[data-piece]")
 export const cards = (page: Page) => page.locator("[data-product]")
 export const saved = (page: Page) =>

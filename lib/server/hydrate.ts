@@ -120,33 +120,34 @@ function modernise(room: RoomDesign): RoomDesign {
   }
 }
 
+const GROUND = { id: "ground", name: "Ground floor" }
+
 export function withProducts(home: Home): Home {
-  return {
-    ...home,
-    data: {
-      ...home.data,
-      rooms: home.data.rooms.map(modernise).map((saved) => {
-        const r = replaceRetired(saved)
-        const products = productsFor(r.design.items)
-        const known = new Set(products.map((p) => p.id))
-        const extra = productsFor(
-          (r.layout ?? []).flatMap((o) =>
-            "productId" in o && o.productId && !known.has(o.productId)
-              ? [{ productId: o.productId }]
-              : []
-          )
-        )
-        return {
-          ...r,
-          design: {
-            ...r.design,
-            items: r.design.items.filter((i) => known.has(i.productId)),
-            products: [...products, ...extra],
-          },
-        }
-      }),
-    },
-  }
+  const floors = home.data.floors.length ? home.data.floors : [GROUND]
+  const rooms = home.data.rooms.map(modernise).map((saved) => {
+    const r = replaceRetired(saved)
+    // A room on a floor that is gone moves to the first one, where it can be found.
+    const known = floors.some((f) => f.id === r.floorId)
+    const products = productsFor(r.design.items)
+    const seen = new Set(products.map((p) => p.id))
+    const extra = productsFor(
+      (r.layout ?? []).flatMap((o) =>
+        "productId" in o && o.productId && !seen.has(o.productId)
+          ? [{ productId: o.productId }]
+          : []
+      )
+    )
+    return {
+      ...r,
+      floorId: known ? r.floorId : floors[0].id,
+      design: {
+        ...r.design,
+        items: r.design.items.filter((i) => seen.has(i.productId)),
+        products: [...products, ...extra],
+      },
+    }
+  })
+  return { ...home, data: { ...home.data, floors, rooms } }
 }
 
 export const headerUser = (

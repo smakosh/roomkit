@@ -1,8 +1,8 @@
 import { PRODUCTS } from "../catalog"
-import type { Category, Product, Size, Turn } from "../types"
+import type { Category, Mount, Product, Size, Turn } from "../types"
 import type { RoomSpec, Side } from "./room"
 
-export type Mount = "floor" | "rug" | "wall" | "surface" | "ceiling"
+export type { Mount }
 export type LightKind = "floor" | "table" | "ceiling" | "wall"
 
 export interface Placed {

@@ -66,7 +66,10 @@ function tv(c: Composer, host: Placed) {
   if (y > 115 || y + size.h > WALL - 10) return
   const [cx, cz] = centre(host)
   const s = turned(size, host.turn)
-  c.put(set, "surface", host.turn, cx - s.w / 2, y, cz - s.d / 2, s)
+  const at = { x: cx - s.w / 2, y, z: cz - s.d / 2, ...s }
+  if (c.solids.some((q) => q !== host && overlaps(boxOf(q), boxOf(at), 2)))
+    return
+  c.put(set, "surface", host.turn, at.x, y, at.z, s)
 }
 
 export function lounge(c: Composer, picks: Picks) {
@@ -644,15 +647,20 @@ export function kitchen(c: Composer, picks: Picks) {
   const end = W
   const spans: { x: number; w: number }[] = []
   const place = (p: Product, want: number) => {
-    let at = clamp(want, start, end - p.dims.w)
-    for (let i = 0; i < 80; i++) {
-      const hit = spans.find(
-        (s) => at < s.x + s.w - 0.1 && at + p.dims.w > s.x + 0.1
-      )
-      if (!hit) break
-      at = hit.x + hit.w + p.dims.w <= end ? hit.x + hit.w : hit.x - p.dims.w
-    }
-    if (at < start - 0.1 || at + p.dims.w > end + 0.1) return null
+    const { w } = p.dims
+    const taken = (x: number) =>
+      x < start - 0.1 ||
+      x + w > end + 0.1 ||
+      spans.some((s) => x < s.x + s.w - 0.1 && x + w > s.x + 0.1)
+    const at = [
+      clamp(want, start, end - w),
+      ...spans.flatMap((s) => [s.x + s.w, s.x - w]),
+      start,
+      end - w,
+    ]
+      .filter((x) => !taken(x))
+      .sort((a, b) => Math.abs(a - want) - Math.abs(b - want))[0]
+    if (at === undefined) return null
     spans.push({ x: at, w: p.dims.w })
     return put(p, at)
   }
@@ -878,14 +886,19 @@ export function onTop(
 ): Placed | null {
   const h = PRODUCTS.get(host.productId)
   if (!h) return null
-  const top = h.top ?? { y: host.h, w: h.dims.w, d: h.dims.d, z: 0 }
+  const wide = host.turn % 2 ? host.d : host.w
+  const full = h.top ?? { y: host.h, w: h.dims.w, d: h.dims.d, z: 0 }
+  const top = { ...full, w: Math.min(full.w, wide) }
   const y = host.y + top.y
   if (y + p.dims.h > WALL - 4 || y > 190) return null
-  if (p.dims.w > top.w + 4 || Math.min(p.dims.w, p.dims.d) > top.d + 6)
-    return null
-  const reach = Math.max(0, top.w / 2 - p.dims.w / 2 - 3)
-  const back = Math.max(0, top.d / 2 - p.dims.d / 2 - 2)
-  const s = turned(p.dims, host.turn)
+  if (host.mount === "floor" && top.y < 15) return null
+  const long = p.dims.d > top.d + 4 && p.dims.w < p.dims.d
+  const { w, d } = turned(p.dims, long ? 1 : 0)
+  if (w > top.w + 4 || Math.min(w, d) > top.d + 6) return null
+  const turn = flip(host.turn, long ? 1 : 0)
+  const reach = Math.max(0, top.w / 2 - w / 2 - 3)
+  const back = Math.max(0, top.d / 2 - d / 2 - 2)
+  const s = turned(p.dims, turn)
   for (const k of [at, at * 0.6, -at, -at * 0.6, 0.5, -0.5, 0, 0.9, -0.9]) {
     for (const zed of [-0.5, 0, 0.4]) {
       const [x, z] = localPoint(host, [k * reach, top.z + zed * back])
@@ -897,6 +910,7 @@ export function onTop(
       }
       const b = boxOf(spot)
       if (
+        c.draped(b) ||
         c.solids.some(
           (q) =>
             q !== host &&
@@ -904,7 +918,7 @@ export function onTop(
         )
       )
         continue
-      return c.put(p, "surface", host.turn, spot.x, y, spot.z, s)
+      return c.put(p, "surface", turn, spot.x, y, spot.z, s)
     }
   }
   return null
@@ -1006,9 +1020,15 @@ export function tops(c: Composer, picks: Picks) {
 
 export function cushions(c: Composer, picks: Picks) {
   for (const p of take(picks, "cushion")) {
-    const host = c.first("sofa", "bed", "armchair", "bench")
+    const softOf = (q: Placed) => {
+      const h = PRODUCTS.get(q.productId)
+      return h?.seat ?? (h?.category === "bed" ? h.top : undefined)
+    }
+    const host = (["sofa", "bed", "armchair", "bench"] as const)
+      .flatMap((k) => c.all(k))
+      .find((q) => (softOf(q)?.y ?? 0) > 15)
     const h = host && PRODUCTS.get(host.productId)
-    const seat = h?.seat ?? (h?.category === "bed" ? h.top : undefined)
+    const seat = host && softOf(host)
     if (!host || !h || !seat) {
       c.missing.push(p.id)
       continue
@@ -1026,7 +1046,15 @@ export function cushions(c: Composer, picks: Picks) {
           p.dims.d / 2 +
           (h.spec.family === "sofa" && h.spec.back.type === "cushion" ? 15 : 3)
       const [x, z] = localPoint(host, [lx, lz])
-      c.put(p, "surface", host.turn, x - s.w / 2, seat.y - 1, z - s.d / 2, s)
+      c.put(
+        p,
+        "surface",
+        host.turn,
+        clamp(x - s.w / 2, 0, c.spec.w - s.w),
+        seat.y - 1,
+        clamp(z - s.d / 2, 0, c.spec.d - s.d),
+        s
+      )
     }
   }
 }
@@ -1301,6 +1329,11 @@ export function walls(c: Composer, picks: Picks) {
           (h) => Math.max(h.y + c.topOf(h) + 14, 150 - p.dims.h / 2)
         )
     if (!spot) c.missing.push(p.id)
+  }
+  for (const p of take(picks, "hood")) {
+    const y = Math.min(150, WALL - p.dims.h - 7)
+    if (!over(p, hosts("stove"), () => y, y + p.dims.h / 2))
+      c.missing.push(p.id)
   }
   for (const p of take(picks, "bath-storage", "upper-cabinet")) {
     if (p.dims.h > 130) {

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation"
 import { z } from "zod"
 
 import { COUNTRY_CODES, COUNTRY_COOKIE } from "@/lib/countries"
+import { LIMITS } from "@/lib/limits"
 import {
   answersSchema,
   designSchema,
@@ -30,7 +31,7 @@ const homeInput = z.object({
   data: z.object({
     floors: z
       .array(z.object({ id: z.string().max(40), name: z.string().max(40) }))
-      .max(12),
+      .max(LIMITS.floors),
     rooms: z
       .array(
         z.object({
@@ -44,7 +45,7 @@ const homeInput = z.object({
           createdAt: z.string(),
         })
       )
-      .max(60),
+      .max(LIMITS.rooms),
   }),
 })
 
@@ -54,7 +55,11 @@ export async function saveHome(input: unknown): Promise<SaveResult> {
   const session = await getSession()
   if (!session) return { ok: false, error: "Sign in to save your home" }
   const parsed = homeInput.safeParse(input)
-  if (!parsed.success) return { ok: false, error: "Invalid home" }
+  if (!parsed.success)
+    return {
+      ok: false,
+      error: "This home can’t be saved as it is. Undo the last change.",
+    }
   const saved = await upsertHome(session.user.id, parsed.data)
   return { ok: true, home: saved }
 }
