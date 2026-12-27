@@ -1,13 +1,14 @@
 import { z } from "zod"
 
 import { COUNTRY_CODES } from "@/lib/countries"
+import { PRICES_AT_ONCE } from "@/lib/limits"
 import { localizeProducts } from "@/lib/server/localize"
 
 export const maxDuration = 60
 
 const schema = z.object({
   country: z.string().refine((c) => COUNTRY_CODES.includes(c)),
-  ids: z.array(z.string().max(40)).max(40),
+  ids: z.array(z.string().max(40)).max(PRICES_AT_ONCE),
 })
 
 export async function POST(req: Request) {

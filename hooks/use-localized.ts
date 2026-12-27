@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import { DEFAULT_COUNTRY } from "@/lib/countries"
+import { PRICES_AT_ONCE } from "@/lib/limits"
 import type { LocalizedProduct } from "@/lib/types"
 
 const RETRY_MS = 30_000
@@ -33,7 +34,11 @@ function request(country: string, ids: string[]) {
   const missing = ids.filter(
     (id) => stale(`${country}:${id}`) && !inflight.has(`${country}:${id}`)
   )
-  if (!missing.length) return
+  for (let i = 0; i < missing.length; i += PRICES_AT_ONCE)
+    load(country, missing.slice(i, i + PRICES_AT_ONCE))
+}
+
+function load(country: string, missing: string[]) {
   for (const id of missing) inflight.add(`${country}:${id}`)
   const settle = (data: Record<string, LocalizedProduct>) => {
     const at = Date.now()
