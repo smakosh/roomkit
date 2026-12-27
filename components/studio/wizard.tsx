@@ -14,6 +14,7 @@ import { Sprite } from "@/components/brand"
 import { Drawing } from "@/components/drawing"
 import { EnginePicker, type EngineState } from "@/components/engine-picker"
 import { Button } from "@/components/ui/button"
+import { DialogScreen } from "@/components/ui/dialog"
 import { Slider } from "@/components/ui/slider"
 import { Textarea } from "@/components/ui/textarea"
 import { compose, ROOM_SIZES, SIZE_LIMITS } from "@/lib/layout"
@@ -137,11 +138,10 @@ export function Wizard({
   )
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Five questions"
-      className="fixed inset-0 z-40 grid bg-background lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]"
+    <DialogScreen
+      label="Five questions"
+      onClose={onClose}
+      className="z-40 grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]"
     >
       <div className="flex min-h-0 flex-col">
         <header className="flex items-center gap-3 px-5 pt-5 sm:px-10 sm:pt-8">
@@ -467,6 +467,6 @@ export function Wizard({
           {room ? roomLabel(room) : "Your room"}, {size.w} × {size.d} cm
         </p>
       </aside>
-    </div>
+    </DialogScreen>
   )
 }

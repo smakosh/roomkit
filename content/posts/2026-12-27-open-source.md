@@ -34,8 +34,9 @@ After signing up you add your own [LLM Gateway](https://llmgateway.io) key. It p
 - Drop a piece anywhere. It lands on the nearest free floor and never inside something else.
 - Undo takes you back to the floor you were on. Your photos, the name and the country stay.
 - What does not fit after you make a room smaller is marked, and not on the bill. Try it again when there is space.
-- Homes with more than 40 products get the prices of your country too.
 - On a phone you can delete a floor.
+- The arrow keys turn the pages of a build guide, or move through a menu, and no longer push the furniture behind it.
+- The prices of your own country load again, for homes of any size.
 
 ## Want to help?
 

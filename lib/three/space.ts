@@ -287,7 +287,8 @@ export class Space {
     this.on(window, "keydown", (e: KeyboardEvent) => {
       if (this.mode !== "walk") return
       const el = e.target as HTMLElement | null
-      if (el?.closest("input,textarea,select,[contenteditable]")) return
+      if (el?.closest("input,textarea,select,[contenteditable],[role=dialog]"))
+        return
       const k = e.code
       if (/^(Key[WASDQE]|Arrow|Shift|Space)/.test(k)) {
         if (/^(Arrow|Space)/.test(k)) e.preventDefault()

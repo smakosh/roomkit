@@ -16,11 +16,12 @@ import {
 import { HardwareIcon, ToolIcon } from "@/components/hardware-icon"
 import { useTheme } from "@/components/theme-provider"
 import { Button } from "@/components/ui/button"
+import { DialogScreen } from "@/components/ui/dialog"
 import type { Manual } from "@/lib/assembly/types"
 import { modelOf } from "@/lib/scene/pieces"
 import type { AssemblyStage } from "@/lib/three/assembly"
 import type { Product } from "@/lib/types"
-import { cn, scrollPast } from "@/lib/utils"
+import { scrollPast } from "@/lib/utils"
 
 export type SavedManual = Manual & { books: string[] }
 
@@ -92,19 +93,22 @@ function Bubble({
   )
 }
 
-export function ManualView({
-  product,
-  onClose,
-  inline = false,
-  start = 0,
-  className,
-}: {
+interface GuideProps {
   product: Product
   onClose?: () => void
   inline?: boolean
-  start?: number
-  className?: string
-}) {
+}
+
+export function ManualView(props: GuideProps) {
+  if (props.inline) return <Guide {...props} />
+  return (
+    <DialogScreen label={`Build ${props.product.name}`} onClose={props.onClose}>
+      <Guide {...props} />
+    </DialogScreen>
+  )
+}
+
+function Guide({ product, onClose, inline = false }: GuideProps) {
   const key = product.manual?.key
   const { resolvedTheme } = useTheme()
   const canvas = React.useRef<HTMLCanvasElement>(null)
@@ -114,7 +118,7 @@ export function ManualView({
   const [manual, setManual] = React.useState<SavedManual | null>(null)
   const [failed, setFailed] = React.useState(false)
   const [ready, setReady] = React.useState(false)
-  const [index, setIndex] = React.useState(start)
+  const [index, setIndex] = React.useState(0)
   const [playing, setPlaying] = React.useState(false)
   const [auto, setAuto] = React.useState(false)
   const [real, setReal] = React.useState(false)
@@ -216,7 +220,6 @@ export function ManualView({
   React.useEffect(() => {
     if (inline) return
     const key2 = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose?.()
       if (e.key === "ArrowRight") move(1)
       if (e.key === "ArrowLeft") move(-1)
       if (e.key === " ") {
@@ -226,7 +229,7 @@ export function ManualView({
     }
     window.addEventListener("keydown", key2)
     return () => window.removeEventListener("keydown", key2)
-  }, [inline, move, onClose, toggle])
+  }, [inline, move, toggle])
 
   const step = manual?.steps[index]
   const book =
@@ -234,15 +237,8 @@ export function ManualView({
 
   return (
     <div
-      role={inline ? undefined : "dialog"}
-      aria-modal={inline ? undefined : true}
-      aria-label={`Build ${product.name}`}
       data-manual={key}
-      className={cn(
-        "flex flex-col bg-background text-foreground",
-        inline ? "h-full" : "fixed inset-0 z-50",
-        className
-      )}
+      className="flex h-full flex-col bg-background text-foreground"
     >
       <header className="flex items-center gap-4 border-b-[1.5px] border-foreground px-4 py-3 sm:px-6">
         <div className="min-w-0">
@@ -423,8 +419,8 @@ export function ManualView({
                 style={{ transform: "scaleX(0)" }}
               />
             </div>
-            <span className="num text-sm font-bold">
-              {index + 1}/{last + 1}
+            <span className="num min-w-10 text-right text-sm font-bold">
+              {manual && `${index + 1}/${last + 1}`}
             </span>
             <Button
               variant="outline"

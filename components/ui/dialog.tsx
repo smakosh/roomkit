@@ -84,6 +84,45 @@ function DialogContent({
   )
 }
 
+// Takes the whole screen. What is behind it no longer hears the keyboard.
+function DialogScreen({
+  label,
+  onClose,
+  className,
+  children,
+}: {
+  label: string
+  onClose?: (() => void) | undefined
+  className?: string
+  children: React.ReactNode
+}) {
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose?.()}>
+      <DialogPortal>
+        <DialogPrimitive.Content
+          data-slot="dialog-screen"
+          aria-describedby={undefined}
+          onOpenAutoFocus={(e) => {
+            e.preventDefault()
+            ;(e.currentTarget as HTMLElement).focus()
+          }}
+          onEscapeKeyDown={(e) => !onClose && e.preventDefault()}
+          onInteractOutside={(e) => e.preventDefault()}
+          className={cn(
+            "fixed inset-0 z-50 bg-background text-foreground outline-none",
+            className
+          )}
+        >
+          <DialogPrimitive.Title className="sr-only">
+            {label}
+          </DialogPrimitive.Title>
+          {children}
+        </DialogPrimitive.Content>
+      </DialogPortal>
+    </Dialog>
+  )
+}
+
 function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -162,6 +201,7 @@ export {
   DialogHeader,
   DialogOverlay,
   DialogPortal,
+  DialogScreen,
   DialogTitle,
   DialogTrigger,
 }

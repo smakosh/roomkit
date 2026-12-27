@@ -104,6 +104,15 @@ const VIEWS: { id: ViewMode; label: string; icon: typeof BoxIcon }[] = [
   { id: "walk", label: "Walk", icon: FootprintsIcon },
 ]
 
+// What uses the arrows, letters and Delete itself while it has the focus.
+const OWN_KEYS = [
+  "input",
+  "textarea",
+  ...["dialog", "slider", "combobox", "listbox", "menu"].map(
+    (role) => `[role=${role}]`
+  ),
+].join()
+
 const FREE_AIM: Viewfinder = { angle: "above", at: 0 }
 const HOME_FULL = `A home holds ${LIMITS.rooms} rooms. Delete one first.`
 
@@ -323,12 +332,12 @@ export function Studio({
     if (next?.ok) setComposition(next.composition)
   }
 
+  const covered = Boolean(wizard || building || catalog || list)
   const keys = React.useRef<(e: KeyboardEvent) => void>(() => {})
   React.useEffect(() => {
     keys.current = (e) => {
-      const el = e.target as HTMLElement | null
-      if (el?.closest("input,textarea,select,[role=dialog],[role=slider]"))
-        return
+      if (covered) return
+      if ((e.target as HTMLElement).closest?.(OWN_KEYS)) return
       if ((e.metaKey || e.ctrlKey) && e.key === "z") {
         e.preventDefault()
         s.undo()

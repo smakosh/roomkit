@@ -477,6 +477,44 @@ test("the build guide follows the manual step by step", async ({ page }) => {
   await expect(guide).toBeHidden()
 })
 
+test("keys in the build guide leave the room behind it alone", async ({
+  page,
+}) => {
+  await furnishWith(page, [TV_UNIT, BED])
+  await cards(page).first().getByRole("button").first().click()
+  const spot = page.locator("[data-piece][aria-pressed=true] use")
+  const before = await spot.getAttribute("transform")
+  await page.getByRole("button", { name: /Build it in 3D/ }).click()
+  const guide = page.getByRole("dialog", { name: /^Build / })
+  await expect(guide.getByText(/^1\/\d+$/)).toBeVisible()
+  await page.keyboard.press("ArrowRight")
+  await expect(guide.getByText(/^2\/\d+$/)).toBeVisible()
+  await page.keyboard.press("Backspace")
+  await page.keyboard.press("Escape")
+  await expect(guide).toBeHidden()
+  await expect(cards(page)).toHaveCount(2)
+  expect(await spot.getAttribute("transform")).toBe(before)
+})
+
+test("keys in a menu leave the room alone", async ({ page }) => {
+  await furnishWith(page, [TV_UNIT, BED])
+  await choose(page, `${BED}#1`)
+  const bed = page.locator(`[data-piece="${BED}#1"] use`)
+  const before = await bed.getAttribute("transform")
+  const country = page.getByRole("combobox", { name: "IKEA country" })
+  await country.click()
+  for (const key of ["ArrowDown", "ArrowUp", "r"])
+    await page.keyboard.press(key)
+  await page.keyboard.press("Escape")
+  await page.getByRole("button", { name: "Account", exact: true }).click()
+  await expect(page.getByRole("menu")).toBeVisible()
+  for (const key of ["ArrowDown", "Delete", "Escape"])
+    await page.keyboard.press(key)
+  await expect(page.getByRole("menu")).toBeHidden()
+  await expect(cards(page)).toHaveCount(2)
+  expect(await bed.getAttribute("transform")).toBe(before)
+})
+
 test("typed requests change the room, and undo works in the middle of one", async ({
   page,
 }) => {
