@@ -6,6 +6,7 @@ import { listPublicHomes } from "@/lib/server/homes"
 import { headerUser, withProducts } from "@/lib/server/hydrate"
 import { getSession } from "@/lib/server/session"
 
+export const dynamic = "force-dynamic"
 export const metadata: Metadata = {
   title: "Shared homes, Roomkit",
   description:

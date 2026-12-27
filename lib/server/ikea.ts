@@ -31,21 +31,32 @@ const YOUNG: RoomType[] = ["kids", "nursery"]
 const forKids = (p: Pick<Product, "type" | "category">) =>
   p.category === "crib" || p.category === "play" || KIDS.test(p.type ?? "")
 
-export const IKEA: Product[] = (data as unknown as Product[]).map((p) => ({
-  ...p,
-  rooms: ROOM_TYPES.filter(
-    (r) =>
-      ROOM_CATEGORIES[r].includes(p.category) &&
-      isOutdoorRoom(r) === Boolean(p.outdoor) &&
-      (!forKids(p) || YOUNG.includes(r))
-  ),
-}))
+const known = new Map<string, RoomType[]>()
+function roomsFor(p: Product) {
+  const kids = forKids(p)
+  const key = `${p.category} ${p.outdoor ?? false} ${kids}`
+  const rooms =
+    known.get(key) ??
+    ROOM_TYPES.filter(
+      (r) =>
+        ROOM_CATEGORIES[r].includes(p.category) &&
+        isOutdoorRoom(r) === Boolean(p.outdoor) &&
+        (!kids || YOUNG.includes(r))
+    )
+  known.set(key, rooms)
+  return rooms
+}
+
+export const IKEA = data as unknown as Product[]
+const byCategory = new Map<Category, Product[]>()
+for (const p of IKEA) {
+  p.rooms = roomsFor(p)
+  const shelf = byCategory.get(p.category)
+  if (shelf) shelf.push(p)
+  else byCategory.set(p.category, [p])
+}
 
 registerProducts(IKEA)
-
-const byCategory = new Map<Category, Product[]>()
-for (const p of IKEA)
-  byCategory.set(p.category, [...(byCategory.get(p.category) ?? []), p])
 
 export const roomSizeOf = (a: Answers): RoomSize => a.size ?? ROOM_SIZES[a.room]
 

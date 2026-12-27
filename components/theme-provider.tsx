@@ -2,6 +2,8 @@
 
 import * as React from "react"
 
+import { THEME_COOKIE } from "@/lib/theme"
+
 export type Theme = "light" | "dark" | "system"
 
 interface ThemeContextValue {
@@ -16,7 +18,6 @@ const ThemeContext = React.createContext<ThemeContextValue>({
   setTheme: () => {},
 })
 
-export const THEME_COOKIE = "theme"
 const MEDIA = "(prefers-color-scheme: dark)"
 const isTheme = (v: unknown): v is Theme =>
   v === "light" || v === "dark" || v === "system"
@@ -52,18 +53,12 @@ function ThemeProvider({
   children,
   defaultTheme = "system",
   enableSystem = true,
-  initialTheme = null,
 }: {
   children: React.ReactNode
   defaultTheme?: Theme
   enableSystem?: boolean
-  initialTheme?: Theme | null
 }) {
-  const stored = React.useSyncExternalStore(
-    subscribe,
-    readCookie,
-    () => initialTheme
-  )
+  const stored = React.useSyncExternalStore(subscribe, readCookie, () => null)
   const system = React.useSyncExternalStore(
     subscribe,
     systemTheme,

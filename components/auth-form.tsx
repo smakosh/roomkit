@@ -11,22 +11,36 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { authClient } from "@/lib/auth-client"
+import { safePath } from "@/lib/site"
 
 const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
 
-export function AuthForm({
-  mode,
-  next = "/",
-}: {
-  mode: "login" | "signup"
-  next?: string
-}) {
+const subscribe = () => () => {}
+const useWanted = () =>
+  new URLSearchParams(
+    React.useSyncExternalStore(
+      subscribe,
+      () => window.location.search,
+      () => ""
+    )
+  ).get("next")
+
+export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const router = useRouter()
+  const wanted = useWanted()
+  const { data: session } = authClient.useSession()
+  const leaving = React.useRef(false)
   const [pending, setPending] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
   const [captcha, setCaptcha] = React.useState<string | null>(null)
   const turnstile = React.useRef<TurnstileInstance | null>(null)
   const signup = mode === "signup"
+
+  React.useEffect(() => {
+    if (!session || leaving.current) return
+    leaving.current = true
+    router.replace(safePath(wanted))
+  }, [session, router, wanted])
 
   const resetCaptcha = () => {
     setCaptcha(null)
@@ -45,6 +59,7 @@ export function AuthForm({
     const password = String(form.get("password") ?? "")
     const name = String(form.get("name") ?? "").trim()
     setPending(true)
+    leaving.current = true
     const token = captcha
     const fetchOptions = token
       ? { headers: { "x-captcha-response": token } }
@@ -60,12 +75,13 @@ export function AuthForm({
       : await authClient.signIn.email({ email, password, fetchOptions })
     setPending(false)
     if (result.error) {
+      leaving.current = false
       if (token) resetCaptcha()
       setError(result.error.message ?? "Something went wrong. Try again.")
       return
     }
     toast.success(signup ? "Welcome to Roomkit" : "Welcome back")
-    router.push(next)
+    router.push(safePath(wanted, signup ? "/key" : "/"))
     router.refresh()
   }
 
@@ -125,7 +141,7 @@ export function AuthForm({
       <p className="text-center text-sm text-muted-foreground">
         {signup ? "Already have an account? " : "New to Roomkit? "}
         <Link
-          href={`${signup ? "/login" : "/signup"}?next=${encodeURIComponent(next)}`}
+          href={`${signup ? "/login" : "/signup"}${wanted ? `?next=${encodeURIComponent(wanted)}` : ""}`}
           className="text-foreground underline underline-offset-4"
         >
           {signup ? "Sign in" : "Create an account"}

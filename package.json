@@ -17,7 +17,7 @@
   },
   "scripts": {
     "dev": "ploy dev",
-    "build": "next build && node scripts/open-next-config.mjs",
+    "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
@@ -37,7 +37,7 @@
     "ikea:outline": "tsx scripts/ikea/outline.ts",
     "ikea:manuals": "tsx scripts/ikea/manuals.ts",
     "ikea:assembly": "tsx scripts/ikea/assembly.ts",
-    "ikea:build": "tsx scripts/ikea/build.ts",
+    "ikea:build": "tsx scripts/ikea/build.ts && tsx scripts/ikea/demo.ts",
     "layout:audit": "tsx scripts/layout-audit.ts",
     "manuals:audit": "tsx scripts/manual-audit.ts",
     "readme:art": "node --conditions=react-server --import tsx scripts/readme.ts",

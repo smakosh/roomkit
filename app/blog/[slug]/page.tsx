@@ -5,10 +5,11 @@ import { ArrowLeftIcon } from "lucide-react"
 
 import { Page } from "@/components/site-header"
 import { formatDate, postBySlug, postsOf } from "@/content"
-import { headerUser } from "@/lib/server/hydrate"
-import { getSession } from "@/lib/server/session"
 
 type Props = { params: Promise<{ slug: string }> }
+
+export const dynamic = "error"
+export const dynamicParams = false
 
 export function generateStaticParams() {
   return postsOf("blog").map((p) => ({ slug: p.slug }))
@@ -32,9 +33,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PostPage({ params }: Props) {
   const post = postBySlug((await params).slug)
   if (!post || post.kind !== "blog") notFound()
-  const session = await getSession()
   return (
-    <Page user={headerUser(session)} className="shell py-10 sm:py-14">
+    <Page className="shell py-10 sm:py-14">
       <Link
         href="/blog"
         className="inline-flex items-center gap-1.5 text-sm font-bold hover:underline"

@@ -460,6 +460,27 @@ test("auth ?next= rejects protocol-relative open redirects", async ({
   await expect(page).toHaveURL(/\/homes$/)
 })
 
+test("pages built ahead of time still know who is signed in", async ({
+  page,
+}) => {
+  await signup(page)
+  await page.goto("/")
+  const account = page.getByRole("button", { name: "Account" })
+  await expect(account).toBeVisible()
+  await expect(
+    page.getByRole("link", { name: "Build my room" }).first()
+  ).toHaveAttribute("href", "/studio")
+  await page.goto("/changelog")
+  await account.click()
+  await page.getByRole("menuitem", { name: "Sign out" }).click()
+  await expect(page.getByRole("link", { name: "Start building" })).toBeVisible()
+  await page.goto("/studio")
+  await expect(page).toHaveURL(/\/login\?next=/)
+  await expect(
+    page.getByRole("link", { name: "Create an account" })
+  ).toHaveAttribute("href", "/signup?next=%2Fstudio")
+})
+
 test("auth form never resends a consumed captcha token", async ({ page }) => {
   const seen: (string | null)[] = []
   await page.route("**/api/auth/sign-in/email", (route) => {

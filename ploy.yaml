@@ -1,6 +1,8 @@
 kind: nextjs
 build: npm run build
 out: .next
+nextjs:
+  cache: static
 db:
   DB: default
 assets:

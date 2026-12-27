@@ -1,17 +1,15 @@
-import Link from "next/link"
-import { ArrowRightIcon } from "lucide-react"
-
 import { Price, Sprite } from "@/components/brand"
-import { HomeCard } from "@/components/home-card"
 import { FlatTour, HeroRoom } from "@/components/landing/flat"
 import { InlineManual } from "@/components/landing/inline-manual"
 import { PhotoSlider } from "@/components/landing/photo-slider"
-import { Page, type HeaderUser } from "@/components/site-header"
+import { SharedHomes } from "@/components/landing/shared-homes"
+import { StartLink } from "@/components/landing/start-link"
+import { Page } from "@/components/site-header"
 import { Button } from "@/components/ui/button"
 import { COUNTRIES } from "@/lib/countries"
 import stats from "@/lib/ikea-stats.json"
 import { SOURCE } from "@/lib/source"
-import type { Home, Product, RoomDesign } from "@/lib/types"
+import type { Product, RoomDesign } from "@/lib/types"
 
 const n = (v: number) => v.toLocaleString("en-US")
 
@@ -31,20 +29,16 @@ const STEPS = [
 ]
 
 export function Landing({
-  user,
-  homes,
   flat,
   shelf,
   manual,
 }: {
-  user: HeaderUser | null
-  homes: Home[]
   flat: RoomDesign[]
   shelf: Product[]
   manual: Product
 }) {
   return (
-    <Page user={user} className="overflow-x-clip">
+    <Page className="overflow-x-clip">
       <section className="shell grid items-center gap-x-10 gap-y-6 pt-12 pb-10 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:py-8">
         <div className="relative z-10">
           <h1 className="text-[clamp(3rem,7.4vw,6.6rem)] leading-[0.9] tracking-[-0.055em]">
@@ -55,12 +49,7 @@ export function Landing({
             in 3D before you carry a single box upstairs.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Button asChild size="xl">
-              <Link href={user ? "/studio" : "/signup"}>
-                Build my room
-                <ArrowRightIcon />
-              </Link>
-            </Button>
+            <StartLink />
             <Button asChild size="xl" variant="outline">
               <a href="#walk">Walk around first</a>
             </Button>
@@ -187,33 +176,14 @@ export function Landing({
         <PhotoSlider />
       </section>
 
-      {homes.length > 0 && (
-        <section className="shell pb-(--section)">
-          <div className="mb-6 flex items-end justify-between gap-4">
-            <h2 className="text-3xl sm:text-4xl">Homes people shared</h2>
-            <Button asChild variant="outline" size="sm">
-              <Link href="/explore">See them all</Link>
-            </Button>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {homes.map((h) => (
-              <HomeCard key={h.id} home={h} href={`/h/${h.slug}`} />
-            ))}
-          </div>
-        </section>
-      )}
+      <SharedHomes />
 
       <section className="bg-sea text-white dark:bg-[#0058a3]">
         <div className="shell flex flex-col items-start gap-8 py-20 md:flex-row md:items-center md:justify-between">
           <h2 className="max-w-3xl text-[clamp(2.4rem,6vw,5.2rem)] tracking-[-0.05em]">
             No hex key needed to start
           </h2>
-          <Button asChild size="xl" variant="sun">
-            <Link href={user ? "/studio" : "/signup"}>
-              Build my room
-              <ArrowRightIcon />
-            </Link>
-          </Button>
+          <StartLink variant="sun" />
         </div>
       </section>
     </Page>

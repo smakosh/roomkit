@@ -3,19 +3,17 @@ import Link from "next/link"
 
 import { Page } from "@/components/site-header"
 import { formatDate, postsOf } from "@/content"
-import { headerUser } from "@/lib/server/hydrate"
-import { getSession } from "@/lib/server/session"
 
+export const dynamic = "error"
 export const metadata: Metadata = {
   title: "Journal, Roomkit",
   description:
     "How the furniture gets drawn, and how to plan a home that hangs together.",
 }
 
-export default async function BlogPage() {
-  const session = await getSession()
+export default function BlogPage() {
   return (
-    <Page user={headerUser(session)} className="shell py-10 sm:py-14">
+    <Page className="shell py-10 sm:py-14">
       <h1 className="text-[clamp(2.4rem,6vw,5rem)] tracking-[-0.05em]">
         Journal
       </h1>

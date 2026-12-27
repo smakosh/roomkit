@@ -32,6 +32,9 @@ export interface HeaderUser {
   email: string
 }
 
+export const useViewer = (): HeaderUser | null =>
+  authClient.useSession().data?.user ?? null
+
 const LINKS = [
   ["/explore", "Shared homes"],
   ["/changelog", "What's new"],
@@ -187,6 +190,10 @@ export function SiteHeader({
   )
 }
 
+function LiveHeader() {
+  return <SiteHeader user={useViewer()} />
+}
+
 export function SiteFooter() {
   return (
     <footer className="border-t-[1.5px] border-foreground bg-background">
@@ -239,13 +246,13 @@ export function Page({
   children,
   className,
 }: {
-  user: HeaderUser | null
+  user?: HeaderUser | null
   children: React.ReactNode
   className?: string
 }) {
   return (
     <div className="flex min-h-svh flex-col">
-      <SiteHeader user={user} />
+      {user === undefined ? <LiveHeader /> : <SiteHeader user={user} />}
       <main className={cn("flex-1", className)}>{children}</main>
       <SiteFooter />
     </div>

@@ -5,7 +5,6 @@ import Link from "next/link"
 
 import { Price } from "@/components/brand"
 import { Drawing } from "@/components/drawing"
-import { useMounted } from "@/hooks/use-mounted"
 import { registerProducts } from "@/lib/catalog"
 import { countryOf } from "@/lib/countries"
 import { composeDesign, homeTotal } from "@/lib/home"
@@ -14,16 +13,16 @@ import type { Home } from "@/lib/types"
 export function HomeCard({ home, href }: { home: Home; href: string }) {
   const box = React.useRef<HTMLDivElement>(null)
   const [seen, setSeen] = React.useState(false)
-  const ready = useMounted()
   const [first] = home.data.rooms
   const count = home.data.rooms.length
   const view = React.useMemo(() => {
+    if (!seen) return null
     for (const r of home.data.rooms) registerProducts(r.design.products ?? [])
     return {
       composition: first ? composeDesign(first).composition : null,
       total: Math.round(homeTotal(home.data)),
     }
-  }, [home, first])
+  }, [home, first, seen])
   React.useEffect(() => {
     const el = box.current
     if (!el) return
@@ -48,9 +47,7 @@ export function HomeCard({ home, href }: { home: Home; href: string }) {
             No rooms yet
           </span>
         ) : (
-          ready &&
-          seen &&
-          view.composition && (
+          view?.composition && (
             <Drawing
               composition={view.composition}
               palette={first.design.palette}
@@ -70,7 +67,7 @@ export function HomeCard({ home, href }: { home: Home; href: string }) {
             {countryOf(home.country).label}
           </p>
         </div>
-        {count > 0 && <Price value={view.total} className="text-2xl" />}
+        {count > 0 && view && <Price value={view.total} className="text-2xl" />}
       </div>
     </Link>
   )
