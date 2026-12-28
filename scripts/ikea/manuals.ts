@@ -3,10 +3,12 @@ import {
   appendFileSync,
   existsSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
   rmSync,
   writeFileSync,
 } from "node:fs"
+import { basename } from "node:path"
 import { promisify } from "node:util"
 
 import { pool } from "./ai"
@@ -16,6 +18,9 @@ export const DIR = ".cache/ikea/manuals"
 export const INDEX = `${DIR}/index.ndjson`
 const PER_SHEET = 15
 const MAX_PAGES = 90
+const MANUAL_ORIGIN = "https://www.ikea.com"
+const MANUAL_FILE = /^[A-Za-z0-9._-]+\.pdf$/
+const MANUAL_SLUG = /^[A-Za-z0-9._-]+$/
 
 export interface Manual {
   url: string
@@ -26,12 +31,25 @@ export interface Manual {
   sheets: number
 }
 
-export const slugOf = (url: string) =>
-  url
-    .split("/")
-    .pop()!
-    .replace(/\.pdf$/, "")
-    .replace(/^.*__/, "")
+export function slugOf(url: string) {
+  let parsed: URL
+  try {
+    parsed = new URL(url)
+  } catch {
+    throw new Error("Invalid IKEA manual URL")
+  }
+  if (
+    parsed.origin !== MANUAL_ORIGIN ||
+    parsed.username ||
+    parsed.password
+  )
+    throw new Error("Invalid IKEA manual URL")
+  const filename = basename(parsed.pathname)
+  if (!MANUAL_FILE.test(filename)) throw new Error("Invalid IKEA manual URL")
+  const slug = filename.slice(0, -4).replace(/^.*__/, "")
+  if (!MANUAL_SLUG.test(slug)) throw new Error("Invalid IKEA manual URL")
+  return slug
+}
 
 export function manuals(): Map<string, Manual> {
   const out = new Map<string, Manual>()
@@ -112,8 +130,7 @@ async function digest(url: string): Promise<Manual> {
       ])
       cursor = end + 1
     }
-    const { stdout: listed } = await run("sh", ["-c", `ls ${work}`])
-    for (const f of listed.split("\n")) {
+    for (const f of readdirSync(work)) {
       const m = /-(\d+)\.jpg$/.exec(f)
       if (m) files.set(Number(m[1]), `${work}/${f}`)
     }
