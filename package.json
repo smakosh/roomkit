@@ -51,7 +51,7 @@
     "@llmgateway/ai-sdk-provider": "^4.1.0",
     "@marsidev/react-turnstile": "^1.7.0",
     "@meetploy/nextjs": "^1.29.0",
-    "ai": "^7.1.20",
+    "ai": "^7.1.21",
     "better-auth": "^1.7.32",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
@@ -72,7 +72,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@meetploy/cli": "^1.90.0",
+    "@meetploy/cli": "^1.90.1",
     "@meetploy/types": "^1.37.0",
     "@opennextjs/cloudflare": "^1.21.2",
     "@playwright/test": "^1.66.1",
